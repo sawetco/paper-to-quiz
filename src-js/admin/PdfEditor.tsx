@@ -72,6 +72,10 @@ export function PdfEditor( {
 	const renderTask = useRef< any >( null );
 	const thumbsRef = useRef< Record< number, string > >( {} );
 	const saveLock = useRef( false );
+	const savedCrops = useRef< {
+		revisionId: string;
+		byKey: Map< string, Question >;
+	} | null >( null );
 	const deleteLock = useRef( false );
 	const sensors = useSensors(
 		useSensor( PointerSensor, { activationConstraint: { distance: 5 } } )
@@ -553,19 +557,16 @@ export function PdfEditor( {
 		}
 		let savedCount = 0;
 		try {
-			const savedByKey = new Map<
-				string,
-				AssessmentRecord[ 'questions' ][ number ]
-			>();
+			if ( savedCrops.current?.revisionId !== record.revision.id ) {
+				savedCrops.current = {
+					revisionId: record.revision.id,
+					byKey: new Map(),
+				};
+			}
+			const savedByKey = savedCrops.current.byKey;
 			let workingSelections = [ ...selections ];
 			for ( const selection of workingSelections ) {
 				if ( ! selection.dirty ) {
-					const existing = record.questions.find(
-						( question ) => Number( question.id ) === selection.id
-					);
-					if ( existing ) {
-						savedByKey.set( selection.key, existing );
-					}
 					continue;
 				}
 				setSaveProgress(
@@ -636,7 +637,12 @@ export function PdfEditor( {
 				json: {
 					prune_missing: true,
 					questions: workingSelections.map( ( selection ) => {
-						const saved = savedByKey.get( selection.key );
+						const saved =
+							savedByKey.get( selection.key ) ??
+							record.questions.find(
+								( question ) =>
+									Number( question.id ) === selection.id
+							);
 						if ( ! saved ) {
 							throw new Error(
 								__(

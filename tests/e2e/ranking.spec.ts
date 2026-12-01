@@ -179,6 +179,134 @@ test( 'checks and publishes settings for a public ranked exam without opening th
 	expect( pdfRequests ).toEqual( [] );
 } );
 
+test( 'reconnects after a failed opening request and restores the saved exam', async ( {
+	page,
+	context,
+} ) => {
+	test.setTimeout( 90_000 );
+	const id = process.env.PTQ_E2E_RANKING_PUBLIC;
+	expect( id ).toMatch( /^\d+$/ );
+	const matchesEndpoint = ( url: URL, endpoint: string ) =>
+		( url.searchParams.get( 'rest_route' ) ?? url.pathname ).endsWith(
+			`/paper-to-quiz/v1/${ endpoint }`
+		);
+	const bootstrapEndpoint = `assessments/${ id }/bootstrap`;
+	const startEndpoint = `assessments/${ id }/attempts`;
+	let bootstrapRequests = 0;
+	let startRequests = 0;
+	page.on( 'request', ( request ) => {
+		const url = new URL( request.url() );
+		if ( matchesEndpoint( url, bootstrapEndpoint ) ) {
+			bootstrapRequests++;
+		}
+		if (
+			request.method() === 'POST' &&
+			matchesEndpoint( url, startEndpoint )
+		) {
+			startRequests++;
+		}
+	} );
+	const failNextBootstrap = () =>
+		page.route(
+			( url ) => matchesEndpoint( url, bootstrapEndpoint ),
+			( route ) => route.abort( 'internetdisconnected' ),
+			{ times: 1 }
+		);
+	const reconnect = async () => {
+		await expect( page.getByRole( 'alert' ) ).toHaveText(
+			'Failed to fetch'
+		);
+		await context.setOffline( true );
+		await page.waitForFunction( () => ! navigator.onLine );
+		await context.setOffline( false );
+	};
+
+	await failNextBootstrap();
+	await page.goto( '/?pagename=ptq-e2e-ranking-public', {
+		waitUntil: 'domcontentloaded',
+	} );
+	await reconnect();
+	const start = page.getByRole( 'button', {
+		name: 'Start exam',
+		exact: true,
+	} );
+	await expect( start ).toBeVisible();
+	await page.getByLabel( 'First name', { exact: false } ).fill( 'Resume' );
+	await page.getByLabel( 'Last name', { exact: false } ).fill( 'Browser' );
+	const started = page.waitForResponse( ( response ) =>
+		matchesEndpoint( new URL( response.url() ), startEndpoint )
+	);
+	await start.click();
+	const attempt = await ( await started ).json();
+	expect( attempt.public_id ).toBeTruthy();
+	const answerB = page
+		.getByLabel( 'Answer for question 1', { exact: true } )
+		.getByRole( 'button', { name: 'B', exact: true } );
+	await answerB.click();
+	await page.getByRole( 'button', { name: /^Next/ } ).click();
+	await page.waitForFunction(
+		( assessmentId ) =>
+			new Promise< boolean >( ( resolve, reject ) => {
+				const open = indexedDB.open( 'ptq-student-drafts' );
+				open.onerror = () => reject( open.error );
+				open.onsuccess = () => {
+					const database = open.result;
+					const transaction = database.transaction(
+						'drafts',
+						'readonly'
+					);
+					const saved = transaction
+						.objectStore( 'drafts' )
+						.get( assessmentId );
+					transaction.oncomplete = () => {
+						database.close();
+						resolve( saved.result?.active === 1 );
+					};
+				};
+			} ),
+		Number( id )
+	);
+
+	const attemptEndpoint = `attempts/${ attempt.public_id }`;
+	let releaseAttempt = () => {};
+	const pendingAttempt = new Promise< void >( ( resolve ) => {
+		releaseAttempt = resolve;
+	} );
+	await page.route(
+		( url ) => matchesEndpoint( url, attemptEndpoint ),
+		async ( route ) => {
+			await pendingAttempt;
+			await route.continue();
+		},
+		{ times: 1 }
+	);
+	await failNextBootstrap();
+	page.once( 'dialog', ( dialog ) => dialog.accept() );
+	await page.reload( { waitUntil: 'domcontentloaded' } );
+	const restoring = page.waitForRequest( ( request ) =>
+		matchesEndpoint( new URL( request.url() ), attemptEndpoint )
+	);
+	try {
+		await reconnect();
+		await restoring;
+		await expect( start ).toHaveCount( 0 );
+		// A second online notification must not cause another initialization.
+		await page.evaluate( () =>
+			window.dispatchEvent( new Event( 'online' ) )
+		);
+	} finally {
+		releaseAttempt();
+	}
+	await page.getByRole( 'button', { name: 'Return to exam' } ).click();
+	await expect(
+		page.getByRole( 'heading', { name: 'Question 2', exact: true } )
+	).toBeVisible();
+	await page.getByRole( 'button', { name: /Previous/ } ).click();
+	await expect( answerB ).toHaveAttribute( 'aria-pressed', 'true' );
+	expect( bootstrapRequests ).toBe( 4 );
+	expect( startRequests ).toBe( 1 );
+} );
+
 test( 'two browser tabs submit one attempt and receive one final result', async ( {
 	page,
 	context,

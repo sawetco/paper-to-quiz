@@ -215,6 +215,7 @@ export function StudentApp( {
 	const scheduleRefreshPending = useRef( false );
 	const nextScheduleRefresh = useRef( 0 );
 	const content = contentCopy( bootstrap?.type );
+	const canRefreshBootstrap = ! loading && bootstrap !== null;
 
 	const persistDraft = useCallback( async ( draft: AttemptDraft ) => {
 		try {
@@ -245,35 +246,40 @@ export function StudentApp( {
 	}, [ active, attempt?.status, persistDraft ] );
 
 	const loadState = useCallback(
-		async ( publicId: string, currentToken = '', draft?: AttemptDraft ) => {
+		async ( draft: AttemptDraft, signal: AbortSignal ) => {
+			const publicId = draft.publicId;
 			const state = await studentApi< Attempt >(
 				restRoot,
 				`/attempts/${ publicId }`,
 				nonce,
-				currentToken
+				'',
+				{ signal }
 			);
+			if ( signal.aborted ) {
+				return;
+			}
 			setAttempt( state );
-			setToken( currentToken );
-			const restored = draft?.answers || answerMap( state.answers );
-			setAnswers( restored );
+			setToken( '' );
+			setAnswers( draft.answers || answerMap( state.answers ) );
 			setActive(
 				Math.min(
-					Math.max( 0, draft?.active || 0 ),
+					Math.max( 0, draft.active || 0 ),
 					Math.max( 0, state.questions.length - 1 )
 				)
 			);
-			if ( draft ) {
-				draftRef.current = draft;
-			}
+			draftRef.current = draft;
 			if ( state.status !== 'in_progress' ) {
-				setResult(
-					await studentApi< Result >(
-						restRoot,
-						`/attempts/${ publicId }/result`,
-						nonce,
-						currentToken
-					)
+				const completed = await studentApi< Result >(
+					restRoot,
+					`/attempts/${ publicId }/result`,
+					nonce,
+					'',
+					{ signal }
 				);
+				if ( signal.aborted ) {
+					return;
+				}
+				setResult( completed );
 				try {
 					await writeReceipt( {
 						assessmentId,
@@ -285,7 +291,7 @@ export function StudentApp( {
 				} catch {
 					// Keep the completed draft as a fallback if receipt storage fails.
 				}
-			} else if ( draft?.finishRequested ) {
+			} else if ( draft.finishRequested ) {
 				window.setTimeout( () => void submitDraft( state, draft ), 0 );
 			}
 		},
@@ -295,13 +301,30 @@ export function StudentApp( {
 	);
 
 	useEffect( () => {
-		( async () => {
+		const controller = new AbortController();
+		const { signal } = controller;
+
+		async function initialize() {
+			setLoading( true );
+			setError( '' );
 			try {
 				const meta = await studentApi< Bootstrap >(
 					restRoot,
 					`/assessments/${ assessmentId }/bootstrap`,
-					nonce
-				);
+					nonce,
+					'',
+					{ signal }
+				).catch( ( caught ) => {
+					if ( ! signal.aborted ) {
+						window.addEventListener( 'online', initialize, {
+							once: true,
+						} );
+					}
+					throw caught;
+				} );
+				if ( signal.aborted ) {
+					return;
+				}
 				setBootstrap( meta );
 				const initial: Record< string, string > = {};
 				meta.participant_fields.forEach( ( field ) => {
@@ -311,50 +334,67 @@ export function StudentApp( {
 				} );
 				setParticipant( initial );
 				const handleLocalReadFailure = () => {
-					setStorageUnavailable( true );
+					if ( ! signal.aborted ) {
+						setStorageUnavailable( true );
+					}
 					return null;
 				};
 				const draft = await readDraft( assessmentId ).catch(
 					handleLocalReadFailure
 				);
+				if ( signal.aborted ) {
+					return;
+				}
 				if ( draft ) {
-					await loadState( draft.publicId, '', draft );
-				} else {
-					const receipt = await readReceipt( assessmentId ).catch(
-						handleLocalReadFailure
-					);
-					const completedPublicId =
-						receipt?.publicId ||
-						meta.latest_attempt_public_id ||
-						'';
-					if ( completedPublicId ) {
-						try {
-							const completed = await studentApi< Result >(
-								restRoot,
-								`/attempts/${ completedPublicId }/result`,
-								nonce
-							);
+					await loadState( draft, signal );
+					return;
+				}
+				const receipt = await readReceipt( assessmentId ).catch(
+					handleLocalReadFailure
+				);
+				const completedPublicId =
+					receipt?.publicId || meta.latest_attempt_public_id || '';
+				if ( ! signal.aborted && completedPublicId ) {
+					try {
+						const completed = await studentApi< Result >(
+							restRoot,
+							`/attempts/${ completedPublicId }/result`,
+							nonce,
+							'',
+							{ signal }
+						);
+						if ( ! signal.aborted ) {
 							setRestoredResultId( completedPublicId );
 							setResult( completed );
-						} catch ( caught ) {
-							if (
-								receipt &&
-								caught instanceof StudentApiError &&
-								[ 401, 403, 404 ].includes( caught.status )
-							) {
-								await deleteReceipt( assessmentId );
-							}
-							throw caught;
 						}
+					} catch ( caught ) {
+						if (
+							! signal.aborted &&
+							receipt &&
+							caught instanceof StudentApiError &&
+							[ 401, 403, 404 ].includes( caught.status )
+						) {
+							await deleteReceipt( assessmentId );
+						}
+						throw caught;
 					}
 				}
 			} catch ( caught ) {
-				const apiError = caught as StudentApiError;
-				setError( apiError.message );
+				if ( ! signal.aborted ) {
+					setError( ( caught as Error ).message );
+				}
 			} finally {
-				setLoading( false );
+				if ( ! signal.aborted ) {
+					setLoading( false );
+				}
 			}
-		} )();
+		}
+
+		void initialize();
+		return () => {
+			controller.abort();
+			window.removeEventListener( 'online', initialize );
+		};
 	}, [ assessmentId, restRoot, nonce, loadState ] );
 
 	useEffect( () => {
@@ -488,7 +528,7 @@ export function StudentApp( {
 	useEffect( () => {
 		const online = () => {
 			setOffline( false );
-			if ( ! attempt ) {
+			if ( ! attempt && canRefreshBootstrap ) {
 				void studentApi< Bootstrap >(
 					restRoot,
 					`/assessments/${ assessmentId }/bootstrap`,
@@ -513,7 +553,7 @@ export function StudentApp( {
 		};
 		// submitDraft intentionally reads the current submission state.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ attempt, assessmentId, nonce, restRoot ] );
+	}, [ attempt, assessmentId, canRefreshBootstrap, nonce, restRoot ] );
 
 	useEffect( () => {
 		const resyncSchedule = () => {
