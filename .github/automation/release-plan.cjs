@@ -22,10 +22,7 @@ module.exports=async({github,context,core})=>{
  const comparison=(await api.repos.compareCommitsWithBasehead({owner,repo,basehead:`${latest.tag_name}...${head}`})).data;
  const shipped=product==='paper'?JSON.parse(fs.readFileSync('package.json')).files:[];
  if(!comparison.files?.some(f=>affectsDistribution(product,f.filename,shipped) || f.previous_filename && affectsDistribution(product,f.previous_filename,shipped))){core.info('No distributable change since latest release.');return;}
- if(comparison.commits.some(c=>/BREAKING CHANGE|^[\w()-]+!:/m.test(c.commit.message)))throw Error('Breaking release requires the owner to choose and review a major version');
- const parts=old.split('.').map(Number);
- if(comparison.commits.some(c=>/^feat(?:\([^)]*\))?:/m.test(c.commit.message))){parts[1]++;parts[2]=0;}else parts[2]++;
- const next=parts.join('.'),files={};
+ const next=nextReleaseVersion(old,comparison.commits.map(c=>c.commit.message)),files={};
  if(product==='paper'){
    Object.assign(files,preparePaperRelease(current,next));
  }else{
@@ -49,6 +46,17 @@ module.exports=async({github,context,core})=>{
  await core.summary.addRaw(`Prepared [release ${next}](${pr.html_url}); normal required PR checks start automatically through the maintenance App.`).write();
 };
 
+
+function nextReleaseVersion(version, messages) {
+ if(messages.some(message=>/BREAKING CHANGE|^[\w()-]+!:/m.test(message))) {
+  throw Error('Breaking release requires the owner to choose and review a major version');
+ }
+ const [major,minor,patch]=version.split('.').map(Number);
+ if(messages.some(message=>/^feat(?:\([^)]*\))?:/.test(message))) {
+  return [major,minor+1,0].join('.');
+ }
+ return [major,minor,patch+1].join('.');
+}
 
 function updatePluginHeader(source,current,next){
  const pattern=/^([ \t]*\*[ \t]*Version:[ \t]*)(\S+)([ \t]*)$/m;
@@ -78,3 +86,4 @@ function preparePaperRelease(current,next,root=process.cwd()){
 }
 module.exports.updatePluginHeader=updatePluginHeader;
 module.exports.preparePaperRelease=preparePaperRelease;
+module.exports.nextReleaseVersion=nextReleaseVersion;

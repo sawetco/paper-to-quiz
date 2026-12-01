@@ -126,7 +126,8 @@ of the archive.
 
 GitHub Releases and WordPress.org are the versioned distribution channels. The
 release planner prepares an App-authored version PR from product changes on
-`main`. Required source, package, compatibility and security gates must pass
+`main`. Conventional `feat:` commit subjects select a minor release.
+Required source, package, compatibility and security gates must pass
 before automatic merge and publication. `release.yml` downloads the tested ZIP,
 creates a draft GitHub release, attests the archive, publishes the same files to
 WordPress SVN, verifies the public WordPress.org ZIP, and then publishes the
