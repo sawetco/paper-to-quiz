@@ -1037,10 +1037,12 @@
 		position: fixed;
 		transform: translateY(110%);
 		transition: transform 0.2s ease;
+		visibility: hidden;
 		z-index: 999998;
 	}
 	.ptq-optical.is-open {
 		transform: translateY(0);
+		visibility: visible;
 	}
 	.ptq-optical__header button {
 		background: transparent;
@@ -1154,10 +1156,12 @@
 		position: fixed;
 		transform: translateY(110%);
 		transition: transform 0.2s ease;
+		visibility: hidden;
 		z-index: 2147483001;
 	}
 	.ptq-exam:not(.is-focus-mode) .ptq-optical.is-open {
 		transform: translateY(0);
+		visibility: visible;
 	}
 	.ptq-exam:not(.is-focus-mode) .ptq-optical__header button {
 		background: transparent !important;

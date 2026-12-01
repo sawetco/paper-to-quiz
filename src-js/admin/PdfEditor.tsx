@@ -46,6 +46,7 @@ export function PdfEditor( {
 	const [ pdf, setPdf ] = useState< PDFDocumentProxy | null >( null );
 	const [ pageNumber, setPageNumber ] = useState( 1 );
 	const [ zoom, setZoom ] = useState( 1.15 );
+	const [ fitToWidth, setFitToWidth ] = useState( false );
 	const [ canvasSize, setCanvasSize ] = useState( { width: 0, height: 0 } );
 	const [ page, setPage ] = useState< PDFPageProxy | null >( null );
 	const [ mainReady, setMainReady ] = useState( false );
@@ -68,6 +69,7 @@ export function PdfEditor( {
 	const [ pageWarning, setPageWarning ] = useState( '' );
 	const [ recoveryReady, setRecoveryReady ] = useState( false );
 	const [ subjects, setSubjects ] = useState< Term[] >( [] );
+	const stageRef = useRef< HTMLElement | null >( null );
 	const canvasRef = useRef< HTMLCanvasElement | null >( null );
 	const renderTask = useRef< any >( null );
 	const thumbsRef = useRef< Record< number, string > >( {} );
@@ -264,6 +266,29 @@ export function PdfEditor( {
 			cancelled = true;
 		};
 	}, [ pdf, pageNumber, onError ] );
+
+	useEffect( () => {
+		const stage = stageRef.current;
+		if ( ! fitToWidth || ! page || ! stage ) {
+			return;
+		}
+		const pageWidth = page.getViewport( { scale: 1 } ).width;
+		const fitPage = () => {
+			const style = window.getComputedStyle( stage );
+			const availableWidth = Math.floor(
+				stage.clientWidth -
+					Number.parseFloat( style.paddingLeft ) -
+					Number.parseFloat( style.paddingRight )
+			);
+			if ( availableWidth > 0 && pageWidth > 0 ) {
+				setZoom( Math.min( 3, availableWidth / pageWidth ) );
+			}
+		};
+		fitPage();
+		const observer = new ResizeObserver( fitPage );
+		observer.observe( stage );
+		return () => observer.disconnect();
+	}, [ fitToWidth, page ] );
 
 	useEffect( () => {
 		if ( ! page ) {
@@ -723,15 +748,28 @@ export function PdfEditor( {
 					{ __( 'Next page', 'paper-to-quiz' ) }
 				</Button>
 				<Button
-					onClick={ () => setZoom( Math.max( 0.5, zoom - 0.15 ) ) }
+					onClick={ () => {
+						setFitToWidth( false );
+						setZoom(
+							Math.max( Math.min( 0.5, zoom ), zoom - 0.15 )
+						);
+					} }
 				>
 					−
 				</Button>
 				<span>{ Math.round( zoom * 100 ) }%</span>
-				<Button onClick={ () => setZoom( Math.min( 3, zoom + 0.15 ) ) }>
+				<Button
+					onClick={ () => {
+						setFitToWidth( false );
+						setZoom( Math.min( 3, zoom + 0.15 ) );
+					} }
+				>
 					+
 				</Button>
-				<Button onClick={ () => setZoom( 1 ) }>
+				<Button
+					aria-pressed={ fitToWidth }
+					onClick={ () => setFitToWidth( true ) }
+				>
 					{ __( 'Fit to screen', 'paper-to-quiz' ) }
 				</Button>
 			</div>
@@ -777,7 +815,7 @@ export function PdfEditor( {
 						</button>
 					) ) }
 				</aside>
-				<main className="ptq-page-stage">
+				<main className="ptq-page-stage" ref={ stageRef }>
 					<div
 						style={ {
 							width: canvasSize.width,

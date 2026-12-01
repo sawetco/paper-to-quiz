@@ -305,6 +305,53 @@ test( 'reconnects after a failed opening request and restores the saved exam', a
 	await expect( answerB ).toHaveAttribute( 'aria-pressed', 'true' );
 	expect( bootstrapRequests ).toBe( 4 );
 	expect( startRequests ).toBe( 1 );
+
+	const desktopFinish = page.getByRole( 'button', {
+		name: 'Finish exam',
+		exact: true,
+	} );
+	await desktopFinish.focus();
+	await page.keyboard.press( 'Enter' );
+	const finishDialog = page.getByRole( 'dialog', { name: 'Finish exam' } );
+	const close = finishDialog.getByRole( 'button', {
+		name: 'Close',
+		exact: true,
+	} );
+	const confirm = finishDialog.getByRole( 'button', {
+		name: 'Confirm and finish',
+	} );
+	await expect( close ).toBeFocused();
+	await page.keyboard.press( 'Shift+Tab' );
+	await expect( confirm ).toBeFocused();
+	const timer = page.locator( '.ptq-timer strong' );
+	await expect( timer ).toHaveText( /\d+:\d{2}/ );
+	const timeBefore = await timer.textContent();
+	await expect( timer ).not.toHaveText( timeBefore! );
+	await expect( confirm ).toBeFocused();
+	await page.keyboard.press( 'Tab' );
+	await expect( close ).toBeFocused();
+	await page.keyboard.press( 'Escape' );
+	await expect( finishDialog ).toBeHidden();
+	await expect( desktopFinish ).toBeFocused();
+
+	await page.getByRole( 'button', { name: 'Exit full screen' } ).click();
+	await page.waitForFunction( () => ! document.fullscreenElement );
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.getByRole( 'button', { name: 'Return to exam' } ).click();
+	const answerForm = page.getByRole( 'button', { name: /^Answer form \(/ } );
+	const formClose = page
+		.locator( '.ptq-optical' )
+		.getByRole( 'button', { name: 'Close', exact: true } );
+	await expect( formClose ).toBeHidden();
+	await page.getByRole( 'button', { name: /^Next/ } ).focus();
+	await page.keyboard.press( 'Tab' );
+	await expect( answerForm ).toBeFocused();
+	await page.keyboard.press( 'Enter' );
+	await expect( formClose ).toBeFocused();
+	await expect( answerForm ).toHaveAttribute( 'aria-expanded', 'true' );
+	await page.keyboard.press( 'Enter' );
+	await expect( formClose ).toBeHidden();
+	await expect( answerForm ).toBeFocused();
 } );
 
 test( 'two browser tabs submit one attempt and receive one final result', async ( {

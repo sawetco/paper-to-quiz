@@ -203,7 +203,9 @@ export function Wizard( {
 	const [ reviewFromInformation, setReviewFromInformation ] =
 		useState( false );
 	const [ regenerateQuestions, setRegenerateQuestions ] = useState( false );
-	const [ leaveConfirmation, setLeaveConfirmation ] = useState( false );
+	const [ leaveConfirmation, setLeaveConfirmation ] = useState<
+		'list' | 'previous-step' | null
+	>( null );
 	const operationLock = useRef( false );
 	const saving = savingStep !== null;
 	const revision = record?.revision;
@@ -360,6 +362,7 @@ export function Wizard( {
 	);
 	const reviewingFromInformation =
 		step === reviewStep && reviewFromInformation;
+	const previousStep = reviewingFromInformation ? 0 : Math.max( 0, step - 1 );
 
 	return (
 		<div className="ptq-page ptq-wizard">
@@ -368,11 +371,12 @@ export function Wizard( {
 					<Button
 						className="ptq-back-to-list"
 						variant="secondary"
+						disabled={ saving }
 						onClick={ () => {
 							if ( ! dirty ) {
 								onClose();
 							} else {
-								setLeaveConfirmation( true );
+								setLeaveConfirmation( 'list' );
 							}
 						} }
 					>
@@ -486,8 +490,14 @@ export function Wizard( {
 				{ step === 3 && record && (
 					<AnswerKey
 						record={ record }
+						busy={ saving }
+						onEdit={ () => setDirty( true ) }
+						onBusyChange={ ( busy ) =>
+							setSavingStep( busy ? 3 : null )
+						}
 						onSaved={ async () => {
 							await refresh();
+							setDirty( false );
 							changeStep( reviewStep );
 						} }
 						onError={ setError }
@@ -552,13 +562,13 @@ export function Wizard( {
 				<Button
 					disabled={ step === 0 || saving }
 					variant="secondary"
-					onClick={ () =>
-						changeStep(
-							reviewingFromInformation
-								? 0
-								: Math.max( 0, step - 1 )
-						)
-					}
+					onClick={ () => {
+						if ( dirty ) {
+							setLeaveConfirmation( 'previous-step' );
+						} else {
+							changeStep( previousStep );
+						}
+					} }
 				>
 					{ __( 'Back', 'paper-to-quiz' ) }
 				</Button>
@@ -600,7 +610,7 @@ export function Wizard( {
 			</div>
 			{ leaveConfirmation && (
 				<ConfirmationDialog
-					isOpen={ leaveConfirmation }
+					isOpen
 					title={ __( 'Leave this screen?', 'paper-to-quiz' ) }
 					description={ __(
 						'Unsaved changes will be lost. Leave this screen?',
@@ -612,9 +622,14 @@ export function Wizard( {
 					) }
 					confirmLabel={ __( 'Leave screen', 'paper-to-quiz' ) }
 					isDestructive
-					onClose={ () => setLeaveConfirmation( false ) }
+					onClose={ () => setLeaveConfirmation( null ) }
 					onConfirm={ () => {
-						onClose();
+						if ( leaveConfirmation === 'list' ) {
+							onClose();
+						} else {
+							setDirty( false );
+							changeStep( previousStep );
+						}
 					} }
 				/>
 			) }
@@ -1391,23 +1406,40 @@ function PdfStep( {
 
 function AnswerKey( {
 	record,
+	busy,
+	onEdit,
+	onBusyChange,
 	onSaved,
 	onError,
 }: {
 	record: AssessmentRecord;
+	busy: boolean;
+	onEdit: () => void;
+	onBusyChange: ( busy: boolean ) => void;
 	onSaved: () => Promise< void >;
 	onError: ( message: string ) => void;
 } ) {
 	const [ questions, setQuestions ] = useState(
 		record.questions.map( ( question ) => ( { ...question } ) )
 	);
-	const [ busy, setBusy ] = useState( false );
 	const saveLock = useRef( false );
 	const target = Number( record.revision.total_points );
 	const current = questions.reduce(
 		( sum, question ) => sum + Number( question.points ),
 		0
 	);
+
+	function editQuestion(
+		id: string,
+		changes: { correct_option?: string; points?: string }
+	) {
+		setQuestions( ( currentQuestions ) =>
+			currentQuestions.map( ( question ) =>
+				question.id === id ? { ...question, ...changes } : question
+			)
+		);
+		onEdit();
+	}
 
 	function distribute() {
 		const base = Math.floor( target / questions.length );
@@ -1445,7 +1477,13 @@ function AnswerKey( {
 						) }
 					</p>
 				</div>
-				<Button disabled={ busy } onClick={ distribute }>
+				<Button
+					disabled={ busy }
+					onClick={ () => {
+						distribute();
+						onEdit();
+					} }
+				>
 					{ __( 'Distribute points evenly', 'paper-to-quiz' ) }
 				</Button>
 			</div>
@@ -1484,13 +1522,9 @@ function AnswerKey( {
 								} )
 							) }
 							onChange={ ( value ) =>
-								setQuestions(
-									questions.map( ( item ) =>
-										item.id === question.id
-											? { ...item, correct_option: value }
-											: item
-									)
-								)
+								editQuestion( question.id, {
+									correct_option: value,
+								} )
 							}
 						/>
 						<TextControl
@@ -1501,21 +1535,11 @@ function AnswerKey( {
 							disabled={ busy }
 							value={ String( Number( question.points ) / 100 ) }
 							onChange={ ( value ) =>
-								setQuestions(
-									questions.map( ( item ) =>
-										item.id === question.id
-											? {
-													...item,
-													points: String(
-														Math.round(
-															Number( value ) *
-																100
-														)
-													),
-												}
-											: item
-									)
-								)
+								editQuestion( question.id, {
+									points: String(
+										Math.round( Number( value ) * 100 )
+									),
+								} )
 							}
 						/>
 					</div>
@@ -1533,7 +1557,7 @@ function AnswerKey( {
 						return;
 					}
 					saveLock.current = true;
-					setBusy( true );
+					onBusyChange( true );
 					try {
 						await api(
 							`/admin/revisions/${ record.revision.id }/answer-key`,
@@ -1563,7 +1587,7 @@ function AnswerKey( {
 						);
 					} finally {
 						saveLock.current = false;
-						setBusy( false );
+						onBusyChange( false );
 					}
 				} }
 			>

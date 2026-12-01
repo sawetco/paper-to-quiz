@@ -47,6 +47,7 @@ foreach (array('public' => 'guest_allowed', 'member' => 'login_required', 'revie
 		'class_id' => (int) $class['id'], 'subject_ids' => array((int) $subject['id']),
 		'access_mode' => $access, 'options' => array('A', 'B', 'C', 'D'), 'total_points' => 10000,
 		'allow_repeat' => false, 'ranking_enabled' => true, 'ranking_list_enabled' => $variant !== 'review',
+		'duration_seconds' => $variant === 'public' ? 900 : null,
 		'window_start_utc' => gmdate('Y-m-d H:i:s', time() - HOUR_IN_SECONDS),
 		'window_end_utc' => gmdate('Y-m-d H:i:s', time() + HOUR_IN_SECONDS),
 		'results_release_at_utc' => gmdate('Y-m-d H:i:s', time() + 2 * HOUR_IN_SECONDS),

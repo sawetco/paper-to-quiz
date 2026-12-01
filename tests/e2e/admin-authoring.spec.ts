@@ -278,5 +278,47 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 	] );
 	await expect( answerB ).toBeChecked();
 	await expect( answerA ).not.toBeChecked();
+
+	const back = page.getByRole( 'button', { name: 'Back', exact: true } );
+	const leave = page.getByRole( 'dialog', { name: 'Leave this screen?' } );
+	const answerC = page
+		.getByRole( 'radio', { name: 'C', exact: true } )
+		.first();
+	const points = page
+		.getByRole( 'spinbutton', { name: 'Points', exact: true } )
+		.first();
+	const savedPoints = await points.inputValue();
+	await answerC.check();
+	await points.fill( '55' );
+	await page
+		.getByRole( 'button', { name: 'Back to list', exact: true } )
+		.click();
+	await expect( leave ).toBeVisible();
+	await leave.getByRole( 'button', { name: 'Cancel' } ).click();
+	await expect( answerC ).toBeChecked();
+	await expect( points ).toHaveValue( '55' );
+	await back.click();
+	await expect( leave ).toBeVisible();
+	await leave.getByRole( 'button', { name: 'Leave screen' } ).click();
+	await saveSelections.click();
+	await expect( answerB ).toBeChecked();
+	await expect( points ).toHaveValue( savedPoints );
+	await back.click();
+
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.getByRole( 'button', { name: 'Fit to screen' } ).click();
+	const stageContainer = page.locator( '.ptq-page-stage' );
+	const canvasWidth = () =>
+		stage.evaluate( ( element ) => element.getBoundingClientRect().width );
+	const horizontalOverflow = () =>
+		stageContainer.evaluate(
+			( element ) => element.scrollWidth - element.clientWidth
+		);
+	await expect.poll( canvasWidth ).toBeLessThan( 390 );
+	await expect.poll( horizontalOverflow ).toBeLessThanOrEqual( 1 );
+	const narrowWidth = await canvasWidth();
+	await page.setViewportSize( { width: 430, height: 844 } );
+	await expect.poll( canvasWidth ).toBeGreaterThan( narrowWidth );
+	await expect.poll( horizontalOverflow ).toBeLessThanOrEqual( 1 );
 	expect( runtimeErrors ).toEqual( [] );
 } );
