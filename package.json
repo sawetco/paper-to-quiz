@@ -1,6 +1,6 @@
 {
 	"name": "paper-to-quiz",
-	"version": "1.4.6",
+	"version": "1.5.1",
 	"private": true,
 	"description": "Convert PDF exams and worksheets into secure, image-based WordPress quizzes.",
 	"license": "GPL-2.0-or-later",
@@ -71,7 +71,7 @@
 		"@wordpress/components": "^44.0.0",
 		"@wordpress/element": "^10.1.0",
 		"@wordpress/i18n": "^7.0.0",
-		"konva": "^10.9.1",
+		"konva": "^10.10.0",
 		"pdfjs-dist": "^6.5.438",
 		"react-konva": "^18.2.16"
 	},
@@ -118,7 +118,7 @@
 			"fast-xml-parser": "5.12.0"
 		},
 		"@wp-playground/storage": {
-			"isomorphic-git": "1.38.6"
+			"isomorphic-git": "1.38.8"
 		},
 		"postcss-selector-parser": "7.1.6",
 		"markdownlint-cli": {
@@ -130,7 +130,9 @@
 		"systeminformation": "5.33.16",
 		"body-parser": "2.4.0",
 		"fast-uri": "3.1.9",
-		"follow-redirects": "1.16.2"
+		"follow-redirects": "1.16.2",
+		"cross-spawn": "7.1.0",
+		"glob@^13.0.6": "14.0.6"
 	},
 	"engines": {
 		"node": "^24.18.0 || 26.x"
