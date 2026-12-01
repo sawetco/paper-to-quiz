@@ -81,24 +81,83 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 	const saveAnswerKey = page.getByRole( 'button', {
 		name: 'Save answer key',
 	} );
+	const readFocusIndicators = () =>
+		answerB.evaluate( ( radio ) => {
+			const style = getComputedStyle( radio );
+			const hasVisibleColor = ( color: string ) =>
+				color !== 'transparent' &&
+				! /^rgba\([^)]*,\s*0(?:\.0+)?\)$/.test( color ) &&
+				! /\/\s*0(?:\.0+)?\)$/.test( color );
+			const outline =
+				! [ 'none', 'hidden' ].includes( style.outlineStyle ) &&
+				Number.parseFloat( style.outlineWidth ) > 0 &&
+				hasVisibleColor( style.outlineColor )
+					? [ style.outline, style.outlineOffset ].join( ' ' )
+					: '';
+
+			// Split shadow layers without splitting their color channels.
+			const boxShadow = style.boxShadow
+				.split( /,\s*(?![^()]*\))/ )
+				.filter( ( shadow ) => {
+					const color =
+						shadow.match( /[a-z][\w-]*\([^)]*\)/i )?.[ 0 ];
+					if ( ! color || ! hasVisibleColor( color ) ) {
+						return false;
+					}
+					const lengths = (
+						shadow
+							.replace( color, '' )
+							.match( /-?\d+(?:\.\d+)?px/g ) || []
+					).map( Number.parseFloat );
+					const [ x = 0, y = 0, blur = 0, spread = 0 ] = lengths;
+					const reach =
+						Math.max( Math.abs( x ), Math.abs( y ) ) +
+						blur +
+						spread;
+					return reach > 0;
+				} )
+				.join( ', ' );
+
+			return { outline, boxShadow };
+		} );
 	await expect( saveAnswerKey ).toBeDisabled();
 	await page
 		.getByRole( 'button', { name: 'Distribute points evenly' } )
 		.focus();
 	await page.keyboard.press( 'Tab' );
 	await expect( answerA ).toBeFocused();
+	const unfocused = await readFocusIndicators();
 	await page.keyboard.press( 'ArrowRight' );
 	await expect( answerB ).toBeChecked();
 	await expect( answerB ).toBeFocused();
 	await expect(
 		answerB.and( page.locator( ':focus-visible' ) )
 	).toBeInViewport();
-	const focusShadow = await answerB.evaluate(
-		( radio ) => getComputedStyle( radio ).boxShadow
+	const focused = await readFocusIndicators();
+	const changedIndicators = ( [ 'outline', 'boxShadow' ] as const ).filter(
+		( indicator ) =>
+			focused[ indicator ] !== '' &&
+			focused[ indicator ] !== unfocused[ indicator ]
 	);
-	expect( focusShadow ).not.toBe( 'none' );
+	expect(
+		changedIndicators,
+		'Keyboard focus adds a visible outline or box shadow'
+	).not.toHaveLength( 0 );
 	await page.keyboard.press( 'Tab' );
-	await expect( answerB ).not.toHaveCSS( 'box-shadow', focusShadow );
+	await expect(
+		page.getByRole( 'spinbutton', { name: 'Points', exact: true } )
+	).toBeFocused();
+	await expect( answerB ).toBeChecked();
+	await expect
+		.poll( async () => {
+			const blurred = await readFocusIndicators();
+			return changedIndicators.map(
+				( indicator ) => blurred[ indicator ]
+			);
+		} )
+		.toEqual(
+			changedIndicators.map( ( indicator ) => unfocused[ indicator ] )
+		);
 
 	await saveAnswerKey.click();
 	await expect(
