@@ -1,6 +1,7 @@
 import {
 	useCallback,
 	useEffect,
+	useId,
 	useMemo,
 	useRef,
 	useState,
@@ -199,6 +200,9 @@ export function StudentApp( {
 	const [ remaining, setRemaining ] = useState< number | null >( null );
 	const [ finishOpen, setFinishOpen ] = useState( false );
 	const [ drawerOpen, setDrawerOpen ] = useState( false );
+	const answerFormId = useId();
+	const openDrawerButton = useRef< HTMLButtonElement | null >( null );
+	const closeDrawerButton = useRef< HTMLButtonElement | null >( null );
 	const [ studentClass, setStudentClass ] = useState( '' );
 	const [ studentSection, setStudentSection ] = useState( '' );
 	const [ result, setResult ] = useState< Result | null >( null );
@@ -215,6 +219,30 @@ export function StudentApp( {
 	const scheduleRefreshPending = useRef( false );
 	const nextScheduleRefresh = useRef( 0 );
 	const content = contentCopy( bootstrap?.type );
+	const canRefreshBootstrap = ! loading && bootstrap !== null;
+	const closeFinish = useCallback( () => {
+		if ( ! submitLock.current ) {
+			setFinishOpen( false );
+		}
+	}, [] );
+
+	useEffect( () => {
+		if ( drawerOpen ) {
+			closeDrawerButton.current?.focus( { preventScroll: true } );
+		}
+	}, [ drawerOpen ] );
+
+	function closeDrawer() {
+		setDrawerOpen( false );
+		if ( drawerOpen ) {
+			openDrawerButton.current?.focus( { preventScroll: true } );
+		}
+	}
+
+	function openFinish( event: React.MouseEvent< HTMLButtonElement > ) {
+		event.currentTarget.focus( { preventScroll: true } );
+		setFinishOpen( true );
+	}
 
 	const persistDraft = useCallback( async ( draft: AttemptDraft ) => {
 		try {
@@ -245,35 +273,40 @@ export function StudentApp( {
 	}, [ active, attempt?.status, persistDraft ] );
 
 	const loadState = useCallback(
-		async ( publicId: string, currentToken = '', draft?: AttemptDraft ) => {
+		async ( draft: AttemptDraft, signal: AbortSignal ) => {
+			const publicId = draft.publicId;
 			const state = await studentApi< Attempt >(
 				restRoot,
 				`/attempts/${ publicId }`,
 				nonce,
-				currentToken
+				'',
+				{ signal }
 			);
+			if ( signal.aborted ) {
+				return;
+			}
 			setAttempt( state );
-			setToken( currentToken );
-			const restored = draft?.answers || answerMap( state.answers );
-			setAnswers( restored );
+			setToken( '' );
+			setAnswers( draft.answers || answerMap( state.answers ) );
 			setActive(
 				Math.min(
-					Math.max( 0, draft?.active || 0 ),
+					Math.max( 0, draft.active || 0 ),
 					Math.max( 0, state.questions.length - 1 )
 				)
 			);
-			if ( draft ) {
-				draftRef.current = draft;
-			}
+			draftRef.current = draft;
 			if ( state.status !== 'in_progress' ) {
-				setResult(
-					await studentApi< Result >(
-						restRoot,
-						`/attempts/${ publicId }/result`,
-						nonce,
-						currentToken
-					)
+				const completed = await studentApi< Result >(
+					restRoot,
+					`/attempts/${ publicId }/result`,
+					nonce,
+					'',
+					{ signal }
 				);
+				if ( signal.aborted ) {
+					return;
+				}
+				setResult( completed );
 				try {
 					await writeReceipt( {
 						assessmentId,
@@ -285,7 +318,7 @@ export function StudentApp( {
 				} catch {
 					// Keep the completed draft as a fallback if receipt storage fails.
 				}
-			} else if ( draft?.finishRequested ) {
+			} else if ( draft.finishRequested ) {
 				window.setTimeout( () => void submitDraft( state, draft ), 0 );
 			}
 		},
@@ -295,13 +328,30 @@ export function StudentApp( {
 	);
 
 	useEffect( () => {
-		( async () => {
+		const controller = new AbortController();
+		const { signal } = controller;
+
+		async function initialize() {
+			setLoading( true );
+			setError( '' );
 			try {
 				const meta = await studentApi< Bootstrap >(
 					restRoot,
 					`/assessments/${ assessmentId }/bootstrap`,
-					nonce
-				);
+					nonce,
+					'',
+					{ signal }
+				).catch( ( caught ) => {
+					if ( ! signal.aborted ) {
+						window.addEventListener( 'online', initialize, {
+							once: true,
+						} );
+					}
+					throw caught;
+				} );
+				if ( signal.aborted ) {
+					return;
+				}
 				setBootstrap( meta );
 				const initial: Record< string, string > = {};
 				meta.participant_fields.forEach( ( field ) => {
@@ -311,50 +361,67 @@ export function StudentApp( {
 				} );
 				setParticipant( initial );
 				const handleLocalReadFailure = () => {
-					setStorageUnavailable( true );
+					if ( ! signal.aborted ) {
+						setStorageUnavailable( true );
+					}
 					return null;
 				};
 				const draft = await readDraft( assessmentId ).catch(
 					handleLocalReadFailure
 				);
+				if ( signal.aborted ) {
+					return;
+				}
 				if ( draft ) {
-					await loadState( draft.publicId, '', draft );
-				} else {
-					const receipt = await readReceipt( assessmentId ).catch(
-						handleLocalReadFailure
-					);
-					const completedPublicId =
-						receipt?.publicId ||
-						meta.latest_attempt_public_id ||
-						'';
-					if ( completedPublicId ) {
-						try {
-							const completed = await studentApi< Result >(
-								restRoot,
-								`/attempts/${ completedPublicId }/result`,
-								nonce
-							);
+					await loadState( draft, signal );
+					return;
+				}
+				const receipt = await readReceipt( assessmentId ).catch(
+					handleLocalReadFailure
+				);
+				const completedPublicId =
+					receipt?.publicId || meta.latest_attempt_public_id || '';
+				if ( ! signal.aborted && completedPublicId ) {
+					try {
+						const completed = await studentApi< Result >(
+							restRoot,
+							`/attempts/${ completedPublicId }/result`,
+							nonce,
+							'',
+							{ signal }
+						);
+						if ( ! signal.aborted ) {
 							setRestoredResultId( completedPublicId );
 							setResult( completed );
-						} catch ( caught ) {
-							if (
-								receipt &&
-								caught instanceof StudentApiError &&
-								[ 401, 403, 404 ].includes( caught.status )
-							) {
-								await deleteReceipt( assessmentId );
-							}
-							throw caught;
 						}
+					} catch ( caught ) {
+						if (
+							! signal.aborted &&
+							receipt &&
+							caught instanceof StudentApiError &&
+							[ 401, 403, 404 ].includes( caught.status )
+						) {
+							await deleteReceipt( assessmentId );
+						}
+						throw caught;
 					}
 				}
 			} catch ( caught ) {
-				const apiError = caught as StudentApiError;
-				setError( apiError.message );
+				if ( ! signal.aborted ) {
+					setError( ( caught as Error ).message );
+				}
 			} finally {
-				setLoading( false );
+				if ( ! signal.aborted ) {
+					setLoading( false );
+				}
 			}
-		} )();
+		}
+
+		void initialize();
+		return () => {
+			controller.abort();
+			window.removeEventListener( 'online', initialize );
+		};
 	}, [ assessmentId, restRoot, nonce, loadState ] );
 
 	useEffect( () => {
@@ -488,7 +555,7 @@ export function StudentApp( {
 	useEffect( () => {
 		const online = () => {
 			setOffline( false );
-			if ( ! attempt ) {
+			if ( ! attempt && canRefreshBootstrap ) {
 				void studentApi< Bootstrap >(
 					restRoot,
 					`/assessments/${ assessmentId }/bootstrap`,
@@ -513,7 +580,7 @@ export function StudentApp( {
 		};
 		// submitDraft intentionally reads the current submission state.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ attempt, assessmentId, nonce, restRoot ] );
+	}, [ attempt, assessmentId, canRefreshBootstrap, nonce, restRoot ] );
 
 	useEffect( () => {
 		const resyncSchedule = () => {
@@ -1651,13 +1718,15 @@ export function StudentApp( {
 					</div>
 				</main>
 				<aside
+					id={ answerFormId }
 					className={ `ptq-optical ${ drawerOpen ? 'is-open' : '' }` }
 				>
 					<div className="ptq-optical__header">
 						<h3>{ __( 'Answer form', 'paper-to-quiz' ) }</h3>
 						<button
 							type="button"
-							onClick={ () => setDrawerOpen( false ) }
+							ref={ closeDrawerButton }
+							onClick={ closeDrawer }
 						>
 							{ __( 'Close', 'paper-to-quiz' ) }
 						</button>
@@ -1675,7 +1744,7 @@ export function StudentApp( {
 									className="ptq-optical__number"
 									onClick={ () => {
 										setActive( index );
-										setDrawerOpen( false );
+										closeDrawer();
 									} }
 								>
 									{ index + 1 }
@@ -1718,14 +1787,20 @@ export function StudentApp( {
 						type="button"
 						className="ptq-finish"
 						disabled={ submitting }
-						onClick={ () => setFinishOpen( true ) }
+						onClick={ openFinish }
 					>
 						{ content.finish }
 					</button>
 				</aside>
 			</div>
 			<div className="ptq-mobile-bar">
-				<button type="button" onClick={ () => setDrawerOpen( true ) }>
+				<button
+					type="button"
+					ref={ openDrawerButton }
+					aria-expanded={ drawerOpen }
+					aria-controls={ answerFormId }
+					onClick={ () => setDrawerOpen( true ) }
+				>
 					{ sprintf(
 						/* translators: 1: Answered question count. 2: Total question count. */
 						__( 'Answer form (%1$d/%2$d)', 'paper-to-quiz' ),
@@ -1736,20 +1811,13 @@ export function StudentApp( {
 				<button
 					type="button"
 					disabled={ submitting }
-					onClick={ () => setFinishOpen( true ) }
+					onClick={ openFinish }
 				>
 					{ __( 'Finish', 'paper-to-quiz' ) }
 				</button>
 			</div>
 			{ finishOpen && (
-				<Modal
-					title={ content.finish }
-					onClose={ () => {
-						if ( ! submitLock.current ) {
-							setFinishOpen( false );
-						}
-					} }
-				>
+				<Modal title={ content.finish } onClose={ closeFinish }>
 					<div className="ptq-finish-summary">
 						<div>
 							<strong>{ attempt.questions.length }</strong>
@@ -1785,10 +1853,7 @@ export function StudentApp( {
 						) }
 					</p>
 					<div className="ptq-modal-actions">
-						<button
-							disabled={ submitting }
-							onClick={ () => setFinishOpen( false ) }
-						>
+						<button disabled={ submitting } onClick={ closeFinish }>
 							{ __( 'Go back', 'paper-to-quiz' ) }
 						</button>
 						<button
@@ -2362,16 +2427,23 @@ function Modal( {
 } ) {
 	const modalRef = useRef< HTMLDivElement | null >( null );
 	useEffect( () => {
-		const ownerDocument = modalRef.current?.ownerDocument || document;
-		const previouslyFocused =
-			ownerDocument.activeElement as HTMLElement | null;
+		const modal = modalRef.current;
+		if ( ! modal ) {
+			return;
+		}
+		const { ownerDocument } = modal;
+		const root = modal.getRootNode();
+		const focusRoot = root instanceof ShadowRoot ? root : ownerDocument;
+		const previouslyFocused = focusRoot.activeElement;
 		const focusable = () =>
 			Array.from(
-				modalRef.current?.querySelectorAll< HTMLElement >(
+				modal.querySelectorAll< HTMLElement >(
 					'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-				) || []
+				)
 			);
-		window.requestAnimationFrame( () => focusable()[ 0 ]?.focus() );
+		const initialFocus = window.requestAnimationFrame( () =>
+			focusable()[ 0 ]?.focus()
+		);
 		const listener = ( event: KeyboardEvent ) => {
 			if ( event.key === 'Escape' ) {
 				onClose();
@@ -2385,22 +2457,29 @@ function Modal( {
 				}
 				const first = items[ 0 ];
 				const last = items[ items.length - 1 ];
-				if ( event.shiftKey && ownerDocument.activeElement === first ) {
+				const activeElement = focusRoot.activeElement;
+				if ( ! modal.contains( activeElement ) ) {
+					event.preventDefault();
+					( event.shiftKey ? last : first ).focus();
+				} else if ( event.shiftKey && activeElement === first ) {
 					event.preventDefault();
 					last.focus();
-				} else if (
-					! event.shiftKey &&
-					ownerDocument.activeElement === last
-				) {
+				} else if ( ! event.shiftKey && activeElement === last ) {
 					event.preventDefault();
 					first.focus();
 				}
 			}
 		};
-		window.addEventListener( 'keydown', listener );
+		ownerDocument.addEventListener( 'keydown', listener );
 		return () => {
-			window.removeEventListener( 'keydown', listener );
-			previouslyFocused?.focus();
+			window.cancelAnimationFrame( initialFocus );
+			ownerDocument.removeEventListener( 'keydown', listener );
+			if (
+				previouslyFocused instanceof HTMLElement &&
+				previouslyFocused.isConnected
+			) {
+				previouslyFocused.focus( { preventScroll: true } );
+			}
 		};
 	}, [ onClose ] );
 	return (

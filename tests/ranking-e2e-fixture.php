@@ -47,6 +47,7 @@ foreach (array('public' => 'guest_allowed', 'member' => 'login_required', 'revie
 		'class_id' => (int) $class['id'], 'subject_ids' => array((int) $subject['id']),
 		'access_mode' => $access, 'options' => array('A', 'B', 'C', 'D'), 'total_points' => 10000,
 		'allow_repeat' => false, 'ranking_enabled' => true, 'ranking_list_enabled' => $variant !== 'review',
+		'duration_seconds' => $variant === 'public' ? 900 : null,
 		'window_start_utc' => gmdate('Y-m-d H:i:s', time() - HOUR_IN_SECONDS),
 		'window_end_utc' => gmdate('Y-m-d H:i:s', time() + HOUR_IN_SECONDS),
 		'results_release_at_utc' => gmdate('Y-m-d H:i:s', time() + 2 * HOUR_IN_SECONDS),
@@ -59,16 +60,26 @@ foreach (array('public' => 'guest_allowed', 'member' => 'login_required', 'revie
 	$ranked_id = (int) $ranked['assessment']['id'];
 	$revision_id = (int) $ranked['revision']['id'];
 	$attached = $service->set_source_asset($ranked_id, $assets->create_from_string($pdf, 'source_pdf', 'application/pdf'));
-	$png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZQAAAABJRU5ErkJggg==');
-	$question = $service->save_question($revision_id, array(
-		'client_key' => wp_generate_uuid4(), 'page' => 1, 'ordinal' => 1,
-		'crop' => array('x' => 0, 'y' => 0, 'width' => 1, 'height' => 1), 'subject_id' => (int) $subject['id'],
-	), $assets->create_from_string($png, 'question_image', 'image/png'), $assets->create_from_string($png, 'question_thumb', 'image/png'));
-	if (is_wp_error($attached) || is_wp_error($question)) {
-		throw new RuntimeException('The synthetic ranked question could not be created.');
+	if (is_wp_error($attached)) {
+		throw new RuntimeException('The synthetic ranked PDF could not be attached.');
 	}
-	$question_id = (int) $question['id'];
-	$key = $service->update_answer_key($revision_id, array(array('id' => $question_id, 'correct_option' => 'A', 'points' => 10000)));
+	$png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZQAAAABJRU5ErkJggg==');
+	$question_count = $variant === 'public' ? 2 : 1;
+	$answer_key = array();
+	$answers = array();
+	for ($ordinal = 1; $ordinal <= $question_count; ++$ordinal) {
+		$question = $service->save_question($revision_id, array(
+			'client_key' => wp_generate_uuid4(), 'page' => 1, 'ordinal' => $ordinal,
+			'crop' => array('x' => 0, 'y' => 0, 'width' => 1, 'height' => 1), 'subject_id' => (int) $subject['id'],
+		), $assets->create_from_string($png, 'question_image', 'image/png'), $assets->create_from_string($png, 'question_thumb', 'image/png'));
+		if (is_wp_error($question)) {
+			throw new RuntimeException('The synthetic ranked question could not be created.');
+		}
+		$question_id = (int) $question['id'];
+		$answer_key[] = array('id' => $question_id, 'correct_option' => 'A', 'points' => intdiv(10000, $question_count));
+		$answers[] = array('question_id' => $question_id, 'option' => 'A');
+	}
+	$key = $service->update_answer_key($revision_id, $answer_key);
 	$published = $service->publish($ranked_id);
 	if (is_wp_error($key) || is_wp_error($published)) {
 		throw new RuntimeException('The synthetic ranked exam could not be published.');
@@ -84,7 +95,7 @@ foreach (array('public' => 'guest_allowed', 'member' => 'login_required', 'revie
 			if (is_wp_error($started)) {
 				throw new RuntimeException('The synthetic ranked attempt could not start.');
 			}
-			$submitted = $attempt_service->submit($started['public_id'], $started['token'], false, wp_generate_uuid4(), array(array('question_id' => $question_id, 'option' => 'A')));
+			$submitted = $attempt_service->submit($started['public_id'], $started['token'], false, wp_generate_uuid4(), $answers);
 			if (is_wp_error($submitted)) {
 				throw new RuntimeException('The synthetic ranked attempt could not finish.');
 			}

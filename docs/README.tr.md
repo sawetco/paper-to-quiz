@@ -116,7 +116,7 @@ eklentiyi silmeden önce Tehlikeli Bölge'den açıkça izin verirse çalışır
 
 - WordPress 6.8 veya üzeri
 - PHP 8.1 veya üzeri
-- Yalnızca geliştirme için Node.js 22 veya üzeri
+- Yalnızca geliştirme için Node.js 26 (veya 24.x serisinde 24.18+) ve npm 11.16+
 
 ## Güvenlik ve gizlilik
 

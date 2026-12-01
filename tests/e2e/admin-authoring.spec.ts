@@ -8,12 +8,70 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 	const assessmentId = process.env.PTQ_E2E_ASSESSMENT_ID;
 	expect( assessmentId ).toMatch( /^\d+$/ );
 	const runtimeErrors: string[] = [];
+	const unavailableUrls = new Set< string >();
 	page.on( 'pageerror', ( error ) => runtimeErrors.push( error.message ) );
 	page.on( 'console', ( message ) => {
-		if ( message.type() === 'error' ) {
+		if (
+			message.type() === 'error' &&
+			! (
+				unavailableUrls.has( message.location().url ) &&
+				/\b503\b/.test( message.text() )
+			)
+		) {
 			runtimeErrors.push( message.text() );
 		}
 	} );
+	let cropPosts = 0;
+	let failNextOrder = false;
+	const savedQuestionIds: number[] = [];
+	const orderPuts: number[][] = [];
+	await page.route(
+		( url ) =>
+			/\/paper-to-quiz\/v1\/admin\/revisions\/\d+\/(questions|answer-key)$/.test(
+				url.searchParams.get( 'rest_route' ) ?? url.pathname
+			),
+		async ( route ) => {
+			const request = route.request();
+			const unavailable = () => {
+				unavailableUrls.add( request.url() );
+				return route.fulfill( {
+					status: 503,
+					json: { message: 'Synthetic temporary save failure' },
+				} );
+			};
+			if ( request.method() === 'POST' ) {
+				cropPosts++;
+				if ( cropPosts === 2 ) {
+					await unavailable();
+					return;
+				}
+				const response = await route.fetch();
+				if ( response.ok() ) {
+					savedQuestionIds.push(
+						Number( ( await response.json() ).id )
+					);
+				}
+				await route.fulfill( { response } );
+				return;
+			}
+			if ( request.method() === 'PUT' ) {
+				const body = request.postDataJSON();
+				if ( body.prune_missing ) {
+					orderPuts.push(
+						body.questions.map(
+							( question: { id: number } ) => question.id
+						)
+					);
+					if ( failNextOrder ) {
+						failNextOrder = false;
+						await unavailable();
+						return;
+					}
+				}
+			}
+			await route.continue();
+		}
+	);
 
 	await page.goto( '/wp-login.php' );
 	await page.getByLabel( 'Username or Email Address' ).fill( 'admin' );
@@ -46,19 +104,36 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 		page.getByRole( 'button', { name: 'Selection tool' } )
 	).toBeVisible( { timeout: 60_000 } );
 	const stage = page.locator( '.konvajs-content' ).first();
-	await expect( stage ).toBeVisible();
-	const box = await stage.boundingBox();
-	expect( box ).not.toBeNull();
-	if ( box ) {
-		await page.mouse.move( box.x + 30, box.y + 30 );
+	const drawCrop = async ( x: number ) => {
+		await expect( stage ).toBeVisible( { timeout: 60_000 } );
+		const box = await stage.boundingBox();
+		if ( ! box ) {
+			throw new Error( 'The PDF canvas size is unavailable.' );
+		}
+		await page.mouse.move( box.x + x, box.y + 30 );
 		await page.mouse.down();
-		await page.mouse.move( box.x + 180, box.y + 130, { steps: 5 } );
+		await page.mouse.move( box.x + x + 150, box.y + 130, { steps: 5 } );
 		await page.mouse.up();
+	};
+	await drawCrop( 30 );
+	await drawCrop( 210 );
+	for ( const subject of await page
+		.getByRole( 'combobox', { name: 'Subject', exact: true } )
+		.all() ) {
+		await subject.selectOption( { label: 'PTQ E2E Subject' } );
 	}
 	const saveSelections = page.getByRole( 'button', {
 		name: 'Save selections',
 	} );
+	const partialSave = page
+		.locator( '#ptq-admin-root' )
+		.getByText( /1 questions were saved successfully/ );
 	await expect( saveSelections ).toBeEnabled();
+	await saveSelections.click();
+	await expect( partialSave ).toBeVisible( { timeout: saveTimeout } );
+	expect( cropPosts ).toBe( 2 );
+	expect( savedQuestionIds ).toHaveLength( 1 );
+	expect( orderPuts ).toHaveLength( 0 );
 	await saveSelections.click();
 
 	const answerKey = page.getByRole( 'heading', {
@@ -66,6 +141,10 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 		exact: true,
 	} );
 	await expect( answerKey ).toBeVisible( { timeout: saveTimeout } );
+	expect( cropPosts ).toBe( 3 );
+	expect( savedQuestionIds ).toHaveLength( 2 );
+	expect( new Set( savedQuestionIds ).size ).toBe( 2 );
+	expect( orderPuts ).toEqual( [ savedQuestionIds ] );
 	const thumbnail = page.getByRole( 'img', { name: '1. soru' } );
 	await expect( thumbnail ).toBeVisible( { timeout: saveTimeout } );
 	await expect
@@ -76,8 +155,11 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 		)
 		.toBeGreaterThan( 0 );
 
-	const answerA = page.getByRole( 'radio', { name: 'A', exact: true } );
-	const answerB = page.getByRole( 'radio', { name: 'B', exact: true } );
+	const answersA = page.getByRole( 'radio', { name: 'A', exact: true } );
+	const answerA = answersA.first();
+	const answerB = page
+		.getByRole( 'radio', { name: 'B', exact: true } )
+		.first();
 	const saveAnswerKey = page.getByRole( 'button', {
 		name: 'Save answer key',
 	} );
@@ -145,7 +227,7 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 	).not.toHaveLength( 0 );
 	await page.keyboard.press( 'Tab' );
 	await expect(
-		page.getByRole( 'spinbutton', { name: 'Points', exact: true } )
+		page.getByRole( 'spinbutton', { name: 'Points', exact: true } ).first()
 	).toBeFocused();
 	await expect( answerB ).toBeChecked();
 	await expect
@@ -158,6 +240,7 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 		.toEqual(
 			changedIndicators.map( ( indicator ) => unfocused[ indicator ] )
 		);
+	await answersA.nth( 1 ).check();
 
 	await saveAnswerKey.click();
 	await expect(
@@ -171,9 +254,71 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 	await expect(
 		page.getByRole( 'button', { name: /^Question 1\b/ } )
 	).toBeVisible();
+	await drawCrop( 390 );
+	await expect(
+		page.getByRole( 'button', { name: /^Question 3\b/ } )
+	).toBeVisible();
+	await page
+		.getByRole( 'combobox', { name: 'Subject', exact: true } )
+		.nth( 2 )
+		.selectOption( { label: 'PTQ E2E Subject' } );
+	failNextOrder = true;
+	await saveSelections.click();
+	await expect( partialSave ).toBeVisible( { timeout: saveTimeout } );
+	expect( cropPosts ).toBe( 4 );
+	expect( savedQuestionIds ).toHaveLength( 3 );
+	expect( orderPuts ).toHaveLength( 2 );
 	await saveSelections.click();
 	await expect( answerKey ).toBeVisible( { timeout: saveTimeout } );
+	expect( cropPosts ).toBe( 4 );
+	expect( orderPuts ).toEqual( [
+		savedQuestionIds.slice( 0, 2 ),
+		savedQuestionIds,
+		savedQuestionIds,
+	] );
 	await expect( answerB ).toBeChecked();
 	await expect( answerA ).not.toBeChecked();
+
+	const back = page.getByRole( 'button', { name: 'Back', exact: true } );
+	const leave = page.getByRole( 'dialog', { name: 'Leave this screen?' } );
+	const answerC = page
+		.getByRole( 'radio', { name: 'C', exact: true } )
+		.first();
+	const points = page
+		.getByRole( 'spinbutton', { name: 'Points', exact: true } )
+		.first();
+	const savedPoints = await points.inputValue();
+	await answerC.check();
+	await points.fill( '55' );
+	await page
+		.getByRole( 'button', { name: 'Back to list', exact: true } )
+		.click();
+	await expect( leave ).toBeVisible();
+	await leave.getByRole( 'button', { name: 'Cancel' } ).click();
+	await expect( answerC ).toBeChecked();
+	await expect( points ).toHaveValue( '55' );
+	await back.click();
+	await expect( leave ).toBeVisible();
+	await leave.getByRole( 'button', { name: 'Leave screen' } ).click();
+	await saveSelections.click();
+	await expect( answerB ).toBeChecked();
+	await expect( points ).toHaveValue( savedPoints );
+	await back.click();
+
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.getByRole( 'button', { name: 'Fit to screen' } ).click();
+	const stageContainer = page.locator( '.ptq-page-stage' );
+	const canvasWidth = () =>
+		stage.evaluate( ( element ) => element.getBoundingClientRect().width );
+	const horizontalOverflow = () =>
+		stageContainer.evaluate(
+			( element ) => element.scrollWidth - element.clientWidth
+		);
+	await expect.poll( canvasWidth ).toBeLessThan( 390 );
+	await expect.poll( horizontalOverflow ).toBeLessThanOrEqual( 1 );
+	const narrowWidth = await canvasWidth();
+	await page.setViewportSize( { width: 430, height: 844 } );
+	await expect.poll( canvasWidth ).toBeGreaterThan( narrowWidth );
+	await expect.poll( horizontalOverflow ).toBeLessThanOrEqual( 1 );
 	expect( runtimeErrors ).toEqual( [] );
 } );

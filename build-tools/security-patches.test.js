@@ -50,7 +50,7 @@ fs.readFileSync = function(file, ...args) {
  const source = readFileSync.call(this, file, ...args);
  if (String(file) !== target) return source;
  return ${JSON.stringify(change)} === 'version'
-  ? JSON.stringify({...JSON.parse(source), version: '12.2.0'})
+  ? JSON.stringify({...JSON.parse(source), version: '0.0.0-unreviewed'})
   : source + '\\n// unreviewed source change\\n';
 };
 assert.throws(() => fingerprint(), /Review security mitigation|Security mitigation integrity failed/);
