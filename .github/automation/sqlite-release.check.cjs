@@ -37,7 +37,7 @@ for (const version of ['1.4.0', '2.0.0']) {
 		assert.ok(fixture, 'The clean-install fixture must run.');
 		assert.equal(fixture.options.env.PTQ_UPGRADE_PHASE, 'clean');
 		assert.equal(fixture.options.env.PTQ_EXPECTED_VERSION, version);
-		assert.ok(fixture.args.some(arg => arg.endsWith('tests/release-upgrade.php')));
+		assert.ok(fixture.args.some(arg => arg.endsWith(path.join('tests', 'release-upgrade.php'))));
 		assert.equal(processMock.exitCode, 1, 'Fixture failures must fail the gate.');
 	});
 }

@@ -143,7 +143,7 @@ recipient-delivery guarantee.
 
 - WordPress 6.8 or newer
 - PHP 8.1 or newer
-- Node.js 22 or newer for development only
+- Node.js 26 (or 24.18+ in the 24.x line) and npm 11.16+ for development only
 
 ## Security and privacy
 
