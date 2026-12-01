@@ -3,7 +3,17 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { updatePluginHeader, preparePaperRelease } = require("./release-plan.cjs");
+const { nextReleaseVersion, updatePluginHeader, preparePaperRelease } = require("./release-plan.cjs");
+test("only a conventional feature subject selects a minor release", () => {
+  const dependencyBump = "chore(deps): refresh tooling\n\nUpstream changelog\nfeat: add upstream support";
+  assert.equal(nextReleaseVersion("1.5.1", [dependencyBump, "fix: recover an interrupted save"]), "1.5.2");
+  assert.equal(nextReleaseVersion("1.5.1", [dependencyBump, "feat(student): show a new result view\n\nDetails"]), "1.6.0");
+});
+test("a breaking subject or body still requires a reviewed major version", () => {
+  for (const message of ["feat(student)!: change the result API", "fix: replace the endpoint\n\nBREAKING CHANGE: revise integrations"]) {
+    assert.throws(() => nextReleaseVersion("1.5.1", [message]), /owner to choose and review a major version/);
+  }
+});
 test("WordPress release headers preserve aligned whitespace and reject baseline drift", () => {
   for (const gap of [" ", "     ", "\t"]) {
     const source = `/**\n * Version:${gap}1.2.0\n */\n`;
