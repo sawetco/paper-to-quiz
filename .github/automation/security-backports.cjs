@@ -118,8 +118,19 @@ async function probe(directory) {
     }
     for (const mod of [rootModule, await import(pathToFileURL(path.join(directory, old ? "dist/mjs/index.js" : metadata.version.startsWith("13.") ? "dist/esm/index.min.js" : "dist/esm/index.js")))]) {
       assert.throws(() => mod.globSync("**/*", { signal: AbortSignal.abort(new Error("expected abort")) }), /expected abort/);
-      const amplified = new mod.Glob(Array(30).fill("**/../a/b").join("/"), {});
-      assert(amplified.patterns.length <= 512, "Bundled minimatch amplification remains");
+      let amplified;
+      try {
+        amplified = new mod.Glob(Array(30).fill("**/../a/b").join("/"), {});
+      } catch (error) {
+        // glob 10 uses an external minimatch. Its reviewed upstream upgrade
+        // rejects over-limit patterns outright instead of capping expansion.
+        if (metadata.version !== "10.5.0" ||
+            req("minimatch/package.json").version !== "11.0.8" ||
+            !(error instanceof RangeError) ||
+            error.message !== "optimizationLevel 2: too many patterns from '**/..'") throw error;
+        continue;
+      }
+      assert(amplified.patterns.length <= 512, "Minimatch amplification remains");
     }
   }
 }
