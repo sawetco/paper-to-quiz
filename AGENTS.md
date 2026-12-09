@@ -77,6 +77,9 @@ guards to braces 3.0.3 and width/precision bounds to sprintf-js 1.0.3.
 it prints raw npm counts because registry audit still flags the original versions.
 The security regression runs hostile inputs in a bounded subprocess. Do not skip
 install scripts. These development helpers stay outside the plugin ZIP.
+The ZIP builder uses npm-packlist 3's synchronous file walker. Its version-checked
+postinstall adapter preserves both walkers with glob 14 and keeps archive paths
+slash-separated on Windows. Recheck the packaged file list when changing either.
 wp-env 12.2.0 retains the byte-identical 12.0.0 git helpers and uses the
 simple-git 4 named export upstream. Its two git-source
 helpers are pinned by source fingerprints and the exact package version in the
