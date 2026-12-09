@@ -768,6 +768,9 @@
 	grid-template-columns: 40px 180px minmax(140px, 1fr) minmax(150px, 1fr) 100px;
 	padding: 12px;
 }
+.ptq-answer-row__description {
+	grid-column: 2 / -1;
+}
 .ptq-answer-row img {
 	background: var(--ptq-bg);
 	height: 90px;

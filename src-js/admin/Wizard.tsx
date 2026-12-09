@@ -1431,7 +1431,11 @@ function AnswerKey( {
 
 	function editQuestion(
 		id: string,
-		changes: { correct_option?: string; points?: string }
+		changes: {
+			correct_option?: string;
+			points?: string;
+			alt_text?: string;
+		}
 	) {
 		setQuestions( ( currentQuestions ) =>
 			currentQuestions.map( ( question ) =>
@@ -1542,6 +1546,30 @@ function AnswerKey( {
 								} )
 							}
 						/>
+						<div className="ptq-answer-row__description">
+							<TextareaControl
+								label={ sprintf(
+									/* translators: %d: Question number. */
+									__(
+										'Image description for question %d (optional)',
+										'paper-to-quiz'
+									),
+									index + 1
+								) }
+								help={ __(
+									'Describe the question, options and visual details for students. Omit the answer key.',
+									'paper-to-quiz'
+								) }
+								disabled={ busy }
+								maxLength={ 4000 }
+								value={ question.alt_text ?? '' }
+								onChange={ ( value ) =>
+									editQuestion( question.id, {
+										alt_text: value,
+									} )
+								}
+							/>
+						</div>
 					</div>
 				) ) }
 			</div>
@@ -1567,6 +1595,7 @@ function AnswerKey( {
 									questions: questions.map(
 										( question ) => ( {
 											id: Number( question.id ),
+											alt_text: question.alt_text ?? '',
 											correct_option:
 												question.correct_option,
 											points: Number( question.points ),

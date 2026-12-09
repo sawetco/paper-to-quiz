@@ -763,7 +763,11 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 						createResult( {
 							visibility: 'detailed',
 							answers: [
-								{ question_id: QUESTION_ONE, ordinal: 1 },
+								{
+									question_id: QUESTION_ONE,
+									ordinal: 1,
+									alt_text: 'Compare 2 < 3.',
+								},
 								{ question_id: QUESTION_TWO, ordinal: 2 },
 							],
 						} )
@@ -789,6 +793,9 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 				`${ imageRoot }attempts/${ PUBLIC_ID }/questions/${ QUESTION_ONE }/image`,
 				expect.objectContaining( { credentials: 'same-origin' } )
 			);
+			expect(
+				await screen.findByRole( 'img', { name: 'Compare 2 < 3.' } )
+			).toBeInTheDocument();
 			view.unmount();
 		}
 	);

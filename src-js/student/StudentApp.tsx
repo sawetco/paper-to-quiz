@@ -67,6 +67,7 @@ type AttemptQuestion = {
 	id: number;
 	ordinal: number;
 	imageUrl: string;
+	altText?: string;
 	correctOption?: string;
 };
 type SavedAnswer = {
@@ -111,6 +112,7 @@ type Result = {
 	answers?: Array< {
 		question_id: string;
 		ordinal: string;
+		alt_text?: string | null;
 		selected_option?: string;
 		correct_option?: string;
 		is_correct?: string;
@@ -1930,11 +1932,14 @@ function QuestionImage( {
 	return (
 		<img
 			src={ url }
-			alt={ sprintf(
-				/* translators: %d: Question number. */
-				__( 'Question %d image', 'paper-to-quiz' ),
-				question.ordinal
-			) }
+			alt={
+				question.altText ||
+				sprintf(
+					/* translators: %d: Question number. */
+					__( 'Question %d image', 'paper-to-quiz' ),
+					question.ordinal
+				)
+			}
 		/>
 	);
 }
@@ -2338,6 +2343,7 @@ function ResultView( {
 						const question = questionImageUrl && {
 							id: Number( answer.question_id ),
 							ordinal: Number( answer.ordinal ),
+							altText: answer.alt_text || undefined,
 							imageUrl: questionImageUrl(
 								Number( answer.question_id )
 							),
