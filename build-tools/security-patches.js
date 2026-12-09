@@ -6,6 +6,20 @@ const crypto = require("node:crypto");
 
 // Temporary, fail-closed mitigations until these packages publish fixes.
 const changes = [
+	// npm-packlist 3 exposes both walkers. glob 14 returns a Promise from
+	// glob() and needs posix output for packlist's slash-separated file rules.
+	[
+		"npm-packlist/index.js",
+		"glob(pattern, { dot: true, cwd: this.path, nocase: true }, cb)",
+		"glob.glob(pattern, { dot: true, cwd: this.path, nocase: true, posix: true }).then(files => cb(null, files), cb)",
+		1,
+	],
+	[
+		"npm-packlist/index.js",
+		"glob.sync(pattern, { dot: true, cwd: this.path, nocase: true })",
+		"glob.sync(pattern, { dot: true, cwd: this.path, nocase: true, posix: true })",
+		1,
+	],
 	[
 		"braces/lib/parse.js",
 		"      stack.push(block);",
@@ -59,6 +73,7 @@ const changes = [
 function apply(checkOnly = false) {
 	const root = path.resolve(__dirname, "..", "node_modules");
 	for (const [name, version] of [
+		["npm-packlist", "3.0.0"],
 		["braces", "3.0.3"],
 		["sprintf-js", "1.0.3"],
 		["@wordpress/env", "12.2.0"],
@@ -94,6 +109,8 @@ function fingerprint() {
 	// Both import simpleGit by name. Pin the reviewed source
 	// instead of retaining the obsolete 11.17.0 compatibility rewrite.
 	const expected = {
+		"npm-packlist/index.js":
+			"e0b21a20eb0b134ef2956df6a7f3b9c441b625794db455f2bcef1ceb1ae0c6e7",
 		"@wordpress/env/lib/runtime/docker/download-wp-phpunit.js":
 			"7cb2a798baf8b945463b6e9534b53c2dc45608d7aee451132f3559c4decc8ed6",
 		"@wordpress/env/lib/download-sources.js":
