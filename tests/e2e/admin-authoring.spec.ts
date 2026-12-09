@@ -240,9 +240,24 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 		.toEqual(
 			changedIndicators.map( ( indicator ) => unfocused[ indicator ] )
 		);
+	await page.keyboard.press( 'Tab' );
+	const description = page.getByRole( 'textbox', {
+		name: 'Image description for question 1 (optional)',
+	} );
+	await expect( description ).toBeFocused();
+	await page.keyboard.type( 'A row of three dots.' );
 	await answersA.nth( 1 ).check();
 
+	const savedDescription = page.waitForResponse(
+		( response ) =>
+			response.request().method() === 'PUT' &&
+			response.url().includes( 'answer-key' ) &&
+			response.ok()
+	);
 	await saveAnswerKey.click();
+	expect( ( await ( await savedDescription ).json() )[ 0 ].alt_text ).toBe(
+		'A row of three dots.'
+	);
 	await expect(
 		page.getByRole( 'heading', { name: 'Review and publish' } )
 	).toBeVisible( { timeout: saveTimeout } );

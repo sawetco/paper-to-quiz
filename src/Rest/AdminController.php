@@ -331,6 +331,7 @@ final class AdminController {
 							'required'             => array('id', 'correct_option', 'points'),
 							'properties'           => array(
 								'id'             => $this->positive_integer_arg(),
+								'alt_text'       => array('type' => 'string', 'maxLength' => 4000),
 								'correct_option' => array('type' => 'string', 'enum' => array('', 'A', 'B', 'C', 'D', 'E')),
 								'points'         => array('type' => 'integer', 'minimum' => 0),
 							),

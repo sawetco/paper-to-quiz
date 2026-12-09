@@ -1396,6 +1396,9 @@ final class AttemptService {
 				'ordinal'  => (int) $question['ordinal'],
 				'imageUrl' => rest_url('paper-to-quiz/v1/attempts/' . $attempt['public_id'] . '/questions/' . $question['id'] . '/image'),
 			);
+			if (null !== $question['alt_text']) {
+				$item['altText'] = $question['alt_text'];
+			}
 			if ($immediate_feedback) {
 				$item['correctOption'] = (string) $question['correct_option'];
 			}
@@ -1792,7 +1795,7 @@ final class AttemptService {
 				: 'NULL correct_option,NULL is_correct,NULL awarded_points';
 			$result['answers'] = $this->db->wpdb()->get_results(
 				$this->db->wpdb()->prepare(
-					'SELECT q.id question_id,q.ordinal,' . $key_columns . ',q.points,q.subject_id,
+					'SELECT q.id question_id,q.ordinal,q.alt_text,' . $key_columns . ',q.points,q.subject_id,
 						COALESCE(s.name,%s) subject_name,an.selected_option
 					FROM ' . $this->db->table('questions') . ' q
 					LEFT JOIN ' . $this->db->table('answers') . ' an ON an.question_id = q.id AND an.attempt_id = %d

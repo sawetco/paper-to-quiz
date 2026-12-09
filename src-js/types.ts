@@ -36,6 +36,7 @@ export interface Question {
 	thumb_asset_id?: string;
 	subject_id?: string;
 	subject_name?: string;
+	alt_text?: string | null;
 	correct_option?: string;
 	points: string;
 	image_url?: string;

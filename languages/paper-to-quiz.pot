@@ -134,6 +134,10 @@ msgstr ""
 msgid "Related records could not be deleted."
 msgstr ""
 
+#: src/Application/AssessmentService.php:823
+msgid "The image description must be text of at most 4,000 characters."
+msgstr ""
+
 #: src/Application/AssessmentService.php:311
 msgid "Invalid assessment type."
 msgstr ""
@@ -1369,6 +1373,16 @@ msgstr ""
 
 #: build/admin-pdf-editor.js:8
 msgid "The PDF could not be opened. Check the file and try again."
+msgstr ""
+
+#. translators: %d: Question number.
+#: build/admin-wizard.js:9
+#, js-format
+msgid "Image description for question %d (optional)"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Describe the question, options and visual details for students. Omit the answer key."
 msgstr ""
 
 #: build/admin-wizard.js:1

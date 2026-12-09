@@ -288,7 +288,7 @@ final class AssessmentService {
 	public function questions(int $revision_id, bool $include_key): array {
 		$columns = $include_key
 			? 'q.*,s.name subject_name,s.status subject_status'
-			: 'q.id,q.revision_id,q.ordinal,q.source_page,q.crop_x,q.crop_y,q.crop_width,q.crop_height,q.source_rotation,q.main_asset_id,q.thumb_asset_id,q.subject_id,q.points,s.name subject_name';
+			: 'q.id,q.revision_id,q.ordinal,q.source_page,q.crop_x,q.crop_y,q.crop_width,q.crop_height,q.source_rotation,q.main_asset_id,q.thumb_asset_id,q.subject_id,q.alt_text,q.points,s.name subject_name';
 		$rows    = $this->db->wpdb()->get_results(
 			$this->db->wpdb()->prepare(
 				"SELECT {$columns} FROM " . $this->db->table('questions') . ' q
@@ -812,16 +812,25 @@ final class AssessmentService {
 				if ($correct !== '' && ! in_array(strtoupper($correct), $options, true)) {
 					throw new \InvalidArgumentException(__('The correct answer is not one of the available options.', 'paper-to-quiz'));
 				}
+				$changes = array(
+					'ordinal'        => $index + 1,
+					'correct_option' => strtoupper($correct),
+					'points'         => $points,
+					'updated_at'     => current_time('mysql', true),
+				);
+				if (array_key_exists('alt_text', $item)) {
+					if (! is_string($item['alt_text']) || ! preg_match('/\A[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f]{0,4000}\z/u', $item['alt_text'])) {
+						throw new \InvalidArgumentException(__('The image description must be text of at most 4,000 characters.', 'paper-to-quiz'));
+					}
+					// Preserve mathematical comparisons and percent notation as literal text in the image alt attribute.
+					$description = trim($item['alt_text']);
+					$changes['alt_text'] = '' === $description ? null : $description;
+				}
 				$answer_write = $this->db->write(
 					'answer_key_question_update',
 					fn (): int|false => $this->db->wpdb()->update(
 						$this->db->table('questions'),
-						array(
-							'ordinal'       => $index + 1,
-							'correct_option' => strtoupper($correct),
-							'points'        => $points,
-							'updated_at'    => current_time('mysql', true),
-						),
+						$changes,
 						array(
 							'id'          => $question_id,
 							'revision_id' => $revision_id,
@@ -1204,6 +1213,7 @@ final class AssessmentService {
 				'main_asset_id',
 				'thumb_asset_id',
 				'subject_id',
+				'alt_text',
 				'correct_option',
 				'points',
 				'created_at',

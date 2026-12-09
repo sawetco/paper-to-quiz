@@ -6,7 +6,7 @@ namespace PaperToQuiz\Infrastructure;
 
 final class Installer {
 	private const SCHEMA_FAILURE_TTL = 5 * MINUTE_IN_SECONDS;
-	private const SCHEMA_CHECK_REVISION = '2';
+	private const SCHEMA_CHECK_REVISION = '3';
 
 	public static function activate(): void {
 		add_filter('cron_schedules', array(self::class, 'cron_schedules'));
@@ -180,7 +180,7 @@ final class Installer {
 
 		$required_columns = array(
 			'assets'            => array('id', 'type', 'storage_key', 'mime', 'byte_size', 'sha256', 'width', 'height', 'ref_count', 'created_at'),
-			'questions'         => array('id', 'revision_id', 'client_key', 'ordinal', 'subject_id'),
+			'questions'         => array('id', 'revision_id', 'client_key', 'ordinal', 'subject_id', 'alt_text'),
 			'revisions'         => array('id', 'assessment_id', 'class_id', 'subject_ids_json', 'source_asset_id', 'ranking_list_enabled'),
 			'ranking_entries'   => array('id', 'revision_id', 'wp_user_id', 'attempt_id', 'public_label', 'public_search'),
 			'terms'             => array('id', 'type', 'name', 'slug', 'color', 'sort_order', 'status', 'created_at', 'updated_at'),
@@ -333,6 +333,7 @@ final class Installer {
 			main_asset_id bigint(20) unsigned DEFAULT NULL,
 			thumb_asset_id bigint(20) unsigned DEFAULT NULL,
 			subject_id bigint(20) unsigned DEFAULT NULL,
+			alt_text text,
 			correct_option varchar(24) DEFAULT NULL,
 			points int(10) unsigned NOT NULL DEFAULT 0,
 			created_at datetime NOT NULL,

@@ -230,6 +230,15 @@ With the disposable WordPress 7.1 environment running on port 8888, set
 then concurrent public and personal reads from rankings with over 3,000 entries.
 Never run the regression scripts against production or against real data.
 
+For question descriptions, run `wp eval-file tests/question-description-upgrade.php`
+with `PAPER_TO_QUIZ_ALLOW_REGRESSION=1` on a fresh disposable site. Set
+`PTQ_UPGRADE_PHASE=seed` with the schema 1.2.0 plugin installed, then
+`PTQ_UPGRADE_PHASE=verify` after installing the candidate. Use its printed
+`PTQ_DESCRIPTION_PAGE` and the site's `PTQ_BASE_URL` with
+`npx playwright test tests/e2e/question-description.spec.ts`. Discard the synthetic
+site after testing. The fixture also accepts `retained` and `purged` after
+ordinary and opt-in uninstall respectively. Run on MySQL and native SQLite.
+
 The data regression script creates and then removes temporary plugin records:
 
 ```powershell
@@ -245,6 +254,11 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
 - The answer-key editor confirms before leaving an explicitly edited key, and
   the PDF editor resumes an interrupted save using successful crop responses
   scoped to the current revision.
+- Schema 1.3.0 adds nullable plain-text question descriptions. The answer-key PUT
+  accepts optional `alt_text` (up to 4,000 characters). Omission retains the value
+  and an empty string clears it. Copy descriptions with draft questions. Attempts
+  expose optional `altText` and detailed review reads `alt_text` from the original
+  revision. Keep the numbered image fallback and grading visibility rules.
 - Started attempts remain tied to their original `revision_id`.
 - Administrator `paper_to_quiz_*` capabilities are reconciled idempotently for existing active installations.
 - Tests are public, timeless, unranked, and repeatable without limit.
@@ -326,8 +340,8 @@ SQLite local-development contract (1.3.0):
   Suppress technical wpdb output inside the SQLite scope, even with WP_DEBUG
   enabled, and always restore the caller's suppression state.
 - Persist the unique result email outbox row in the finalization transaction;
-  mail and public completion hooks run only after commit. No schema bump is
-  needed: the current database version remains 1.2.0.
+  mail and public completion hooks run only after commit. This outbox behavior was
+  introduced under database version 1.2.0.
 - The native SQLite ZIP gate derives its expected release version from the checked-out
   package.json, independently of the installed ZIP. Keep version and schema
   assertions separate; run `node --test .github/automation/sqlite-release.check.cjs`

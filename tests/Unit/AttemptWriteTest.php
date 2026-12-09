@@ -397,12 +397,14 @@ final class AttemptWriteTest extends TestCase {
 			'result_visibility' => 'detailed',
 			'feedback_timing' => 'never',
 		), $revision));
+		$this->assertSame(1, $wpdb->update($db->table('questions'), array('alt_text' => 'Compare 2 < 3.'), array('id' => $fixture['question_id'])));
 		try {
 			$result = $attempts->submit($fixture['public_id'], $fixture['token'], false, wp_generate_uuid4(), array(
 				array('question_id' => $fixture['question_id'], 'option' => 'A'),
 			));
 			$this->assertIsArray($result);
 			$this->assertSame(10000, $result['score']);
+			$this->assertSame('Compare 2 < 3.', $result['answers'][0]['alt_text']);
 			$this->assertFalse($result['answer_key_visible']);
 			$this->assertSame('A', $result['answers'][0]['selected_option']);
 			foreach (array('correct_option', 'is_correct', 'awarded_points') as $field) {
