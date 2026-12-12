@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { Notice, Spinner, ToggleControl } from '@wordpress/components';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { api } from './api';
 import { BusyLabel } from './BusyLabel';
 
 type Settings = {
 	max_pdf_mb: number;
 	retention_days: number;
-	crop_dpi: number;
-	max_image_edge: number;
-	page_warning: number;
 	network_grace: number;
 	storage_writable?: boolean;
 	openssl?: boolean;
@@ -22,14 +19,16 @@ type Settings = {
 };
 
 const fields: Array< {
-	key: keyof Settings;
+	key: 'max_pdf_mb' | 'retention_days' | 'network_grace';
 	label: string;
 	description: string;
+	unit: string;
 	min: number;
 	max: number;
 } > = [
 	{
 		key: 'max_pdf_mb',
+		unit: __( 'MB', 'paper-to-quiz' ),
 		label: __( 'Maximum PDF size', 'paper-to-quiz' ),
 		description: __(
 			'Limits the size of each PDF you can upload while preparing an exam or test.',
@@ -39,37 +38,8 @@ const fields: Array< {
 		max: 500,
 	},
 	{
-		key: 'crop_dpi',
-		label: __( 'Question image quality', 'paper-to-quiz' ),
-		description: __(
-			'Higher values make small text and formulas clearer, but use more storage. 240 DPI is recommended.',
-			'paper-to-quiz'
-		),
-		min: 120,
-		max: 360,
-	},
-	{
-		key: 'max_image_edge',
-		label: __( 'Question image size limit', 'paper-to-quiz' ),
-		description: __(
-			'Limits the width or height of generated question images. A higher limit can improve readability but increases file size.',
-			'paper-to-quiz'
-		),
-		min: 1200,
-		max: 6000,
-	},
-	{
-		key: 'page_warning',
-		label: __( 'Large PDF warning threshold', 'paper-to-quiz' ),
-		description: __(
-			'Shows a performance reminder when an uploaded PDF has more pages than this value.',
-			'paper-to-quiz'
-		),
-		min: 20,
-		max: 1000,
-	},
-	{
 		key: 'retention_days',
+		unit: __( 'days', 'paper-to-quiz' ),
 		label: __( 'Participant data retention', 'paper-to-quiz' ),
 		description: __(
 			'Participant names and contact details are anonymized after this many days. Scores and aggregate reports remain available.',
@@ -80,6 +50,7 @@ const fields: Array< {
 	},
 	{
 		key: 'network_grace',
+		unit: __( 'seconds', 'paper-to-quiz' ),
 		label: __( 'Submission connection allowance', 'paper-to-quiz' ),
 		description: __(
 			'Allows this many extra seconds only when a timed exam is being submitted during a brief connection problem. It does not extend the exam duration.',
@@ -96,10 +67,14 @@ export function SettingsPage() {
 	const [ saving, setSaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const saveLock = useRef( false );
+	const original = useRef< Settings | null >( null );
 
 	useEffect( () => {
 		api< Settings >( '/admin/settings' )
-			.then( setSettings )
+			.then( ( loaded ) => {
+				original.current = loaded;
+				setSettings( loaded );
+			} )
 			.catch( ( caught ) => setError( caught.message ) );
 	}, [] );
 
@@ -144,6 +119,14 @@ export function SettingsPage() {
 	return (
 		<div className="ptq-page paper-to-quiz-settings-page">
 			<h1>{ __( 'Settings', 'paper-to-quiz' ) }</h1>
+			{ window.paperToQuizAdmin.guide && (
+				<p className="ptq-guide-link">
+					{ __( 'Need help getting started?', 'paper-to-quiz' ) }{ ' ' }
+					<a href="?page=paper-to-quiz-exams&setup=1">
+						{ __( 'Open setup guide', 'paper-to-quiz' ) }
+					</a>
+				</p>
+			) }
 			{ saved && (
 				<Notice status="success" onRemove={ () => setSaved( false ) }>
 					{ __( 'Settings saved.', 'paper-to-quiz' ) }
@@ -187,16 +170,23 @@ export function SettingsPage() {
 					saveLock.current = true;
 					setSaving( true );
 					setError( '' );
+					setSaved( false );
 					try {
-						const payload = Object.fromEntries(
-							fields.map( ( field ) => [
-								field.key,
-								settings[ field.key ],
-							] )
-						);
-						payload.purge_on_uninstall = Boolean(
-							settings.purge_on_uninstall
-						);
+						const payload: Partial< Settings > = {};
+						for ( const { key } of fields ) {
+							if (
+								settings[ key ] !== original.current?.[ key ]
+							) {
+								payload[ key ] = settings[ key ];
+							}
+						}
+						if (
+							settings.purge_on_uninstall !==
+							original.current?.purge_on_uninstall
+						) {
+							payload.purge_on_uninstall =
+								settings.purge_on_uninstall;
+						}
 						const updated = await api< Settings >(
 							'/admin/settings',
 							{
@@ -204,7 +194,8 @@ export function SettingsPage() {
 								json: payload,
 							}
 						);
-						setSettings( { ...settings, ...updated } );
+						original.current = { ...settings, ...updated };
+						setSettings( original.current );
 						setSaved( true );
 					} catch ( caught ) {
 						setError(
@@ -221,104 +212,69 @@ export function SettingsPage() {
 					}
 				} }
 			>
-				<table className="form-table" role="presentation">
-					<tbody>
-						{ fields.map( ( field ) => (
-							<tr key={ field.key }>
-								<th scope="row">
-									<label htmlFor={ `ptq-${ field.key }` }>
-										{ field.label }
-									</label>
-								</th>
-								<td>
-									<input
-										id={ `ptq-${ field.key }` }
-										type="number"
-										className="small-text"
-										min={ field.min }
-										max={ field.max }
-										value={ String(
-											settings[ field.key ] ?? ''
-										) }
-										disabled={ saving }
-										onChange={ ( event ) =>
-											setSettings( {
-												...settings,
-												[ field.key ]: Number(
-													event.target.value
-												),
-											} )
-										}
-									/>
-									{ field.key === 'max_pdf_mb' && (
-										<span className="ptq-field-unit">
-											{ ' ' }
-											MB
-										</span>
-									) }
-									{ field.key === 'crop_dpi' && (
-										<span className="ptq-field-unit">
-											{ ' ' }
-											DPI
-										</span>
-									) }
-									{ field.key === 'max_image_edge' && (
-										<span className="ptq-field-unit">
-											{ ' ' }
-											{ __( 'pixels', 'paper-to-quiz' ) }
-										</span>
-									) }
-									{ [
-										'retention_days',
-										'page_warning',
-									].includes( field.key ) && (
-										<span className="ptq-field-unit">
-											{ ' ' }
-											{ field.key === 'retention_days'
-												? __( 'days', 'paper-to-quiz' )
-												: __(
-														'pages',
-														'paper-to-quiz'
-													) }
-										</span>
-									) }
-									{ field.key === 'network_grace' && (
-										<span className="ptq-field-unit">
-											{ ' ' }
-											{ __( 'seconds', 'paper-to-quiz' ) }
-										</span>
-									) }
-									<p className="description">
-										{ field.description }
-										{ field.key === 'max_pdf_mb' &&
-											settings.max_upload_bytes && (
-												<>
-													{ ' ' }
-													{ sprintf(
-														/* translators: %d: Maximum upload size in megabytes. */
-														__(
-															'Server maximum: %d MB.',
-															'paper-to-quiz'
-														),
-														Math.round(
-															settings.max_upload_bytes /
-																1048576
-														)
-													) }
-												</>
-											) }
-									</p>
-								</td>
-							</tr>
-						) ) }
-					</tbody>
-				</table>
+				<section className="ptq-preferences">
+					<h2>{ __( 'Assessment preferences', 'paper-to-quiz' ) }</h2>
+					{ fields.map( ( field ) => (
+						<div className="ptq-preferences__row" key={ field.key }>
+							<div>
+								<label htmlFor={ 'ptq-' + field.key }>
+									{ field.label }
+								</label>
+								<p id={ 'help-' + field.key }>
+									{ field.description }
+								</p>
+							</div>
+							<div>
+								<input
+									id={ 'ptq-' + field.key }
+									aria-describedby={
+										'unit-' +
+										field.key +
+										' help-' +
+										field.key
+									}
+									required
+									type="number"
+									min={ field.min }
+									max={ field.max }
+									disabled={ saving }
+									value={
+										Number.isNaN( settings[ field.key ] )
+											? ''
+											: settings[ field.key ]
+									}
+									onChange={ ( event ) => {
+										setSaved( false );
+										setSettings( {
+											...settings,
+											[ field.key ]:
+												event.target.valueAsNumber,
+										} );
+									} }
+								/>
+								<span id={ 'unit-' + field.key }>
+									{ field.unit }
+								</span>
+							</div>
+						</div>
+					) ) }
+				</section>
+				{ ( window.paperToQuizAdmin.limitedUploads ||
+					! settings.max_upload_bytes ||
+					settings.max_upload_bytes < 2 * 1048576 ) && (
+					<Notice status="warning" isDismissible={ false }>
+						{ __(
+							'Your site may limit larger uploads. Try a smaller PDF or ask your host to increase the upload limit.',
+							'paper-to-quiz'
+						) }
+					</Notice>
+				) }
 				<section
 					className="ptq-danger-zone"
 					aria-labelledby="ptq-danger-zone-title"
 				>
 					<h2 id="ptq-danger-zone-title">
-						{ __( 'Danger Zone', 'paper-to-quiz' ) }
+						{ __( 'When deleting the plugin', 'paper-to-quiz' ) }
 					</h2>
 					<Notice status="warning" isDismissible={ false }>
 						{ __(
@@ -337,12 +293,13 @@ export function SettingsPage() {
 						) }
 						checked={ Boolean( settings.purge_on_uninstall ) }
 						disabled={ saving }
-						onChange={ ( value ) =>
+						onChange={ ( value ) => {
+							setSaved( false );
 							setSettings( {
 								...settings,
 								purge_on_uninstall: value,
-							} )
-						}
+							} );
+						} }
 					/>
 				</section>
 				<p className="submit">

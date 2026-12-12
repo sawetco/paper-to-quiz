@@ -237,6 +237,23 @@ export function Wizard( {
 				if ( ! signal.aborted ) {
 					setClasses( classItems );
 					setSubjects( subjectItems );
+					if (
+						! assessmentId &&
+						new URLSearchParams( location.search ).get( 'from' ) ===
+							'setup'
+					) {
+						setDraft( ( current ) => ( {
+							...current,
+							class_id:
+								classItems.length === 1
+									? Number( classItems[ 0 ].id )
+									: current.class_id,
+							subject_ids:
+								subjectItems.length === 1
+									? [ Number( subjectItems[ 0 ].id ) ]
+									: current.subject_ids,
+						} ) );
+					}
 				}
 			} )
 			.catch( ( caught ) => {
@@ -246,7 +263,7 @@ export function Wizard( {
 				}
 			} );
 		return () => controller.abort();
-	}, [] );
+	}, [ assessmentId ] );
 
 	useEffect( () => {
 		if ( ! assessmentId ) {
@@ -1361,6 +1378,14 @@ function PdfStep( {
 					) }
 				</span>
 			</label>
+			{ window.paperToQuizAdmin.limitedUploads && (
+				<p>
+					{ __(
+						'Start with a small PDF. If it will not upload, split it into shorter files or choose a PDF from the Media Library.',
+						'paper-to-quiz'
+					) }
+				</p>
+			) }
 			<div className="ptq-media-divider">
 				<span>{ __( 'or', 'paper-to-quiz' ) }</span>
 			</div>

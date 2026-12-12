@@ -21,6 +21,7 @@ final class Uninstaller {
 
 	private const OPTIONS = array(
 		'paper_to_quiz_settings',
+		Settings::GUIDE_OPTION,
 		'paper_to_quiz_db_version',
 		'paper_to_quiz_storage_key',
 		EncryptionMigration::STATE_OPTION,

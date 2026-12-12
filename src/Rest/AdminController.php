@@ -382,6 +382,18 @@ final class AdminController {
 		);
 		register_rest_route(
 			'paper-to-quiz/v1',
+			'/admin/onboarding',
+			array(
+				'methods'             => 'PUT',
+				'callback'            => array($this, 'save_onboarding'),
+				'permission_callback' => fn (): bool => $this->can_settings() && $this->can_manage(),
+				'args'                => array(
+					'step' => array('type' => 'string', 'required' => true, 'enum' => array('welcome', 'catalog', 'ready', 'skipped', 'completed')),
+				),
+			)
+		);
+		register_rest_route(
+			'paper-to-quiz/v1',
 			'/admin/settings',
 			array(
 				array(
@@ -899,10 +911,43 @@ final class AdminController {
 		return rest_ensure_response($settings);
 	}
 
-	public function save_settings(\WP_REST_Request $request): \WP_REST_Response {
-		$settings = Settings::sanitize($request->get_json_params());
-		update_option(Settings::OPTION, $settings, false);
-		return rest_ensure_response($settings);
+	public function save_onboarding(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
+		$step = (string) $request->get_param('step');
+		update_option(Settings::GUIDE_OPTION, $step, false);
+		if (get_option(Settings::GUIDE_OPTION) !== $step) {
+			return new \WP_Error('paper_to_quiz_guide_failed', __('Your progress could not be saved. Please try again.', 'paper-to-quiz'), array('status' => 503));
+		}
+		return rest_ensure_response(array('step' => $step));
+	}
+
+	public function save_settings(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
+		$changes = array_intersect_key((array) $request->get_json_params(), $this->settings_args());
+		$failure = new \WP_Error('paper_to_quiz_settings_failed', __('Settings could not be saved. Please try again.', 'paper-to-quiz'), array('status' => 503));
+		try {
+			$lock = $this->db->acquire_lock('ptq-settings-' . md5(DB_NAME . ':' . $this->db->wpdb()->prefix), 'settings');
+			if (! $lock) {
+				return $failure;
+			}
+			// Refresh the non-autoloaded option after acquiring the site lock.
+			wp_cache_delete(Settings::OPTION, 'options');
+			$stored = get_option(Settings::OPTION, array());
+			$stored = is_array($stored) ? $stored : array();
+			$settings = Settings::sanitize(array_replace($stored, $changes));
+			$next = array_replace($stored, array_intersect_key($settings, $changes));
+			if ($next !== $stored) {
+				update_option(Settings::OPTION, $next, false);
+				if (get_option(Settings::OPTION) !== $next) {
+					return $failure;
+				}
+			}
+			return rest_ensure_response($settings);
+		} catch (\Throwable) {
+			return $failure;
+		} finally {
+			if (isset($lock)) {
+				$lock->release();
+			}
+		}
 	}
 
 	private function upload_session(string $id): array|\WP_Error {

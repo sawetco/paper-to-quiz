@@ -1,3 +1,5 @@
+export type GuideStep =
+	'welcome' | 'catalog' | 'ready' | 'skipped' | 'completed';
 export type AccessMode = 'guest_allowed' | 'login_required';
 export type AssessmentType = 'exam' | 'test';
 export type FeedbackTiming =
@@ -137,6 +139,8 @@ declare global {
 			page: string;
 			assessmentId?: number;
 			pluginUrl: string;
+			guide?: GuideStep | null;
+			limitedUploads?: boolean;
 			settings: {
 				crop_dpi?: number;
 				max_image_edge?: number;

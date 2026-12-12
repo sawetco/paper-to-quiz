@@ -247,6 +247,20 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
 
 ## Product invariants
 
+- Only fresh activation seeds the non-autoloaded, site-wide
+  paper_to_quiz_onboarding option. A missing option on upgrade keeps the
+  Exams list unchanged. Settings can reopen the optional guide. PUT
+  /admin/onboarding saves welcome, catalog, ready, skipped or completed with
+  the REST nonce and both manage_settings and manage_assessments plugin
+  capabilities. Use the existing catalog routes and the separate authoring
+  wizard. Never create assessments just by opening setup.
+- PUT /admin/settings accepts existing full JSON bodies and changed fields.
+  Under a per-site lock merge only explicitly supplied, recognized properties.
+  Keep omitted and legacy values, including zero and false. Verify persistence
+  before reporting success. The UI never resends hidden crop, image or page
+  preferences. For missing values, bound defaults by WordPress upload limits,
+  finite PHP memory and a 16 MP crop budget. PDF.js renders in the browser.
+
 - Published revisions are immutable; edits use a separate working revision.
 - Existing assessments with a source PDF and saved questions can save their
   information and jump directly to publishing checks without opening the PDF

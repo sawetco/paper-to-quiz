@@ -91,6 +91,7 @@ final class AdminMenu {
 
 		// These values select an already-authorized SPA view and do not mutate state.
 		$page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : 'paper-to-quiz-exams'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$can_guide = current_user_can('paper_to_quiz_manage_settings') && current_user_can('paper_to_quiz_manage_assessments');
 		wp_add_inline_script(
 			'paper-to-quiz-admin',
 			'window.paperToQuizAdmin=' . wp_json_encode(
@@ -101,6 +102,8 @@ final class AdminMenu {
 					'assessmentId' => isset($_GET['assessment']) ? absint($_GET['assessment']) : null, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 					'pluginUrl'    => PAPER_TO_QUIZ_URL,
 					'settings'     => Settings::get(),
+					'limitedUploads' => Settings::limited_uploads(),
+					'guide'        => $can_guide ? get_option(Settings::GUIDE_OPTION, 'skipped') : null,
 				)
 			) . ';',
 			'before'

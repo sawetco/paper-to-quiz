@@ -20,6 +20,7 @@ import { assessmentStatusLabels } from './labels';
 import { ListPagination } from './ListPagination';
 import { ClassesPage, SubjectsPage } from './TermsPage';
 import { ResultsPage } from './ResultsPage';
+import { SetupGuide } from './SetupGuide';
 import { SettingsPage } from './SettingsPage';
 import { BusyLabel, LoadingRegion } from './BusyLabel';
 
@@ -199,6 +200,19 @@ export function App() {
 			? config.assessmentId || 'new'
 			: null
 	);
+	const [ guideClosed, setGuideClosed ] = useState( false );
+	const listHeading = useRef< HTMLHeadingElement >( null );
+	const guideStep =
+		new URLSearchParams( location.search ).get( 'setup' ) === '1' &&
+		( config.guide === 'skipped' || config.guide === 'completed' )
+			? 'welcome'
+			: config.guide;
+	const showGuide =
+		config.page === 'paper-to-quiz-exams' &&
+		! guideClosed &&
+		guideStep &&
+		guideStep !== 'skipped' &&
+		guideStep !== 'completed';
 	const [ initialWizardStep, setInitialWizardStep ] = useState( 0 );
 	const [ list, setList ] = useState( emptyResponse );
 	const [ selected, setSelected ] = useState< number[] >( [] );
@@ -317,6 +331,17 @@ export function App() {
 		void loadPrerequisites();
 	}, [ loadPrerequisites ] );
 
+	function closeEditor() {
+		const url = new URL( location.href );
+		if ( url.searchParams.get( 'from' ) === 'setup' ) {
+			url.searchParams.delete( 'from' );
+			url.searchParams.delete( 'action' );
+			window.history.replaceState( null, '', url );
+		}
+		setEditing( null );
+		setInitialWizardStep( 0 );
+	}
+
 	if ( config.page === 'paper-to-quiz-classes' ) {
 		return <ClassesPage />;
 	}
@@ -340,7 +365,7 @@ export function App() {
 				hasClasses={ prerequisites.hasClasses }
 				hasSubjects={ prerequisites.hasSubjects }
 				error={ prerequisites.error }
-				onBack={ () => setEditing( null ) }
+				onBack={ closeEditor }
 			/>
 		);
 	}
@@ -357,13 +382,9 @@ export function App() {
 					assessmentId={ editing === 'new' ? undefined : editing }
 					initialType={ type }
 					initialStep={ initialWizardStep }
-					onClose={ () => {
-						setEditing( null );
-						setInitialWizardStep( 0 );
-					} }
+					onClose={ closeEditor }
 					onComplete={ ( successMessage ) => {
-						setEditing( null );
-						setInitialWizardStep( 0 );
+						closeEditor();
 						setMessage( successMessage );
 					} }
 				/>
@@ -712,7 +733,11 @@ export function App() {
 
 	return (
 		<div className="ptq-page ptq-list-page">
-			<h1 className="wp-heading-inline">
+			<h1
+				className="wp-heading-inline"
+				ref={ listHeading }
+				tabIndex={ -1 }
+			>
 				{ type === 'exam'
 					? __( 'Exams', 'paper-to-quiz' )
 					: __( 'Tests', 'paper-to-quiz' ) }
@@ -726,6 +751,23 @@ export function App() {
 				{ __( 'Add new', 'paper-to-quiz' ) }
 			</button>
 			<hr className="wp-header-end" />
+			{ showGuide && (
+				<SetupGuide
+					initial={ guideStep }
+					hasClasses={ prerequisites.hasClasses }
+					hasSubjects={ prerequisites.hasSubjects }
+					loading={ prerequisites.loading }
+					loadError={ prerequisites.error }
+					refresh={ loadPrerequisites }
+					onClose={ () => {
+						setGuideClosed( true );
+						const url = new URL( location.href );
+						url.searchParams.delete( 'setup' );
+						window.history.replaceState( null, '', url );
+						listHeading.current?.focus();
+					} }
+				/>
+			) }
 			{ error && (
 				<Notice status="error" onRemove={ () => setError( '' ) }>
 					{ error }
@@ -736,12 +778,13 @@ export function App() {
 					{ message }
 				</Notice>
 			) }
-			{ prerequisites.error && (
+			{ ! showGuide && prerequisites.error && (
 				<Notice status="error" isDismissible={ false }>
 					{ prerequisites.error }
 				</Notice>
 			) }
-			{ ! prerequisites.loading &&
+			{ ! showGuide &&
+				! prerequisites.loading &&
 				! prerequisites.error &&
 				! canCreate && (
 					<PrerequisiteNotice

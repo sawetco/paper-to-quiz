@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-22T14:36:16+00:00\n"
+"POT-Creation-Date: 2026-12-12T10:08:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: paper-to-quiz\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: paper-to-quiz.php
 #: src/Admin/AdminMenu.php:25
 #: src/Admin/AdminMenu.php:26
-#: src/Admin/AdminMenu.php:124
+#: src/Admin/AdminMenu.php:127
 #: src/Privacy/PrivacyManager.php:112
 msgid "Paper to Quiz"
 msgstr ""
@@ -47,42 +47,42 @@ msgstr ""
 msgid "The Paper to Quiz interface has not been built. Please rebuild the production package."
 msgstr ""
 
-#: src/Admin/AdminMenu.php:112
+#: src/Admin/AdminMenu.php:115
 msgid "Quiz management is loading…"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:118
+#: src/Admin/AdminMenu.php:121
 #: build/admin.js:33
 #: build/admin.js:40
 msgid "Exams"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:119
+#: src/Admin/AdminMenu.php:122
 #: build/admin.js:33
 #: build/admin.js:40
 msgid "Tests"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:120
+#: src/Admin/AdminMenu.php:123
 #: build/admin.js:33
 msgid "Classes"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:121
-#: build/admin-wizard.js:10
+#: src/Admin/AdminMenu.php:124
+#: build/admin-wizard.js:11
 #: build/admin.js:2
 #: build/admin.js:33
 msgid "Subjects"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:122
+#: src/Admin/AdminMenu.php:125
 #: build/admin.js:26
 #: build/admin.js:41
 msgid "Results"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:123
-#: build/admin.js:32
+#: src/Admin/AdminMenu.php:126
+#: build/admin.js:33
 msgid "Settings"
 msgstr ""
 
@@ -92,9 +92,9 @@ msgstr ""
 
 #: src/Application/AssessmentPurgeService.php:31
 #: src/Application/AssessmentService.php:393
-#: src/Application/AssessmentService.php:1273
-#: src/Application/TermService.php:332
-#: src/Rest/AdminController.php:457
+#: src/Application/AssessmentService.php:1283
+#: src/Application/TermService.php:349
+#: src/Rest/AdminController.php:470
 msgid "Record not found."
 msgstr ""
 
@@ -134,16 +134,12 @@ msgstr ""
 msgid "Related records could not be deleted."
 msgstr ""
 
-#: src/Application/AssessmentService.php:823
-msgid "The image description must be text of at most 4,000 characters."
-msgstr ""
-
 #: src/Application/AssessmentService.php:311
 msgid "Invalid assessment type."
 msgstr ""
 
 #: src/Application/AssessmentService.php:323
-#: src/Application/AssessmentService.php:1336
+#: src/Application/AssessmentService.php:1346
 msgid "Title is required."
 msgstr ""
 
@@ -156,7 +152,7 @@ msgid "Record could not be updated. Please try again."
 msgstr ""
 
 #: src/Application/AssessmentService.php:495
-#: src/Application/AssessmentService.php:1306
+#: src/Application/AssessmentService.php:1316
 msgid "Draft not found."
 msgstr ""
 
@@ -193,8 +189,8 @@ msgid "The question record key is invalid."
 msgstr ""
 
 #: src/Application/AssessmentService.php:663
-#: src/Application/AssessmentService.php:861
-#: src/Application/AssessmentService.php:887
+#: src/Application/AssessmentService.php:870
+#: src/Application/AssessmentService.php:896
 #: src/Application/AttemptService.php:469
 msgid "Question not found."
 msgstr ""
@@ -224,199 +220,203 @@ msgstr ""
 msgid "The correct answer is not one of the available options."
 msgstr ""
 
-#: src/Application/AssessmentService.php:832
-#: build/admin-wizard.js:8
+#: src/Application/AssessmentService.php:823
+msgid "The image description must be text of at most 4,000 characters."
+msgstr ""
+
+#: src/Application/AssessmentService.php:841
+#: build/admin-wizard.js:9
 msgid "The answer key could not be saved."
 msgstr ""
 
-#: src/Application/AssessmentService.php:845
+#: src/Application/AssessmentService.php:854
 msgid "The answer key could not be saved. Please try again."
 msgstr ""
 
-#: src/Application/AssessmentService.php:865
+#: src/Application/AssessmentService.php:874
 msgid "Published questions cannot be deleted."
 msgstr ""
 
-#: src/Application/AssessmentService.php:924
+#: src/Application/AssessmentService.php:933
 msgid "The question could not be deleted. Please try again."
 msgstr ""
 
-#: src/Application/AssessmentService.php:948
+#: src/Application/AssessmentService.php:957
 msgid "Publishing checks are incomplete."
 msgstr ""
 
-#: src/Application/AssessmentService.php:990
+#: src/Application/AssessmentService.php:999
 msgid "Publishing could not be completed."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1003
+#: src/Application/AssessmentService.php:1012
 msgid "The record to duplicate could not be found."
 msgstr ""
 
 #. translators: %s: Original assessment title.
-#: src/Application/AssessmentService.php:1030
+#: src/Application/AssessmentService.php:1039
 #, php-format
 msgid "%s (Copy)"
 msgstr ""
 
-#: src/Application/AssessmentService.php:1143
+#: src/Application/AssessmentService.php:1152
 msgid "The published revision to duplicate could not be found."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1157
+#: src/Application/AssessmentService.php:1166
 msgid "The record could not be locked."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1164
-#: src/Application/AssessmentService.php:1175
+#: src/Application/AssessmentService.php:1173
+#: src/Application/AssessmentService.php:1184
 #: src/Application/AttemptService.php:234
 msgid "The published revision changed. Refresh the page and try again."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1190
+#: src/Application/AssessmentService.php:1199
 msgid "The draft revision could not be created."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1223
+#: src/Application/AssessmentService.php:1233
 msgid "Published questions could not be copied to the draft."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1236
+#: src/Application/AssessmentService.php:1246
 msgid "The draft revision could not be attached to the record."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1245
+#: src/Application/AssessmentService.php:1255
 msgid "The draft revision could not be created. Please try again."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1283
-#: src/Application/AssessmentService.php:1299
+#: src/Application/AssessmentService.php:1293
+#: src/Application/AssessmentService.php:1309
 msgid "The draft changed or was published. Refresh the page and try again."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1324
-#: src/Rest/AdminController.php:1051
+#: src/Application/AssessmentService.php:1334
+#: src/Rest/AdminController.php:1097
 msgid "A superseded private file could not be cleaned up."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1339
+#: src/Application/AssessmentService.php:1349
 msgid "A class must be selected."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1341
-#: src/Application/AssessmentService.php:1543
+#: src/Application/AssessmentService.php:1351
+#: src/Application/AssessmentService.php:1553
 msgid "The selected class is no longer available. Select an active class."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1345
-#: src/Application/AssessmentService.php:1550
+#: src/Application/AssessmentService.php:1355
+#: src/Application/AssessmentService.php:1560
 #: build/admin-wizard.js:2
 msgid "Select at least one subject."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1348
+#: src/Application/AssessmentService.php:1358
 msgid "A PDF must be uploaded."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1351
+#: src/Application/AssessmentService.php:1361
 msgid "Select at least one question."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1357
+#: src/Application/AssessmentService.php:1367
 msgid "Ranking can be used only for non-repeatable exams."
 msgstr ""
 
 #. translators: %d: Expected question position.
-#: src/Application/AssessmentService.php:1393
+#: src/Application/AssessmentService.php:1403
 #, php-format
 msgid "Question order has a gap at position %d."
 msgstr ""
 
 #. translators: %d: Question number.
-#: src/Application/AssessmentService.php:1397
+#: src/Application/AssessmentService.php:1407
 #, php-format
 msgid "Question %d has no image."
 msgstr ""
 
 #. translators: %d: Question number.
-#: src/Application/AssessmentService.php:1401
+#: src/Application/AssessmentService.php:1411
 #, php-format
 msgid "Question %d has no thumbnail image."
 msgstr ""
 
 #. translators: %d: Question number.
-#: src/Application/AssessmentService.php:1405
+#: src/Application/AssessmentService.php:1415
 #, php-format
 msgid "Select a subject for question %d."
 msgstr ""
 
 #. translators: %d: Question number.
-#: src/Application/AssessmentService.php:1410
+#: src/Application/AssessmentService.php:1420
 #, php-format
 msgid "The subject record for question %d is invalid."
 msgstr ""
 
 #. translators: %d: Question number.
-#: src/Application/AssessmentService.php:1413
+#: src/Application/AssessmentService.php:1423
 #, php-format
 msgid "Question %d uses a subject that is not selected in Basic Information."
 msgstr ""
 
 #. translators: %d: Question number.
-#: src/Application/AssessmentService.php:1418
+#: src/Application/AssessmentService.php:1428
 #, php-format
 msgid "The correct answer for question %d is invalid."
 msgstr ""
 
 #. translators: 1: Current question point total, 2: Required assessment point total.
-#: src/Application/AssessmentService.php:1425
+#: src/Application/AssessmentService.php:1435
 #, php-format
 msgid "Question points total is %1$s; required total is %2$s."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1437
+#: src/Application/AssessmentService.php:1447
 msgid "Repeatable exams cannot use a schedule or result release date."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1440
+#: src/Application/AssessmentService.php:1450
 #: build/admin-wizard.js:4
 msgid "Repeatable exams cannot use ranking."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1444
+#: src/Application/AssessmentService.php:1454
 msgid "Exam start and end dates are required."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1446
+#: src/Application/AssessmentService.php:1456
 #: build/admin-wizard.js:2
 msgid "The exam end date must be after the start date."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1448
+#: src/Application/AssessmentService.php:1458
 msgid "An exam with a past end date cannot be published. Select a new date."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1451
+#: src/Application/AssessmentService.php:1461
 msgid "The result release date cannot be before the exam end date."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1455
+#: src/Application/AssessmentService.php:1465
 msgid "When a result release date is set, correct answers can only be shown on that date."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1459
+#: src/Application/AssessmentService.php:1469
 msgid "A result release date is required for scheduled feedback."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1503
+#: src/Application/AssessmentService.php:1513
 msgid "The participant list requires ranking, a non-repeatable exam, and summary or detailed results."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1512
+#: src/Application/AssessmentService.php:1522
 msgid "Ranking cannot be enabled for repeatable exams."
 msgstr ""
 
-#: src/Application/AssessmentService.php:1566
+#: src/Application/AssessmentService.php:1576
 msgid "One or more selected subjects are no longer available. Review the subject selection and try again."
 msgstr ""
 
@@ -540,8 +540,8 @@ msgstr ""
 
 #: src/Application/AttemptService.php:919
 #: src/Application/AttemptService.php:975
-#: src/Application/AttemptService.php:1787
-#: src/Application/AttemptService.php:1843
+#: src/Application/AttemptService.php:1804
+#: src/Application/AttemptService.php:1860
 #: build/admin-wizard.js:8
 msgid "Subject not specified"
 msgstr ""
@@ -593,41 +593,41 @@ msgid "Enter a valid Turkish mobile phone number."
 msgstr ""
 
 #: src/Application/AttemptService.php:1255
-#: src/Application/AttemptService.php:1916
+#: src/Application/AttemptService.php:1933
 #: build/admin-wizard.js:1
 #: build/admin.js:26
 msgid "First name"
 msgstr ""
 
 #: src/Application/AttemptService.php:1256
-#: src/Application/AttemptService.php:1917
+#: src/Application/AttemptService.php:1934
 #: build/admin-wizard.js:1
 #: build/admin.js:26
 msgid "Last name"
 msgstr ""
 
 #: src/Application/AttemptService.php:1257
-#: src/Application/AttemptService.php:1918
+#: src/Application/AttemptService.php:1935
 #: build/admin-wizard.js:1
 msgid "School name"
 msgstr ""
 
 #: src/Application/AttemptService.php:1258
-#: src/Application/AttemptService.php:1919
+#: src/Application/AttemptService.php:1936
 #: build/admin-wizard.js:1
 #: build/admin.js:26
 msgid "Class and section"
 msgstr ""
 
 #: src/Application/AttemptService.php:1259
-#: src/Application/AttemptService.php:1920
+#: src/Application/AttemptService.php:1937
 #: build/admin-wizard.js:1
 #: build/admin.js:26
 msgid "Email"
 msgstr ""
 
 #: src/Application/AttemptService.php:1260
-#: src/Application/AttemptService.php:1921
+#: src/Application/AttemptService.php:1938
 #: build/admin-wizard.js:1
 #: build/admin.js:26
 msgid "Phone"
@@ -657,12 +657,12 @@ msgstr ""
 msgid "The submission contains an invalid answer option."
 msgstr ""
 
-#: src/Application/AttemptService.php:1828
+#: src/Application/AttemptService.php:1845
 #: src/Application/RankingService.php:32
 #: src/Application/RankingService.php:155
-#: src/Application/ResultEmailService.php:232
 #: src/Application/ResultEmailService.php:233
-#: src/Application/ResultEmailService.php:298
+#: src/Application/ResultEmailService.php:234
+#: src/Application/ResultEmailService.php:299
 #: build/admin.js:29
 #: build/student.js:28
 msgid "Participant"
@@ -672,56 +672,56 @@ msgstr ""
 msgid "The result email queue is temporarily unavailable."
 msgstr ""
 
-#: src/Application/ResultEmailService.php:139
+#: src/Application/ResultEmailService.php:140
 msgid "The email address could not be found."
 msgstr ""
 
-#: src/Application/ResultEmailService.php:167
+#: src/Application/ResultEmailService.php:168
 msgid "The result policy currently prevents email delivery."
 msgstr ""
 
 #. translators: %s: Assessment title.
-#: src/Application/ResultEmailService.php:177
+#: src/Application/ResultEmailService.php:178
 #, php-format
 msgid "%s result document"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:197
-#: src/Application/ResultEmailService.php:208
+#: src/Application/ResultEmailService.php:198
+#: src/Application/ResultEmailService.php:209
 msgid "wp_mail delivery failed."
-msgstr ""
-
-#: src/Application/ResultEmailService.php:229
-#: build/student.js:28
-msgid "Test result document"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:230
 #: build/student.js:28
+msgid "Test result document"
+msgstr ""
+
+#: src/Application/ResultEmailService.php:231
+#: build/student.js:28
 msgid "Exam result document"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:234
-#: build/admin-wizard.js:10
+#: src/Application/ResultEmailService.php:235
+#: build/admin-wizard.js:11
 #: build/admin.js:2
 #: build/student.js:13
 #: build/student.js:28
 msgid "Class"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:236
+#: src/Application/ResultEmailService.php:237
 #: build/admin.js:26
 #: build/student.js:28
 msgid "School"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:238
+#: src/Application/ResultEmailService.php:239
 #: build/student.js:28
 msgid "Submission date"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:241
-#: build/admin-wizard.js:10
+#: src/Application/ResultEmailService.php:242
+#: build/admin-wizard.js:11
 #: build/admin.js:2
 #: build/admin.js:29
 #: build/student.js:6
@@ -729,22 +729,22 @@ msgstr ""
 msgid "Duration"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:245
-#: src/Application/ResultEmailService.php:288
+#: src/Application/ResultEmailService.php:246
+#: src/Application/ResultEmailService.php:289
 #: build/admin-wizard.js:8
 msgid "Points"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:249
-#: src/Application/ResultEmailService.php:288
+#: src/Application/ResultEmailService.php:250
+#: src/Application/ResultEmailService.php:289
 #: build/admin.js:31
 #: build/student.js:28
 msgid "Success"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:250
-#: src/Application/ResultEmailService.php:286
-#: src/Application/ResultEmailService.php:321
+#: src/Application/ResultEmailService.php:251
+#: src/Application/ResultEmailService.php:287
+#: src/Application/ResultEmailService.php:322
 #: build/admin.js:26
 #: build/admin.js:29
 #: build/admin.js:31
@@ -752,8 +752,8 @@ msgstr ""
 msgid "Correct"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:250
-#: src/Application/ResultEmailService.php:287
+#: src/Application/ResultEmailService.php:251
+#: src/Application/ResultEmailService.php:288
 #: build/admin.js:26
 #: build/admin.js:29
 #: build/admin.js:31
@@ -761,9 +761,9 @@ msgstr ""
 msgid "Wrong"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:251
-#: src/Application/ResultEmailService.php:287
-#: src/Application/ResultEmailService.php:311
+#: src/Application/ResultEmailService.php:252
+#: src/Application/ResultEmailService.php:288
+#: src/Application/ResultEmailService.php:312
 #: build/admin.js:26
 #: build/admin.js:29
 #: build/admin.js:31
@@ -774,14 +774,14 @@ msgstr ""
 msgid "Blank"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:284
+#: src/Application/ResultEmailService.php:285
 #: build/admin.js:31
 #: build/student.js:28
 msgid "Subject results"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:286
-#: src/Application/ResultEmailService.php:319
+#: src/Application/ResultEmailService.php:287
+#: src/Application/ResultEmailService.php:320
 #: build/admin-pdf-editor.js:8
 #: build/admin.js:2
 #: build/admin.js:31
@@ -789,50 +789,50 @@ msgstr ""
 msgid "Subject"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:289
-#: src/Application/ResultEmailService.php:297
+#: src/Application/ResultEmailService.php:290
+#: src/Application/ResultEmailService.php:298
 #: build/student.js:6
 #: build/student.js:28
 msgid "Rank"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:295
+#: src/Application/ResultEmailService.php:296
 #: build/student.js:28
 msgid "Overall ranking"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:298
+#: src/Application/ResultEmailService.php:299
 #: build/student.js:28
 msgid "Percentile"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:317
+#: src/Application/ResultEmailService.php:318
 #: build/admin.js:31
 #: build/admin.js:39
 msgid "Answers"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:319
+#: src/Application/ResultEmailService.php:320
 #: build/admin.js:31
 msgid "Question"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:320
+#: src/Application/ResultEmailService.php:321
 msgid "Answer"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:330
+#: src/Application/ResultEmailService.php:331
 #: build/student.js:28
 msgid "Participant and exam information"
 msgstr ""
 
-#: src/Application/ResultEmailService.php:332
+#: src/Application/ResultEmailService.php:333
 #: build/student.js:28
 msgid "Result summary"
 msgstr ""
 
 #. translators: %d: Number of hours.
-#: src/Application/ResultEmailService.php:348
+#: src/Application/ResultEmailService.php:349
 #: build/student.js:11
 #: build/student.js:32
 #, php-format,js-format
@@ -842,8 +842,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of minutes.
-#: src/Application/ResultEmailService.php:352
-#: build/admin-wizard.js:9
+#: src/Application/ResultEmailService.php:353
+#: build/admin-wizard.js:10
 #: build/admin.js:5
 #: build/student.js:33
 #: build/student.js:34
@@ -854,7 +854,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of seconds.
-#: src/Application/ResultEmailService.php:356
+#: src/Application/ResultEmailService.php:357
 #: build/admin.js:6
 #, php-format,js-format
 msgid "%d second"
@@ -898,17 +898,17 @@ msgstr ""
 msgid "A %s with this name already exists."
 msgstr ""
 
-#: src/Application/TermService.php:337
+#: src/Application/TermService.php:354
 msgid "The record must be moved to the trash before it can be permanently deleted."
 msgstr ""
 
 #. translators: %d: Number of references to the class or subject.
-#: src/Application/TermService.php:359
+#: src/Application/TermService.php:376
 #, php-format
 msgid "This record cannot be permanently deleted because it is used in %d historical revisions or questions."
 msgstr ""
 
-#: src/Application/TermService.php:370
+#: src/Application/TermService.php:387
 msgid "The record could not be permanently deleted."
 msgstr ""
 
@@ -1021,15 +1021,15 @@ msgstr ""
 msgid "Paper to Quiz could not create its database tables. Check the database permissions before activation."
 msgstr ""
 
-#: src/Infrastructure/Installer.php:48
+#: src/Infrastructure/Installer.php:51
 msgid "Every minute"
 msgstr ""
 
-#: src/Infrastructure/Installer.php:52
+#: src/Infrastructure/Installer.php:55
 msgid "Every 5 minutes"
 msgstr ""
 
-#: src/Infrastructure/Installer.php:115
+#: src/Infrastructure/Installer.php:118
 msgid "The database could not be prepared. Please try again."
 msgstr ""
 
@@ -1043,15 +1043,15 @@ msgstr ""
 msgid "The private storage key is corrupt. Restore it from backup or rotate it in wp-config.php."
 msgstr ""
 
-#: src/Infrastructure/Settings.php:23
+#: src/Infrastructure/Settings.php:24
 msgid "General Paper to Quiz settings."
 msgstr ""
 
-#: src/Plugin.php:51
+#: src/Plugin.php:69
 msgid "Paper to Quiz could not verify its database. Check that the database and its local locking directory are writable, then try again. SQLite requires native PHP and SQLite Database Integration 3.1.2 or newer."
 msgstr ""
 
-#: src/Plugin.php:87
+#: src/Plugin.php:105
 msgid "The request could not be completed. Please try again."
 msgstr ""
 
@@ -1100,99 +1100,107 @@ msgstr ""
 msgid "This site may store the identity fields enabled by the administrator (such as first name, last name, school, class section, email, and phone number), your answers, duration, and score. These fields are encrypted at rest. For exams that require membership, your WordPress user ID is associated with the result. When an administrator enables the participant list, your first name, other name initials, score, and duration are published after the exam and result release time. Public exam lists are visible to everyone; membership-required lists are visible to signed-in members. Only the masked public name and its search form are stored unencrypted for this list. Original identity fields remain encrypted. Guest rankings count submissions, not verified individuals. Data is anonymized after the configured retention period and is not sent to third parties."
 msgstr ""
 
-#: src/Rest/AdminController.php:483
+#: src/Rest/AdminController.php:496
 msgid "The selected PDF could not be found."
 msgstr ""
 
-#: src/Rest/AdminController.php:486
+#: src/Rest/AdminController.php:499
 msgid "You do not have permission to use this PDF."
 msgstr ""
 
-#: src/Rest/AdminController.php:489
+#: src/Rest/AdminController.php:502
 msgid "Only PDF files can be selected."
 msgstr ""
 
-#: src/Rest/AdminController.php:494
+#: src/Rest/AdminController.php:507
 msgid "The PDF could not be accessed."
 msgstr ""
 
 #. translators: %d: Maximum PDF file size in megabytes.
-#: src/Rest/AdminController.php:502
-#: src/Rest/AdminController.php:665
+#: src/Rest/AdminController.php:515
+#: src/Rest/AdminController.php:678
 #, php-format
 msgid "The PDF can be at most %d MB."
 msgstr ""
 
-#: src/Rest/AdminController.php:511
-#: src/Rest/AdminController.php:772
+#: src/Rest/AdminController.php:524
+#: src/Rest/AdminController.php:785
 msgid "The file is not a valid PDF."
 msgstr ""
 
-#: src/Rest/AdminController.php:661
+#: src/Rest/AdminController.php:674
 msgid "Only PDF files can be uploaded."
 msgstr ""
 
-#: src/Rest/AdminController.php:668
+#: src/Rest/AdminController.php:681
 msgid "The upload chunk count is invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:691
+#: src/Rest/AdminController.php:704
 msgid "The PDF upload could not be started. Please try again."
 msgstr ""
 
-#: src/Rest/AdminController.php:705
+#: src/Rest/AdminController.php:718
 msgid "The chunk number is invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:709
+#: src/Rest/AdminController.php:722
 msgid "The upload chunk is invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:714
+#: src/Rest/AdminController.php:727
 msgid "The upload chunk is corrupted."
 msgstr ""
 
-#: src/Rest/AdminController.php:746
+#: src/Rest/AdminController.php:759
 msgid "The PDF upload could not be saved. Please try again."
 msgstr ""
 
-#: src/Rest/AdminController.php:760
+#: src/Rest/AdminController.php:773
 msgid "The PDF upload is not complete yet."
 msgstr ""
 
-#: src/Rest/AdminController.php:778
+#: src/Rest/AdminController.php:791
 msgid "The PDF was corrupted during upload."
 msgstr ""
 
-#: src/Rest/AdminController.php:810
+#: src/Rest/AdminController.php:823
 msgid "File not found."
 msgstr ""
 
-#: src/Rest/AdminController.php:825
+#: src/Rest/AdminController.php:838
 msgid "Question metadata is invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:883
+#: src/Rest/AdminController.php:896
 msgid "Result not found."
 msgstr ""
 
-#: src/Rest/AdminController.php:917
+#: src/Rest/AdminController.php:918
+msgid "Your progress could not be saved. Please try again."
+msgstr ""
+
+#: src/Rest/AdminController.php:925
+msgid "Settings could not be saved. Please try again."
+msgstr ""
+
+#: src/Rest/AdminController.php:963
 msgid "The upload session was not found or has expired."
 msgstr ""
 
-#: src/Rest/AdminController.php:924
+#: src/Rest/AdminController.php:970
 msgid "The question image could not be uploaded."
 msgstr ""
 
-#: src/Rest/AdminController.php:928
+#: src/Rest/AdminController.php:974
 msgid "The question image must be PNG or WebP."
 msgstr ""
 
-#: src/Rest/AdminController.php:932
+#: src/Rest/AdminController.php:978
 msgid "The question image dimensions are invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:1034
+#: src/Rest/AdminController.php:1080
 msgid "The file could not be processed. Please try again."
 msgstr ""
 
@@ -1375,16 +1383,6 @@ msgstr ""
 msgid "The PDF could not be opened. Check the file and try again."
 msgstr ""
 
-#. translators: %d: Question number.
-#: build/admin-wizard.js:9
-#, js-format
-msgid "Image description for question %d (optional)"
-msgstr ""
-
-#: build/admin-wizard.js:9
-msgid "Describe the question, options and visual details for students. Omit the answer key."
-msgstr ""
-
 #: build/admin-wizard.js:1
 msgid "Information"
 msgstr ""
@@ -1405,14 +1403,14 @@ msgid "Answer key"
 msgstr ""
 
 #: build/admin-wizard.js:1
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 msgid "Review and publish"
 msgstr ""
 
 #: build/admin-wizard.js:1
 #: build/admin-wizard.js:3
 #: build/admin-wizard.js:4
-#: build/admin-wizard.js:8
+#: build/admin-wizard.js:9
 #: build/admin.js:1
 #: build/admin.js:26
 #: build/student.js:7
@@ -1423,7 +1421,7 @@ msgstr ""
 #: build/admin-wizard.js:1
 #: build/admin-wizard.js:3
 #: build/admin-wizard.js:4
-#: build/admin-wizard.js:8
+#: build/admin-wizard.js:9
 #: build/admin.js:1
 #: build/admin.js:26
 #: build/student.js:7
@@ -1499,17 +1497,19 @@ msgid "Test saved and published."
 msgstr ""
 
 #: build/admin-wizard.js:4
+#: build/admin.js:33
 msgid "Back"
 msgstr ""
 
 #: build/admin-wizard.js:4
-#: build/admin-wizard.js:8
+#: build/admin-wizard.js:9
 #: build/admin.js:21
 #: build/admin.js:33
 msgid "Saving…"
 msgstr ""
 
 #: build/admin-wizard.js:4
+#: build/admin.js:33
 msgid "Save and continue"
 msgstr ""
 
@@ -1594,12 +1594,12 @@ msgid "Application settings"
 msgstr ""
 
 #: build/admin-wizard.js:5
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 msgid "Answer options"
 msgstr ""
 
 #: build/admin-wizard.js:5
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 #: build/admin.js:2
 msgid "Total points"
 msgstr ""
@@ -1613,7 +1613,7 @@ msgid "Leave blank for no time limit."
 msgstr ""
 
 #: build/admin-wizard.js:5
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 #: build/admin.js:2
 #: build/admin.js:40
 #: build/admin.js:41
@@ -1621,13 +1621,13 @@ msgid "Access"
 msgstr ""
 
 #: build/admin-wizard.js:5
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 #: build/admin.js:41
 msgid "Public"
 msgstr ""
 
 #: build/admin-wizard.js:5
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 #: build/admin.js:41
 #: build/student.js:13
 msgid "Membership required"
@@ -1758,6 +1758,10 @@ msgid "Select a PDF file. You can upload up to %d MB."
 msgstr ""
 
 #: build/admin-wizard.js:6
+msgid "Start with a small PDF. If it will not upload, split it into shorter files or choose a PDF from the Media Library."
+msgstr ""
+
+#: build/admin-wizard.js:6
 msgid "or"
 msgstr ""
 
@@ -1827,105 +1831,115 @@ msgstr ""
 msgid "Correct answer"
 msgstr ""
 
-#: build/admin-wizard.js:8
-msgid "Save answer key"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "PDF uploaded"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "At least one question selected"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "All question images are ready"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "All questions have a valid subject"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "All correct answers match the available options"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "Points total is correct"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "Class and subject selected"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "Exam schedule is disabled"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "Ranking is disabled"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "Exam dates are valid"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "Result release date is consistent"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "Correct-answer timing matches the result release date"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "Publish exam"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "Publish test"
-msgstr ""
-
-#: build/admin-wizard.js:8
-msgid "Publish new version"
+#. translators: %d: Question number.
+#: build/admin-wizard.js:9
+#, js-format
+msgid "Image description for question %d (optional)"
 msgstr ""
 
 #: build/admin-wizard.js:9
+msgid "Describe the question, options and visual details for students. Omit the answer key."
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Save answer key"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "PDF uploaded"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "At least one question selected"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "All question images are ready"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "All questions have a valid subject"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "All correct answers match the available options"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Points total is correct"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Class and subject selected"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Exam schedule is disabled"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Ranking is disabled"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Exam dates are valid"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Result release date is consistent"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Correct-answer timing matches the result release date"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Publish exam"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Publish test"
+msgstr ""
+
+#: build/admin-wizard.js:9
+msgid "Publish new version"
+msgstr ""
+
+#: build/admin-wizard.js:10
 #: build/student.js:34
 msgid "No time limit"
 msgstr ""
 
 #. translators: %s: Content type, such as Exam or Test.
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 #: build/admin.js:2
 #, js-format
 msgid "%s title"
 msgstr ""
 
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 msgid "Question count"
 msgstr ""
 
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 msgid "Review the information and preparation status before publishing."
 msgstr ""
 
 #. translators: %s: Assessment type.
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:12
 #, js-format
 msgid "%s summary"
 msgstr ""
 
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:12
 msgid "Publishing checks"
 msgstr ""
 
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:12
 msgid "Publishing…"
 msgstr ""
 
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:12
 msgid "The image could not be loaded. Refresh the page and try again."
 msgstr ""
 
@@ -2593,105 +2607,179 @@ msgid "Image unavailable"
 msgstr ""
 
 #: build/admin.js:32
+msgid "Please try again."
+msgstr ""
+
+#: build/admin.js:32
+msgid "Turn your PDF into a quiz"
+msgstr ""
+
+#: build/admin.js:32
+msgid "Set up your classroom"
+msgstr ""
+
+#: build/admin.js:32
+msgid "What would you like to create?"
+msgstr ""
+
+#. translators: %d: Current setup step.
+#: build/admin.js:33
+#, js-format
+msgid "Step %d of 3"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Start with a worksheet you already use. Select each question on the page, mark the answers and share it with your students."
+msgstr ""
+
+#: build/admin.js:33
+#: build/student.js:6
+#: build/student.js:28
+msgid "Try again"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Use one class and one subject to organize your questions. You can add more later."
+msgstr ""
+
+#: build/admin.js:33
+msgid "Class ready"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Class name"
+msgstr ""
+
+#: build/admin.js:33
+msgid "e.g. Grade 6"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Subject ready"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Subject name"
+msgstr ""
+
+#: build/admin.js:33
+msgid "e.g. Mathematics"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Next, give it a title and choose the PDF you want to use."
+msgstr ""
+
+#: build/admin.js:33
+msgid "Create a test"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Practice at any time with unlimited attempts."
+msgstr ""
+
+#: build/admin.js:33
+msgid "Create an exam"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Set a schedule, time limit or access rules."
+msgstr ""
+
+#: build/admin.js:33
+msgid "Start setup"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Continue"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Skip setup"
+msgstr ""
+
+#: build/admin.js:33
+msgid "MB"
+msgstr ""
+
+#: build/admin.js:33
 msgid "Maximum PDF size"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:33
 msgid "Limits the size of each PDF you can upload while preparing an exam or test."
 msgstr ""
 
-#: build/admin.js:32
-msgid "Question image quality"
-msgstr ""
-
-#: build/admin.js:32
-msgid "Higher values make small text and formulas clearer, but use more storage. 240 DPI is recommended."
-msgstr ""
-
-#: build/admin.js:32
-msgid "Question image size limit"
-msgstr ""
-
-#: build/admin.js:32
-msgid "Limits the width or height of generated question images. A higher limit can improve readability but increases file size."
-msgstr ""
-
-#: build/admin.js:32
-msgid "Large PDF warning threshold"
-msgstr ""
-
-#: build/admin.js:32
-msgid "Shows a performance reminder when an uploaded PDF has more pages than this value."
-msgstr ""
-
-#: build/admin.js:32
-msgid "Participant data retention"
-msgstr ""
-
-#: build/admin.js:32
-msgid "Participant names and contact details are anonymized after this many days. Scores and aggregate reports remain available."
-msgstr ""
-
-#: build/admin.js:32
-msgid "Submission connection allowance"
-msgstr ""
-
-#: build/admin.js:32
-msgid "Allows this many extra seconds only when a timed exam is being submitted during a brief connection problem. It does not extend the exam duration."
-msgstr ""
-
-#: build/admin.js:32
-msgid "Some encrypted records need attention. Paper to Quiz will keep retrying the secure upgrade automatically. Do not rotate WordPress salts until the upgrade is complete."
-msgstr ""
-
-#: build/admin.js:32
-msgid "Encryption upgrade is running in the background. Your existing data remains available. Do not rotate WordPress salts until the upgrade is complete."
-msgstr ""
-
-#: build/admin.js:32
-msgid "Encryption upgrade is queued and will continue automatically in the background. Do not rotate WordPress salts until the upgrade is complete."
-msgstr ""
-
-#: build/admin.js:32
-msgid "Settings saved."
-msgstr ""
-
-#: build/admin.js:32
-msgid "File storage is unavailable. Ask your server administrator to check the upload directory write permissions."
-msgstr ""
-
-#: build/admin.js:32
-msgid "File security is unavailable. Do not upload PDFs until the server configuration is fixed."
-msgstr ""
-
-#: build/admin.js:32
-msgid "Settings could not be saved."
-msgstr ""
-
-#: build/admin.js:32
-msgid "pixels"
-msgstr ""
-
-#: build/admin.js:32
+#: build/admin.js:33
 msgid "days"
 msgstr ""
 
-#: build/admin.js:32
-msgid "pages"
+#: build/admin.js:33
+msgid "Participant data retention"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:33
+msgid "Participant names and contact details are anonymized after this many days. Scores and aggregate reports remain available."
+msgstr ""
+
+#: build/admin.js:33
 msgid "seconds"
 msgstr ""
 
-#. translators: %d: Maximum upload size in megabytes.
 #: build/admin.js:33
-#, js-format
-msgid "Server maximum: %d MB."
+msgid "Submission connection allowance"
 msgstr ""
 
 #: build/admin.js:33
-msgid "Danger Zone"
+msgid "Allows this many extra seconds only when a timed exam is being submitted during a brief connection problem. It does not extend the exam duration."
+msgstr ""
+
+#: build/admin.js:33
+msgid "Some encrypted records need attention. Paper to Quiz will keep retrying the secure upgrade automatically. Do not rotate WordPress salts until the upgrade is complete."
+msgstr ""
+
+#: build/admin.js:33
+msgid "Encryption upgrade is running in the background. Your existing data remains available. Do not rotate WordPress salts until the upgrade is complete."
+msgstr ""
+
+#: build/admin.js:33
+msgid "Encryption upgrade is queued and will continue automatically in the background. Do not rotate WordPress salts until the upgrade is complete."
+msgstr ""
+
+#: build/admin.js:33
+msgid "Need help getting started?"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Open setup guide"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Settings saved."
+msgstr ""
+
+#: build/admin.js:33
+msgid "File storage is unavailable. Ask your server administrator to check the upload directory write permissions."
+msgstr ""
+
+#: build/admin.js:33
+msgid "File security is unavailable. Do not upload PDFs until the server configuration is fixed."
+msgstr ""
+
+#: build/admin.js:33
+msgid "Settings could not be saved."
+msgstr ""
+
+#: build/admin.js:33
+msgid "Assessment preferences"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Your site may limit larger uploads. Try a smaller PDF or ask your host to increase the upload limit."
+msgstr ""
+
+#: build/admin.js:33
+msgid "When deleting the plugin"
 msgstr ""
 
 #: build/admin.js:33
@@ -2958,11 +3046,6 @@ msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] ""
 msgstr[1] ""
-
-#: build/student.js:6
-#: build/student.js:28
-msgid "Try again"
-msgstr ""
 
 #: build/student.js:6
 msgid "Ranking pages"

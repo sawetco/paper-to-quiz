@@ -29,6 +29,24 @@ final class SettingsTest extends TestCase {
 		parent::tearDown();
 	}
 
+	public function test_automatic_defaults_are_bounded_even_for_unreported_limits(): void {
+		$small = Settings::defaults_for_limits(4 * MB_IN_BYTES, 32 * MB_IN_BYTES);
+		$this->assertSame(4, $small['max_pdf_mb']);
+		$this->assertSame(1200, $small['max_image_edge']);
+		$this->assertSame(200, $small['crop_dpi']);
+		$this->assertSame(8, Settings::defaults_for_limits(0, -1)['max_pdf_mb']);
+		$this->assertSame(8, Settings::defaults_for_limits(PHP_INT_MAX, PHP_INT_MAX)['max_pdf_mb']);
+		$this->assertSame(16, Settings::defaults_for_limits(100 * MB_IN_BYTES, -1)['max_pdf_mb']);
+		$this->assertSame(8, Settings::defaults_for_limits(100 * MB_IN_BYTES, 32 * MB_IN_BYTES)['max_pdf_mb']);
+		$large = Settings::defaults_for_limits(512 * MB_IN_BYTES, 512 * MB_IN_BYTES);
+		$this->assertSame(50, $large['max_pdf_mb']);
+		$this->assertSame(4000, $large['max_image_edge']);
+		$this->assertSame(300, $large['crop_dpi']);
+		$this->assertSame(200, $large['page_warning']);
+		$this->assertFalse($large['purge_on_uninstall']);
+		$this->assertSame(365, $large['retention_days']);
+	}
+
 	public function test_pdf_boundaries_are_clamped_to_the_public_contract(): void {
 		$minimum = Settings::sanitize(
 			array('crop_dpi' => 119, 'max_image_edge' => 1199, 'page_warning' => 19)

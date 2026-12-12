@@ -6,6 +6,7 @@ namespace PaperToQuiz\Infrastructure;
 
 final class Settings {
 	public const OPTION = 'paper_to_quiz_settings';
+	public const GUIDE_OPTION = 'paper_to_quiz_onboarding';
 	public const GROUP  = 'paper_to_quiz_settings';
 	public const CROP_DPI_MIN = 120;
 	public const CROP_DPI_MAX = 360;
@@ -28,21 +29,37 @@ final class Settings {
 		);
 	}
 
+	public static function limited_uploads(): bool {
+		$upload = wp_max_upload_size();
+		$memory = wp_convert_hr_to_bytes((string) ini_get('memory_limit'));
+		return ! (bool) ini_get('file_uploads') || $upload <= 8 * MB_IN_BYTES || $upload >= PHP_INT_MAX
+			|| $memory <= 64 * MB_IN_BYTES || $memory >= PHP_INT_MAX;
+	}
+
 	public static function defaults(): array {
+		return self::defaults_for_limits(wp_max_upload_size(), wp_convert_hr_to_bytes((string) ini_get('memory_limit')));
+	}
+
+	/** PDF.js renders in the browser. Bound the encoded upload and use memory only for server-side PDF handling. */
+	public static function defaults_for_limits(int $upload, int $memory): array {
+		$known_upload = $upload > 0 && $upload < PHP_INT_MAX;
+		$upload_mb = $known_upload ? max(1, intdiv($upload, MB_IN_BYTES)) : 8;
+		$memory_mb = $memory > 0 && $memory < PHP_INT_MAX ? max(1, intdiv($memory, 4 * MB_IN_BYTES)) : 16;
+		// Allow space for the thumbnail and multipart overhead. Never exceed the original 16 MP budget.
+		$edge = (int) floor(sqrt(min(16_000_000, $upload_mb * MB_IN_BYTES / 4)));
 		return array(
-			'max_pdf_mb'        => 50,
-			'retention_days'    => 365,
-			'crop_dpi'          => 300,
-			'max_image_edge'    => 4000,
-			'page_warning'      => 200,
-			'network_grace'     => 30,
+			'max_pdf_mb'         => min(50, $upload_mb, $memory_mb),
+			'retention_days'     => 365,
+			'crop_dpi'           => $edge < 2400 ? 200 : 300,
+			'max_image_edge'     => max(self::IMAGE_EDGE_MIN, $edge),
+			'page_warning'       => 200,
+			'network_grace'      => 30,
 			'purge_on_uninstall' => false,
 		);
 	}
 
 	public static function get(): array {
-		$value = get_option(self::OPTION, array());
-		return array_merge(self::defaults(), is_array($value) ? self::sanitize($value) : array());
+		return self::sanitize(get_option(self::OPTION, array()));
 	}
 
 	/** @return array<string,array{minimum:int,maximum:int}> */
@@ -56,6 +73,11 @@ final class Settings {
 
 	public static function sanitize(mixed $value): array {
 		$value = is_array($value) ? $value : array();
+		if (! isset($value['max_pdf_mb'], $value['crop_dpi'], $value['max_image_edge'])) {
+			foreach (self::defaults() as $key => $default) {
+				$value[$key] ??= $default;
+			}
+		}
 
 		return array(
 			'max_pdf_mb'        => max(1, min(500, absint($value['max_pdf_mb'] ?? 50))),

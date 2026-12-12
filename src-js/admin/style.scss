@@ -1,3 +1,5 @@
+@use "./setup";
+
 .ptq-admin-wrap {
 	--ptq-primary: #2271b1;
 	--ptq-primary-dark: #135e96;
@@ -1007,6 +1009,12 @@
 	.ptq-summary-cards,
 	.ptq-toggle-group {
 		grid-template-columns: 1fr;
+	}
+	.ptq-list-page .ptq-list-controls {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.ptq-list-page .subsubsub {
+		white-space: normal;
 	}
 	.ptq-result-filters .actions {
 		align-items: stretch;

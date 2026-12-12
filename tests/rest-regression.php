@@ -277,13 +277,70 @@ try {
 	$settings_data = paper_to_quiz_rest_data($settings_response);
 	paper_to_quiz_rest_assert(array_key_exists('purge_on_uninstall', $settings_data), 'Settings did not expose the uninstall cleanup option.');
 	paper_to_quiz_rest_assert(true === ($settings_data['storage_writable'] ?? false), 'Private file storage was not prepared for the active plugin.');
+	$settings_route = '/paper-to-quiz/v1/admin/settings';
+	$guide_route = '/paper-to-quiz/v1/admin/onboarding';
+	$settings_before = get_option('paper_to_quiz_settings');
+	$guide_before = get_option('paper_to_quiz_onboarding', null);
+	try {
+		$stored = array_replace($settings_before, array(
+			'crop_dpi' => 240, 'max_image_edge' => 3200, 'page_warning' => 150,
+			'purge_on_uninstall' => true, 'network_grace' => 0, 'legacy_hint' => 'preserved',
+		));
+		update_option('paper_to_quiz_settings', $stored, false);
+		$change = array('retention_days' => 180);
+		foreach (array('change', 'repeat') as $action) {
+			$response = paper_to_quiz_rest_request('PUT', $settings_route, $change, 1);
+			paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($response), 'Partial settings save failed: ' . $action);
+			paper_to_quiz_rest_assert(array_replace($stored, $change) === get_option('paper_to_quiz_settings'), 'An omitted preference changed.');
+		}
+		$response = paper_to_quiz_rest_request('PUT', $settings_route, array('purge_on_uninstall' => false, 'network_grace' => 0, 'crop_dpi' => 260), 1);
+		$updated = paper_to_quiz_rest_data($response);
+		paper_to_quiz_rest_assert(false === $updated['purge_on_uninstall'] && 0 === $updated['network_grace'] && 260 === $updated['crop_dpi'], 'Legacy settings or falsy values were lost.');
+		$reject = static fn ($next, $previous) => $previous;
+		add_filter('pre_update_option_paper_to_quiz_settings', $reject, 10, 2);
+		try {
+			$failed = paper_to_quiz_rest_request('PUT', $settings_route, array('retention_days' => 200), 1);
+			paper_to_quiz_rest_assert(503 === paper_to_quiz_rest_status($failed), 'Unpersisted settings reported success.');
+		} finally {
+			remove_filter('pre_update_option_paper_to_quiz_settings', $reject);
+		}
+		foreach (array('catalog', 'ready', 'skipped', 'completed') as $step) {
+			$response = paper_to_quiz_rest_request('PUT', $guide_route, array('step' => $step), 1);
+			paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($response) && get_option('paper_to_quiz_onboarding') === $step, 'Setup progress was not saved.');
+		}
+		paper_to_quiz_rest_assert(400 === paper_to_quiz_rest_status(paper_to_quiz_rest_request('PUT', $guide_route, array('step' => 'bad'), 1)), 'Unknown guide step accepted.');
+		add_filter('pre_update_option_paper_to_quiz_onboarding', $reject, 10, 2);
+		try {
+			$failed = paper_to_quiz_rest_request('PUT', $guide_route, array('step' => 'welcome'), 1);
+			paper_to_quiz_rest_assert(503 === paper_to_quiz_rest_status($failed), 'Unpersisted setup reported success.');
+		} finally {
+			remove_filter('pre_update_option_paper_to_quiz_onboarding', $reject);
+		}
+		$minimal = array('crop_dpi' => 240, 'network_grace' => 0, 'legacy_hint' => 'keep');
+		update_option('paper_to_quiz_settings', $minimal, false);
+		$response = paper_to_quiz_rest_request('PUT', $settings_route, array('retention_days' => 180, 'legacy_hint' => 'replace'), 1);
+		paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($response) && $minimal + $change === get_option('paper_to_quiz_settings'), 'A partial record was expanded or an unknown property overwritten.');
+		$report['partial_settings_and_setup'] = 'passed';
+	} finally {
+		update_option('paper_to_quiz_settings', $settings_before, false);
+		if (null === $guide_before) {
+			delete_option('paper_to_quiz_onboarding');
+		} else {
+			update_option('paper_to_quiz_onboarding', $guide_before, false);
+		}
+	}
+
 	$manager_password = wp_generate_password(32);
 	$manager = wp_insert_user(array('user_login' => 'paper_to_quiz_reg_' . strtolower(wp_generate_password(8, false, false)), 'user_pass' => $manager_password, 'role' => 'subscriber'));
 	paper_to_quiz_rest_assert(! is_wp_error($manager), 'Synthetic manager could not be created.');
+	$denied = paper_to_quiz_rest_request('PUT', $guide_route, array('step' => 'ready'), (int) $manager);
+	paper_to_quiz_rest_assert(in_array(paper_to_quiz_rest_status($denied), array(401, 403), true), 'Subscriber changed setup progress.');
 	$manager = (int) $manager;
 	$user = new WP_User($manager);
 	$user->add_cap('paper_to_quiz_manage_assessments');
 	$user->add_cap('paper_to_quiz_publish_assessments');
+	$denied = paper_to_quiz_rest_request('PUT', $guide_route, array('step' => 'ready'), $manager);
+	paper_to_quiz_rest_assert(403 === paper_to_quiz_rest_status($denied), 'Author without settings capability changed setup progress.');
 	$class_name = $suffix . ' 3. Sınıf % Başarı';
 	$subject_name = $suffix . ' Türkçe % Başarı';
 	$class_response = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/admin/classes', array('name' => $class_name, 'color' => '#123456'), $manager);
