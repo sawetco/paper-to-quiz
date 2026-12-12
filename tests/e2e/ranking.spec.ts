@@ -89,8 +89,10 @@ test( 'checks and publishes settings for a public ranked exam without opening th
 	const url = `/wp-admin/admin.php?page=paper-to-quiz-exams&assessment=${ id }`;
 	const assessmentPath = `/paper-to-quiz/v1/admin/assessments/${ id }`;
 	const originalResponse = page.waitForResponse( ( response ) => {
-		const url = new URL( response.url() );
-		const route = url.searchParams.get( 'rest_route' ) || url.pathname;
+		const responseUrl = new URL( response.url() );
+		const route =
+			responseUrl.searchParams.get( 'rest_route' ) ||
+			responseUrl.pathname;
 		return (
 			route.endsWith( assessmentPath ) &&
 			response.request().method() === 'GET'
@@ -443,18 +445,18 @@ test( 'guest and member submissions respect release, access, masking, search, an
 		memberPage.on( 'pageerror', ( error ) =>
 			runtimeErrors.push( error.message )
 		);
-		await memberPage.goto( '/wp-login.php' );
+		// Use the exam's return URL so a subscriber goes straight back to the exam.
+		await memberPage.goto( '/?pagename=ptq-e2e-ranking-member' );
+		await memberPage
+			.getByRole( 'link', { name: 'Log in', exact: true } )
+			.click();
 		await memberPage
 			.getByLabel( 'Username or Email Address' )
 			.fill( 'ptq_e2e_ranking_member' );
 		await memberPage
 			.getByLabel( 'Password', { exact: true } )
 			.fill( 'paper-to-quiz-integration' );
-		await Promise.all( [
-			memberPage.waitForURL( /wp-admin/ ),
-			memberPage.getByRole( 'button', { name: 'Log In' } ).click(),
-		] );
-		await memberPage.goto( '/?pagename=ptq-e2e-ranking-member' );
+		await memberPage.getByRole( 'button', { name: 'Log In' } ).click();
 		await completeExam( memberPage );
 
 		runRankingFixture( 'release' );
@@ -510,6 +512,18 @@ test( 'guest and member submissions respect release, access, masking, search, an
 		await visitor.keyboard.press( 'Enter' );
 		expect( ( await visitorRanking ).ok() ).toBe( true );
 		await expect( visitor.getByRole( 'table' ) ).toBeVisible();
+		const region = visitor.getByRole( 'region', {
+			name: 'Participant ranking',
+		} );
+		for ( const width of [ 320, 390, 375 ] ) {
+			await visitor.setViewportSize( { width, height: 812 } );
+			await expect( region.getByRole( 'columnheader' ) ).toHaveCount( 4 );
+			expect(
+				await region.evaluate(
+					( element ) => element.scrollWidth <= element.clientWidth
+				)
+			).toBe( true );
+		}
 		await visitor.screenshot( {
 			path: testInfo.outputPath( 'ranking-mobile.png' ),
 			fullPage: true,

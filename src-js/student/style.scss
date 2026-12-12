@@ -1454,3 +1454,26 @@
 .ptq-ranking-list__table {
 	overflow-x: auto;
 }
+
+@container (max-width: 480px) {
+	.ptq-start .ptq-ranking-list {
+		margin-inline: -12px;
+	}
+	.ptq-ranking-list {
+		padding-inline: 8px;
+	}
+	.ptq-ranking-list table {
+		min-width: 0;
+		font-size: 13px;
+		font-variant-numeric: tabular-nums;
+	}
+	.ptq-ranking-list th,
+	.ptq-ranking-list td {
+		padding: 10px 4px;
+		overflow-wrap: anywhere;
+	}
+	.ptq-ranking-list th:first-child,
+	.ptq-ranking-list th:nth-child( 3 ) {
+		white-space: normal;
+	}
+}
