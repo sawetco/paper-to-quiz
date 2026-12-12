@@ -50,7 +50,7 @@ function tips( type: AssessmentType ) {
 		{
 			title: __( 'Check the student view', 'paper-to-quiz' ),
 			text: __(
-				'Preview the questions and review the checks. Only the Publish button makes this available to students.',
+				'Preview the questions and review the checks. After publishing, add the shortcode to a WordPress page or post.',
 				'paper-to-quiz'
 			),
 			target: 'ptq-preview-button',

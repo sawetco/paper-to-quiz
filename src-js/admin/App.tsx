@@ -803,6 +803,7 @@ export function App() {
 				<SharePanel
 					key={ share.id }
 					target={ share }
+					contentLists={ config.contentLists }
 					onClose={ () => {
 						setShare( null );
 						const trigger = shareTrigger.current;
@@ -1079,7 +1080,7 @@ export function App() {
 												} }
 											>
 												{ __(
-													'How to share',
+													'Add to a page or post',
 													'paper-to-quiz'
 												) }
 												<span className="screen-reader-text">

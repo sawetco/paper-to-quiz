@@ -21,7 +21,7 @@ as they appear in the original document.
 - Add dates, membership requirements, and attempt limits to exams.
 - View per-subject scores, result documents, and rankings.
 - Send results through the WordPress email system.
-- Publish an assessment on any page with the generated shortcode.
+- Embed an assessment in a WordPress page or post with its shortcode.
 
 Source PDFs and question images are encrypted in private storage. The student
 screen is isolated from WordPress theme styles, so it keeps its intended layout.
@@ -38,8 +38,10 @@ the migration never exposes keys or participant data.
 1. Upload an exam or worksheet PDF.
 2. Select the questions directly on the PDF pages.
 3. Set the correct answers, subjects, and scores.
-4. Complete the test or exam settings.
-5. Add the generated shortcode to a WordPress page.
+4. Complete the settings and publish the test or exam in Paper to Quiz.
+5. Copy the shortcode from **Add to a page or post**. You can reopen this panel from the test or exam list.
+6. Open an existing WordPress page or post, or create one. Add a **Shortcode** block and paste the code.
+7. Publish or update the page or post and send its link to your students. Paper to Quiz does not edit the content automatically.
 
 ## Test or exam?
 

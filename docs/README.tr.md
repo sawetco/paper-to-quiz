@@ -22,7 +22,7 @@ bozulmadan, PDF'te nasıl görünüyorsa o şekilde kalır.
   koyabilirsiniz.
 - Ders bazında puanları, sonuç belgelerini ve sıralamaları görüntüleyebilirsiniz.
 - Sonuçları WordPress'in e-posta sistemi üzerinden gönderebilirsiniz.
-- Oluşturulan kısa kodu herhangi bir sayfaya ekleyerek sınavı yayımlayabilirsiniz.
+- Kısa kodla test veya sınavı bir WordPress sayfasına ya da yazısına ekleyebilirsiniz.
 
 Kaynak PDF'ler ve soru görselleri özel alanda şifreli olarak saklanır. Öğrenci
 ekranı da WordPress temasının stillerinden etkilenmeyecek şekilde yalıtılmıştır.
@@ -39,8 +39,10 @@ anahtarlar veya katılımcı verileri gösterilmez.
 1. Sınav veya çalışma kâğıdı PDF'ini yükleyin.
 2. Soruları PDF sayfası üzerinde tek tek seçin.
 3. Doğru cevapları, dersleri ve puanları belirleyin.
-4. Test veya sınav ayarlarını tamamlayın.
-5. Oluşturulan kısa kodu bir WordPress sayfasına ekleyin.
+4. Ayarları tamamlayıp testi veya sınavı Paper to Quiz içinde yayımlayın.
+5. **Sayfaya veya yazıya ekle** panelinden kısa kodu kopyalayın. Paneli test veya sınav listesinden tekrar açabilirsiniz.
+6. WordPress’te mevcut bir sayfayı veya yazıyı açın ya da yenisini oluşturun. **Kısa kod** bloğu ekleyip kodu yapıştırın.
+7. Sayfayı veya yazıyı yayımlayın ya da güncelleyin ve bağlantısını öğrencilerinizle paylaşın. Paper to Quiz içeriği otomatik olarak değiştirmez.
 
 ## Test mi, sınav mı?
 

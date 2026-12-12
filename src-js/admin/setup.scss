@@ -439,6 +439,22 @@
 	}
 }
 
+.ptq-share__actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+
+	.button {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	button {
+		margin-inline-start: auto;
+	}
+}
+
 .ptq-copy {
 	display: flex;
 	align-items: center;
@@ -487,6 +503,9 @@
 
 .ptq-list-page .ptq-share-open {
 	display: block;
+	max-width: 100%;
+	text-align: start;
+	white-space: normal;
 	margin-top: 5px;
 }
 

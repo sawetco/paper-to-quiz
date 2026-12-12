@@ -116,9 +116,11 @@ export function ShortcodeCopy( {
 
 export function SharePanel( {
 	target,
+	contentLists,
 	onClose,
 }: {
 	target: ShareTarget;
+	contentLists?: Window[ 'paperToQuizAdmin' ][ 'contentLists' ];
 	onClose: () => void;
 } ) {
 	const heading = useRef< HTMLHeadingElement >( null );
@@ -146,22 +148,30 @@ export function SharePanel( {
 			aria-labelledby="ptq-share-title"
 		>
 			<h2 ref={ heading } tabIndex={ -1 } id="ptq-share-title">
-				{ __( 'Share with students', 'paper-to-quiz' ) }
+				{ __( 'Add to a page or post', 'paper-to-quiz' ) }
 			</h2>
 			<p>
 				<strong>{ target.title }</strong>
 			</p>
 			<p>
 				{ __(
-					'Published in Paper to Quiz. This does not create or publish a WordPress page.',
+					'Published in Paper to Quiz. No page or post is changed automatically.',
 					'paper-to-quiz'
 				) }
 			</p>
 			<ShortcodeCopy { ...target } />
+			{ ! contentLists?.pages && ! contentLists?.posts && (
+				<p>
+					{ __(
+						'Send the shortcode and these steps to a site editor.',
+						'paper-to-quiz'
+					) }
+				</p>
+			) }
 			<ol>
 				<li>
 					{ __(
-						'Under Pages, open the page you want students to visit.',
+						'Open an existing page or post, or create a new one.',
 						'paper-to-quiz'
 					) }
 				</li>
@@ -173,14 +183,26 @@ export function SharePanel( {
 				</li>
 				<li>
 					{ __(
-						'Publish or update the page, then send its link to your students.',
+						'Publish or update the page or post, then send its link to your students.',
 						'paper-to-quiz'
 					) }
 				</li>
 			</ol>
-			<button type="button" className="button" onClick={ onClose }>
-				{ __( 'Back to list', 'paper-to-quiz' ) }
-			</button>
+			<div className="ptq-share__actions">
+				{ contentLists?.pages && (
+					<a className="button" href={ contentLists.pages }>
+						{ __( 'All pages', 'paper-to-quiz' ) }
+					</a>
+				) }
+				{ contentLists?.posts && (
+					<a className="button" href={ contentLists.posts }>
+						{ __( 'All posts', 'paper-to-quiz' ) }
+					</a>
+				) }
+				<button type="button" className="button" onClick={ onClose }>
+					{ __( 'Back to list', 'paper-to-quiz' ) }
+				</button>
+			</div>
 		</section>
 	);
 }

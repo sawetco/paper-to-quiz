@@ -260,10 +260,11 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   nonce. Save skipped/completed only for the signed-in user, keyed by blog
   and type. Help can replay tips. A preview loads only the selected protected
   question image. Neither tips nor preview may publish or change a draft.
-- On a draft's first successful publication, show the shortcode and how to
-  publish an existing WordPress page with its Shortcode block. Reopen from
-  the published row. Never create pages automatically. Confirm copy only on
-  success and provide selectable text when browser copy fails.
+- On first publication, show “Add to a page or post” and the shortcode.
+  Reopen from the published row. Explain the Shortcode block for new or
+  existing content. Only link to the WordPress lists authorized by edit_pages
+  and edit_posts respectively. Never create or update content automatically.
+  Confirm copy only on success and provide selectable text when copy fails.
 - PUT /admin/settings accepts existing full JSON bodies and changed fields.
   Under a per-site lock merge only explicitly supplied, recognized properties.
   Keep omitted and legacy values, including zero and false. Verify persistence

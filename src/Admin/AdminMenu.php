@@ -109,6 +109,10 @@ final class AdminMenu {
 					'page'         => $page,
 					'assessmentId' => isset($_GET['assessment']) ? absint($_GET['assessment']) : null, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 					'pluginUrl'    => PAPER_TO_QUIZ_URL,
+					'contentLists' => array(
+						'pages' => current_user_can('edit_pages') ? esc_url_raw(admin_url('edit.php?post_type=page')) : null,
+						'posts' => current_user_can('edit_posts') ? esc_url_raw(admin_url('edit.php')) : null,
+					),
 					'settings'     => Settings::get(),
 					'uploadIssue'  => Settings::upload_issue(),
 					'guide'        => $guide,

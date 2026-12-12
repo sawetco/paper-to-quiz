@@ -139,6 +139,7 @@ declare global {
 			page: string;
 			assessmentId?: number;
 			pluginUrl: string;
+			contentLists?: { pages: string | null; posts: string | null };
 			guide?: GuideStep | null;
 			focusGuide?: boolean;
 			offerTour?: boolean;

@@ -86,11 +86,21 @@ it.each( [ 'false', 'throw' ] )(
 	}
 );
 
-it( 'shows the page handoff, scopes Escape and keeps the code selectable on rejection', async () => {
+it( 'explains adding the shortcode to a page or post, scopes Escape and keeps the code selectable on rejection', async () => {
 	setClipboard( jest.fn().mockRejectedValue( new Error( 'denied' ) ) );
 	const onClose = jest.fn();
 	render( <SharePanel target={ target } onClose={ onClose } /> );
-	expect( screen.getByRole( 'heading' ) ).toHaveFocus();
+	expect(
+		screen.getByRole( 'heading', { name: 'Add to a page or post' } )
+	).toHaveFocus();
+	expect(
+		screen.getByText( /existing page or post, or create a new one/ )
+	).toBeInTheDocument();
+	expect(
+		screen.getByText( /No page or post is changed automatically/ )
+	).toBeInTheDocument();
+	expect( screen.getByText( /site editor/ ) ).toBeInTheDocument();
+	expect( screen.queryByRole( 'link' ) ).not.toBeInTheDocument();
 	expect( screen.getByText( /Shortcode block/ ) ).toBeInTheDocument();
 	const input = screen.getByRole( 'textbox' );
 	expect( input ).toHaveAttribute( 'readonly' );
@@ -100,4 +110,25 @@ it( 'shows the page handoff, scopes Escape and keeps the code selectable on reje
 	await waitFor( () => expect( input ).toHaveFocus() );
 	fireEvent.keyDown( input, { key: 'Escape' } );
 	expect( onClose ).toHaveBeenCalledTimes( 1 );
+} );
+
+it.each( [
+	{
+		pages: '/wp-admin/edit.php?post_type=page',
+		posts: null,
+		label: 'All pages',
+	},
+	{ pages: null, posts: '/wp-admin/edit.php', label: 'All posts' },
+] )( 'shows the authorized $label link only', ( { pages, posts, label } ) => {
+	render(
+		<SharePanel
+			target={ target }
+			contentLists={ { pages, posts } }
+			onClose={ jest.fn() }
+		/>
+	);
+	const link = screen.getByRole( 'link' );
+	expect( link ).toHaveAccessibleName( label );
+	expect( link ).toHaveAttribute( 'href', pages || posts );
+	expect( screen.queryByText( /site editor/ ) ).not.toBeInTheDocument();
 } );

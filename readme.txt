@@ -16,7 +16,7 @@ Paper to Quiz helps you publish questions from existing PDF documents as online
 tests and exams in WordPress.
 
 Upload a PDF, draw around each question, choose the correct answer and points,
-then publish the assessment on any page with a shortcode. Because each question
+then add the assessment to a page or post with a shortcode. Because each question
 is kept as an image, diagrams, formulas and page layout remain intact.
 
 With Paper to Quiz you can:
@@ -41,7 +41,9 @@ account and does not send usage data to the developer.
 3. Open Paper to Quiz in the WordPress administration menu.
 4. Add your classes and subjects.
 5. Create a test or exam, upload a PDF and follow the steps on screen.
-6. Add the generated shortcode to the page where the assessment should appear.
+6. Publish the assessment in Paper to Quiz and copy the shortcode from **Add to a page or post**.
+7. Open an existing page or post, or create one. Add a **Shortcode** block and paste the code.
+8. Publish or update the page or post and send students its link. The plugin does not edit pages or posts automatically.
 
 Deactivation keeps your assessments and results. Permanent cleanup happens only
 if you enable it in Paper to Quiz settings before deleting the plugin.

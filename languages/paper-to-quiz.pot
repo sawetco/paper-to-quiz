@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T16:34:40+00:00\n"
+"POT-Creation-Date: 2026-12-12T17:36:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: paper-to-quiz\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: paper-to-quiz.php
 #: src/Admin/AdminMenu.php:25
 #: src/Admin/AdminMenu.php:26
-#: src/Admin/AdminMenu.php:149
+#: src/Admin/AdminMenu.php:153
 #: src/Privacy/PrivacyManager.php:112
 msgid "Paper to Quiz"
 msgstr ""
@@ -47,41 +47,41 @@ msgstr ""
 msgid "The Paper to Quiz interface has not been built. Please rebuild the production package."
 msgstr ""
 
-#: src/Admin/AdminMenu.php:137
+#: src/Admin/AdminMenu.php:141
 msgid "Quiz management is loading…"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:143
+#: src/Admin/AdminMenu.php:147
 #: build/admin.js:35
 #: build/admin.js:42
 msgid "Exams"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:144
+#: src/Admin/AdminMenu.php:148
 #: build/admin.js:35
 #: build/admin.js:42
 msgid "Tests"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:145
+#: src/Admin/AdminMenu.php:149
 #: build/admin.js:35
 msgid "Classes"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:146
+#: src/Admin/AdminMenu.php:150
 #: build/admin-wizard.js:12
 #: build/admin.js:2
 #: build/admin.js:35
 msgid "Subjects"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:147
+#: src/Admin/AdminMenu.php:151
 #: build/admin.js:26
 #: build/admin.js:43
 msgid "Results"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:148
+#: src/Admin/AdminMenu.php:152
 #: build/admin.js:35
 msgid "Settings"
 msgstr ""
@@ -1443,7 +1443,7 @@ msgid "Check the student view"
 msgstr ""
 
 #: build/admin-wizard.js:1
-msgid "Preview the questions and review the checks. Only the Publish button makes this available to students."
+msgid "Preview the questions and review the checks. After publishing, add the shortcode to a WordPress page or post."
 msgstr ""
 
 #. translators: %d: Current authoring step.
@@ -2743,15 +2743,20 @@ msgid "Automatic copy failed. Select the shortcode and use Copy on your device, 
 msgstr ""
 
 #: build/admin.js:34
-msgid "Share with students"
+#: build/admin.js:43
+msgid "Add to a page or post"
 msgstr ""
 
 #: build/admin.js:34
-msgid "Published in Paper to Quiz. This does not create or publish a WordPress page."
+msgid "Published in Paper to Quiz. No page or post is changed automatically."
 msgstr ""
 
 #: build/admin.js:34
-msgid "Under Pages, open the page you want students to visit."
+msgid "Send the shortcode and these steps to a site editor."
+msgstr ""
+
+#: build/admin.js:34
+msgid "Open an existing page or post, or create a new one."
 msgstr ""
 
 #: build/admin.js:34
@@ -2759,7 +2764,15 @@ msgid "Add a Shortcode block and paste the code above."
 msgstr ""
 
 #: build/admin.js:34
-msgid "Publish or update the page, then send its link to your students."
+msgid "Publish or update the page or post, then send its link to your students."
+msgstr ""
+
+#: build/admin.js:34
+msgid "All pages"
+msgstr ""
+
+#: build/admin.js:34
+msgid "All posts"
 msgstr ""
 
 #: build/admin.js:34
@@ -3097,10 +3110,6 @@ msgstr ""
 
 #: build/admin.js:43
 msgid "(Untitled)"
-msgstr ""
-
-#: build/admin.js:43
-msgid "How to share"
 msgstr ""
 
 #: build/admin.js:43

@@ -185,13 +185,19 @@ test( 'checks and publishes settings for a public ranked exam without opening th
 		.getByRole( 'row' )
 		.filter( { hasText: saved.revision.title } )
 		.first();
-	const share = row.getByRole( 'button', { name: /How to share/ } );
+	const share = row.getByRole( 'button', { name: /Add to a page or post/ } );
 	await expect( share ).toBeVisible();
-	const panel = page.getByRole( 'region', { name: 'Share with students' } );
+	const panel = page.getByRole( 'region', { name: 'Add to a page or post' } );
 	await expect( panel ).toHaveCount( 0 );
 	await page.setViewportSize( { width: 320, height: 740 } );
 	await share.press( 'Enter' );
 	await expect( panel.getByRole( 'heading' ) ).toBeFocused();
+	await expect(
+		panel.getByRole( 'link', { name: 'All pages' } )
+	).toHaveAttribute( 'href', /\/edit\.php\?post_type=page$/ );
+	await expect(
+		panel.getByRole( 'link', { name: 'All posts' } )
+	).toHaveAttribute( 'href', /\/edit\.php$/ );
 	await expect( panel.getByRole( 'textbox' ) ).toHaveValue(
 		'[paper_to_quiz id="' + id + '"]'
 	);

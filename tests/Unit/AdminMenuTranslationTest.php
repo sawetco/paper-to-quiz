@@ -28,6 +28,25 @@ final class AdminMenuTranslationTest extends TestCase {
 		parent::tearDown();
 	}
 
+	public function test_post_author_only_gets_the_posts_list_link(): void {
+		$author_caps = static function (array $caps): array {
+			$caps['edit_posts'] = true;
+			$caps['edit_pages'] = false;
+			return $caps;
+		};
+		add_filter('user_has_cap', $author_caps);
+		try {
+			(new AdminMenu())->enqueue('toplevel_page_paper-to-quiz-exams');
+		} finally {
+			remove_filter('user_has_cap', $author_caps);
+		}
+
+		$inline = wp_scripts()->get_inline_script_data('paper-to-quiz-admin', 'before');
+		$this->assertSame(1, preg_match('/window\.paperToQuizAdmin=(.+);/', $inline, $matches));
+		$config = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+		$this->assertSame(array('pages' => null, 'posts' => admin_url('edit.php')), $config['contentLists']);
+	}
+
 	public function test_lazy_admin_chunks_are_registered_as_translated_dependencies(): void {
 		$menu = new AdminMenu();
 		$menu->enqueue('toplevel_page_paper-to-quiz-exams');
