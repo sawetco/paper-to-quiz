@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T10:36:08+00:00\n"
+"POT-Creation-Date: 2026-12-12T10:45:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: paper-to-quiz\n"
@@ -664,7 +664,7 @@ msgstr ""
 #: src/Application/ResultEmailService.php:234
 #: src/Application/ResultEmailService.php:299
 #: build/admin.js:29
-#: build/student.js:28
+#: build/student.js:34
 msgid "Participant"
 msgstr ""
 
@@ -692,12 +692,12 @@ msgid "wp_mail delivery failed."
 msgstr ""
 
 #: src/Application/ResultEmailService.php:230
-#: build/student.js:28
+#: build/student.js:34
 msgid "Test result document"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:231
-#: build/student.js:28
+#: build/student.js:34
 msgid "Exam result document"
 msgstr ""
 
@@ -705,18 +705,18 @@ msgstr ""
 #: build/admin-wizard.js:12
 #: build/admin.js:2
 #: build/student.js:13
-#: build/student.js:28
+#: build/student.js:34
 msgid "Class"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:237
 #: build/admin.js:26
-#: build/student.js:28
+#: build/student.js:34
 msgid "School"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:239
-#: build/student.js:28
+#: build/student.js:34
 msgid "Submission date"
 msgstr ""
 
@@ -725,7 +725,7 @@ msgstr ""
 #: build/admin.js:2
 #: build/admin.js:29
 #: build/student.js:6
-#: build/student.js:28
+#: build/student.js:34
 msgid "Duration"
 msgstr ""
 
@@ -738,7 +738,7 @@ msgstr ""
 #: src/Application/ResultEmailService.php:250
 #: src/Application/ResultEmailService.php:289
 #: build/admin.js:31
-#: build/student.js:28
+#: build/student.js:34
 msgid "Success"
 msgstr ""
 
@@ -748,7 +748,7 @@ msgstr ""
 #: build/admin.js:26
 #: build/admin.js:29
 #: build/admin.js:31
-#: build/student.js:28
+#: build/student.js:34
 msgid "Correct"
 msgstr ""
 
@@ -757,7 +757,7 @@ msgstr ""
 #: build/admin.js:26
 #: build/admin.js:29
 #: build/admin.js:31
-#: build/student.js:28
+#: build/student.js:34
 msgid "Wrong"
 msgstr ""
 
@@ -768,15 +768,15 @@ msgstr ""
 #: build/admin.js:29
 #: build/admin.js:31
 #: build/admin.js:32
-#: build/student.js:25
-#: build/student.js:28
-#: build/student.js:30
+#: build/student.js:29
+#: build/student.js:34
+#: build/student.js:36
 msgid "Blank"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:285
 #: build/admin.js:31
-#: build/student.js:28
+#: build/student.js:34
 msgid "Subject results"
 msgstr ""
 
@@ -785,24 +785,24 @@ msgstr ""
 #: build/admin-pdf-editor.js:8
 #: build/admin.js:2
 #: build/admin.js:31
-#: build/student.js:28
+#: build/student.js:34
 msgid "Subject"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:290
 #: src/Application/ResultEmailService.php:298
 #: build/student.js:6
-#: build/student.js:28
+#: build/student.js:34
 msgid "Rank"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:296
-#: build/student.js:28
+#: build/student.js:34
 msgid "Overall ranking"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:299
-#: build/student.js:28
+#: build/student.js:34
 msgid "Percentile"
 msgstr ""
 
@@ -822,19 +822,19 @@ msgid "Answer"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:331
-#: build/student.js:28
+#: build/student.js:34
 msgid "Participant and exam information"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:333
-#: build/student.js:28
+#: build/student.js:34
 msgid "Result summary"
 msgstr ""
 
 #. translators: %d: Number of hours.
 #: src/Application/ResultEmailService.php:349
 #: build/student.js:11
-#: build/student.js:32
+#: build/student.js:38
 #, php-format,js-format
 msgid "%d hour"
 msgid_plural "%d hours"
@@ -845,8 +845,8 @@ msgstr[1] ""
 #: src/Application/ResultEmailService.php:353
 #: build/admin-wizard.js:11
 #: build/admin.js:5
-#: build/student.js:33
-#: build/student.js:34
+#: build/student.js:39
+#: build/student.js:40
 #, php-format,js-format
 msgid "%d minute"
 msgid_plural "%d minutes"
@@ -1087,7 +1087,7 @@ msgstr ""
 #: build/admin.js:29
 #: build/admin.js:31
 #: build/student.js:6
-#: build/student.js:28
+#: build/student.js:34
 msgid "Score"
 msgstr ""
 
@@ -1347,7 +1347,8 @@ msgstr ""
 #. translators: %d: Question number.
 #: build/admin-pdf-editor.js:7
 #: build/admin.js:32
-#: build/student.js:22
+#: build/student.js:24
+#: build/student.js:27
 #, js-format
 msgid "Question %d"
 msgstr ""
@@ -1995,7 +1996,7 @@ msgid "Publish new version"
 msgstr ""
 
 #: build/admin-wizard.js:11
-#: build/student.js:34
+#: build/student.js:40
 msgid "No time limit"
 msgstr ""
 
@@ -2749,7 +2750,7 @@ msgstr ""
 
 #: build/admin.js:33
 #: build/student.js:6
-#: build/student.js:28
+#: build/student.js:34
 msgid "Try again"
 msgstr ""
 
@@ -3163,7 +3164,7 @@ msgid "Ranking pages"
 msgstr ""
 
 #: build/student.js:6
-#: build/student.js:24
+#: build/student.js:26
 msgid "Previous"
 msgstr ""
 
@@ -3174,7 +3175,7 @@ msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: build/student.js:7
-#: build/student.js:24
+#: build/student.js:26
 msgid "Next"
 msgstr ""
 
@@ -3233,7 +3234,15 @@ msgid "Starting…"
 msgstr ""
 
 #: build/student.js:13
-msgid "Free"
+msgid "No login needed"
+msgstr ""
+
+#: build/student.js:13
+msgid "The timer starts when you begin. Your answers are submitted when time runs out."
+msgstr ""
+
+#: build/student.js:13
+msgid "You can move between questions and mark any you want to review before finishing."
 msgstr ""
 
 #: build/student.js:13
@@ -3312,6 +3321,14 @@ msgid "Return to exam"
 msgstr ""
 
 #: build/student.js:19
+msgid "Retry submission"
+msgstr ""
+
+#: build/student.js:19
+msgid "Confirm and finish"
+msgstr ""
+
+#: build/student.js:19
 msgid "Time is up. Your answers are being submitted…"
 msgstr ""
 
@@ -3342,8 +3359,8 @@ msgid "There is no internet connection. Your answers are safe in this browser an
 msgstr ""
 
 #: build/student.js:20
-#: build/student.js:24
-#: build/student.js:31
+#: build/student.js:26
+#: build/student.js:37
 msgid "Close"
 msgstr ""
 
@@ -3365,138 +3382,172 @@ msgstr ""
 msgid ", flagged"
 msgstr ""
 
+#. translators: 1: Answered questions, 2: Total questions.
 #: build/student.js:22
+#, js-format
+msgid "%1$d of %2$d answered"
+msgstr ""
+
+#. translators: %d: Number of unanswered questions.
+#: build/student.js:23
+#, js-format
+msgid "%d blank"
+msgstr ""
+
+#: build/student.js:24
 msgid "Review later"
 msgstr ""
 
 #. translators: %d: Question number.
-#: build/student.js:23
+#: build/student.js:25
 #, js-format
 msgid "Answer for question %d"
 msgstr ""
 
-#: build/student.js:23
+#: build/student.js:25
 msgid "Clear"
 msgstr ""
 
-#: build/student.js:23
+#: build/student.js:25
 msgid "Correct answer."
 msgstr ""
 
 #. translators: %s: Correct answer option.
-#: build/student.js:24
+#: build/student.js:26
 #, js-format
 msgid "Wrong answer. Correct answer: %s"
 msgstr ""
 
-#: build/student.js:24
+#: build/student.js:26
 msgid "Answer form"
 msgstr ""
 
-#: build/student.js:24
+#. translators: %d: Question number.
+#: build/student.js:28
+#, js-format
+msgid "Go to question %d"
+msgstr ""
+
+#: build/student.js:28
 msgid "Marked for review"
 msgstr ""
 
 #. translators: 1: Answered question count. 2: Total question count.
-#: build/student.js:25
+#: build/student.js:29
 #, js-format
 msgid "Answer form (%1$d/%2$d)"
 msgstr ""
 
-#: build/student.js:25
+#: build/student.js:29
 msgid "Finish"
 msgstr ""
 
-#: build/student.js:25
+#: build/student.js:29
 msgid "Total"
 msgstr ""
 
-#: build/student.js:25
+#: build/student.js:29
 msgid "Answered"
 msgstr ""
 
 #. translators: %d: Number of unanswered questions.
-#: build/student.js:26
+#: build/student.js:30
 #, js-format
 msgid "You have %d unanswered question."
 msgid_plural "You have %d unanswered questions."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/student.js:26
+#: build/student.js:30
+msgid "Your answers are locked. Retrying sends the same answers."
+msgstr ""
+
+#: build/student.js:30
 msgid "You cannot change your answers after finishing."
 msgstr ""
 
-#: build/student.js:26
+#: build/student.js:30
 msgid "Go back"
 msgstr ""
 
-#: build/student.js:26
+#: build/student.js:30
 msgid "Finishing…"
 msgstr ""
 
-#: build/student.js:26
-msgid "Confirm and finish"
-msgstr ""
-
-#: build/student.js:26
+#: build/student.js:30
 msgid "The image could not be loaded. Try again."
 msgstr ""
 
-#: build/student.js:26
+#: build/student.js:30
 msgid "Loading image…"
 msgstr ""
 
 #. translators: %d: Question number.
-#: build/student.js:27
+#: build/student.js:31
 #, js-format
 msgid "Question %d image"
 msgstr ""
 
-#: build/student.js:27
+#: build/student.js:31
+msgid "Hide question image"
+msgstr ""
+
+#: build/student.js:31
 msgid "Show question image"
 msgstr ""
 
-#: build/student.js:27
+#. translators: 1: Show or hide image action, 2: Question number.
+#: build/student.js:32
+#, js-format
+msgid "%1$s (%2$d)"
+msgstr ""
+
+#. translators: %s: Server-calculated percentage. Use %% for the percent sign.
+#: build/student.js:33
+#, js-format
+msgid "%s%%"
+msgstr ""
+
+#: build/student.js:33
 msgid "Your answers were saved"
 msgstr ""
 
-#: build/student.js:27
+#: build/student.js:33
 msgid "Results have not been released yet."
 msgstr ""
 
 #. translators: %s: Result release date and time.
-#: build/student.js:28
+#: build/student.js:34
 #, js-format
 msgid "You can view them on %s."
 msgstr ""
 
-#: build/student.js:28
+#: build/student.js:34
 msgid "Participants"
 msgstr ""
 
-#: build/student.js:28
+#: build/student.js:34
 msgid "Review your answers"
 msgstr ""
 
 #. translators: %s: Question number.
-#: build/student.js:29
+#: build/student.js:35
 #, js-format
 msgid "Question %s"
 msgstr ""
 
 #. translators: %s: Selected answer option.
-#: build/student.js:30
+#: build/student.js:36
 #, js-format
 msgid "Your answer: %s"
 msgstr ""
 
 #. translators: %s: Correct answer option.
-#: build/student.js:31
+#: build/student.js:37
 #, js-format
 msgid "Correct: %s"
 msgstr ""
 
-#: build/student.js:34
+#: build/student.js:40
 msgid "Until the end date"
 msgstr ""

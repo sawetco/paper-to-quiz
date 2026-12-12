@@ -320,6 +320,9 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   Legacy synchronous callers and test submissions keep their existing contract.
   Ensure WP-Cron runs at least once per minute on sites with few visits. Drain
   the submission queue before rolling back to a release without a worker.
+- Student progress is derived from local answers. Show submission failures in
+  the open finish dialog and reuse the frozen snapshot on retry. Show the
+  permitted score summary first and gate review badges on answer key visibility.
 - Result review displays answer text immediately and fetches a protected
   question image only when the student opens that question's image control.
   Personalized student JSON is private and non-cacheable. Hidden answer keys

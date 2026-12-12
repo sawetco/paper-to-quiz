@@ -1160,10 +1160,23 @@ export function StudentApp( {
 						<strong>
 							{ bootstrap.access_mode === 'login_required'
 								? __( 'Membership required', 'paper-to-quiz' )
-								: __( 'Free', 'paper-to-quiz' ) }
+								: __( 'No login needed', 'paper-to-quiz' ) }
 						</strong>
 					</li>
 				</ul>
+				{ ! scheduleLocked && (
+					<p className="ptq-start__hint">
+						{ bootstrap.duration_seconds
+							? __(
+									'The timer starts when you begin. Your answers are submitted when time runs out.',
+									'paper-to-quiz'
+								)
+							: __(
+									'You can move between questions and mark any you want to review before finishing.',
+									'paper-to-quiz'
+								) }
+					</p>
+				) }
 				{ bootstrap.type === 'exam' &&
 					( bootstrap.schedule.starts_at ||
 						bootstrap.schedule.ends_at ||
@@ -1476,6 +1489,9 @@ export function StudentApp( {
 	).length;
 	const blank = attempt.questions.length - answered;
 	const answersLocked = submitting || draftRef.current?.finishRequested;
+	const finishLabel = answersLocked
+		? __( 'Retry submission', 'paper-to-quiz' )
+		: __( 'Confirm and finish', 'paper-to-quiz' );
 
 	return (
 		<section
@@ -1516,7 +1532,7 @@ export function StudentApp( {
 								? 'is-critical'
 								: ''
 						}` }
-						aria-live="polite"
+						role="timer"
 					>
 						<span>{ __( 'Time remaining', 'paper-to-quiz' ) }</span>
 						<strong>
@@ -1554,7 +1570,7 @@ export function StudentApp( {
 							) }
 				</div>
 			) }
-			{ error && (
+			{ error && ! finishOpen && (
 				<div className="ptq-error" role="alert">
 					<span>{ error }</span>
 					<button onClick={ () => setError( '' ) }>
@@ -1598,6 +1614,32 @@ export function StudentApp( {
 					);
 				} ) }
 			</nav>
+			<div
+				className="ptq-progress-line"
+				aria-live="polite"
+				aria-atomic="true"
+			>
+				<strong>
+					{ sprintf(
+						/* translators: 1: Answered questions, 2: Total questions. */
+						__( '%1$d of %2$d answered', 'paper-to-quiz' ),
+						answered,
+						attempt.questions.length
+					) }
+				</strong>
+				<progress
+					aria-hidden="true"
+					value={ answered }
+					max={ attempt.questions.length }
+				/>
+				<span>
+					{ sprintf(
+						/* translators: %d: Number of unanswered questions. */
+						__( '%d blank', 'paper-to-quiz' ),
+						blank
+					) }
+				</span>
+			</div>
 			<div className="ptq-exam__layout">
 				<main className="ptq-question">
 					<div className="ptq-question__heading">
@@ -1638,6 +1680,7 @@ export function StudentApp( {
 					</div>
 					<div
 						className="ptq-answer-buttons"
+						role="group"
 						aria-label={ sprintf(
 							/* translators: %d: Question number. */
 							__( 'Answer for question %d', 'paper-to-quiz' ),
@@ -1737,6 +1780,12 @@ export function StudentApp( {
 						{ attempt.questions.map( ( item, index ) => (
 							<div
 								key={ item.id }
+								role="group"
+								aria-label={ sprintf(
+									/* translators: %d: Question number. */
+									__( 'Question %d', 'paper-to-quiz' ),
+									index + 1
+								) }
 								className={
 									index === active ? 'is-active' : ''
 								}
@@ -1744,6 +1793,14 @@ export function StudentApp( {
 								<button
 									type="button"
 									className="ptq-optical__number"
+									aria-label={ sprintf(
+										/* translators: %d: Question number. */
+										__(
+											'Go to question %d',
+											'paper-to-quiz'
+										),
+										index + 1
+									) }
 									onClick={ () => {
 										setActive( index );
 										closeDrawer();
@@ -1849,11 +1906,21 @@ export function StudentApp( {
 						</p>
 					) }
 					<p>
-						{ __(
-							'You cannot change your answers after finishing.',
-							'paper-to-quiz'
-						) }
+						{ answersLocked
+							? __(
+									'Your answers are locked. Retrying sends the same answers.',
+									'paper-to-quiz'
+								)
+							: __(
+									'You cannot change your answers after finishing.',
+									'paper-to-quiz'
+								) }
 					</p>
+					{ error && (
+						<div className="ptq-error" role="alert">
+							{ error }
+						</div>
+					) }
 					<div className="ptq-modal-actions">
 						<button disabled={ submitting } onClick={ closeFinish }>
 							{ __( 'Go back', 'paper-to-quiz' ) }
@@ -1868,7 +1935,7 @@ export function StudentApp( {
 									{ __( 'Finishing…', 'paper-to-quiz' ) }
 								</BusyLabel>
 							) : (
-								__( 'Confirm and finish', 'paper-to-quiz' )
+								finishLabel
 							) }
 						</button>
 					</div>
@@ -1950,11 +2017,34 @@ function ReviewQuestionImage( props: {
 	nonce: string;
 } ) {
 	const [ open, setOpen ] = useState( false );
+	const label = open
+		? __( 'Hide question image', 'paper-to-quiz' )
+		: __( 'Show question image', 'paper-to-quiz' );
 	return (
 		<details onToggle={ ( event ) => setOpen( event.currentTarget.open ) }>
-			<summary>{ __( 'Show question image', 'paper-to-quiz' ) }</summary>
+			<summary
+				aria-label={ sprintf(
+					/* translators: 1: Show or hide image action, 2: Question number. */
+					__( '%1$s (%2$d)', 'paper-to-quiz' ),
+					label,
+					props.question.ordinal
+				) }
+			>
+				{ label }
+			</summary>
 			{ open && <QuestionImage { ...props } /> }
 		</details>
+	);
+}
+
+function formatPercentage( value?: number ) {
+	if ( value === undefined ) {
+		return '—';
+	}
+	return sprintf(
+		/* translators: %s: Server-calculated percentage. Use %% for the percent sign. */
+		__( '%s%%', 'paper-to-quiz' ),
+		String( value )
 	);
 }
 
@@ -2031,6 +2121,87 @@ function ResultView( {
 						<p>{ assessmentTitle }</p>
 					</div>
 				</header>
+				<div className="ptq-result-document__section">
+					<h3>{ __( 'Result summary', 'paper-to-quiz' ) }</h3>
+					<table className="ptq-result-table ptq-result-table--metrics">
+						<thead>
+							<tr>
+								<th>{ __( 'Score', 'paper-to-quiz' ) }</th>
+								{ result.visibility !== 'score_only' && (
+									<>
+										<th>
+											{ __( 'Success', 'paper-to-quiz' ) }
+										</th>
+										<th>
+											{ __( 'Correct', 'paper-to-quiz' ) }
+										</th>
+										<th>
+											{ __( 'Wrong', 'paper-to-quiz' ) }
+										</th>
+										<th>
+											{ __( 'Blank', 'paper-to-quiz' ) }
+										</th>
+									</>
+								) }
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td
+									data-label={ __(
+										'Score',
+										'paper-to-quiz'
+									) }
+								>
+									<strong>
+										{ formatScore(
+											result.score || 0,
+											result.score_precision || 0
+										) }
+									</strong>
+								</td>
+								{ result.visibility !== 'score_only' && (
+									<>
+										<td
+											data-label={ __(
+												'Success',
+												'paper-to-quiz'
+											) }
+										>
+											{ formatPercentage(
+												result.percentage
+											) }
+										</td>
+										<td
+											data-label={ __(
+												'Correct',
+												'paper-to-quiz'
+											) }
+										>
+											{ result.correct }
+										</td>
+										<td
+											data-label={ __(
+												'Wrong',
+												'paper-to-quiz'
+											) }
+										>
+											{ result.wrong }
+										</td>
+										<td
+											data-label={ __(
+												'Blank',
+												'paper-to-quiz'
+											) }
+										>
+											{ result.blank }
+										</td>
+									</>
+								) }
+							</tr>
+						</tbody>
+					</table>
+				</div>
 				{ documentData && (
 					<div className="ptq-result-document__section">
 						<h3>
@@ -2091,85 +2262,6 @@ function ResultView( {
 						</table>
 					</div>
 				) }
-				<div className="ptq-result-document__section">
-					<h3>{ __( 'Result summary', 'paper-to-quiz' ) }</h3>
-					<table className="ptq-result-table ptq-result-table--metrics">
-						<thead>
-							<tr>
-								<th>{ __( 'Score', 'paper-to-quiz' ) }</th>
-								{ result.visibility !== 'score_only' && (
-									<>
-										<th>
-											{ __( 'Success', 'paper-to-quiz' ) }
-										</th>
-										<th>
-											{ __( 'Correct', 'paper-to-quiz' ) }
-										</th>
-										<th>
-											{ __( 'Wrong', 'paper-to-quiz' ) }
-										</th>
-										<th>
-											{ __( 'Blank', 'paper-to-quiz' ) }
-										</th>
-									</>
-								) }
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td
-									data-label={ __(
-										'Score',
-										'paper-to-quiz'
-									) }
-								>
-									<strong>
-										{ formatScore(
-											result.score || 0,
-											result.score_precision || 0
-										) }
-									</strong>
-								</td>
-								{ result.visibility !== 'score_only' && (
-									<>
-										<td
-											data-label={ __(
-												'Success',
-												'paper-to-quiz'
-											) }
-										>
-											%{ result.percentage }
-										</td>
-										<td
-											data-label={ __(
-												'Correct',
-												'paper-to-quiz'
-											) }
-										>
-											{ result.correct }
-										</td>
-										<td
-											data-label={ __(
-												'Wrong',
-												'paper-to-quiz'
-											) }
-										>
-											{ result.wrong }
-										</td>
-										<td
-											data-label={ __(
-												'Blank',
-												'paper-to-quiz'
-											) }
-										>
-											{ result.blank }
-										</td>
-									</>
-								) }
-							</tr>
-						</tbody>
-					</table>
-				</div>
 				{ result.ranking && (
 					<div className="ptq-result-document__section">
 						<h3>{ __( 'Overall ranking', 'paper-to-quiz' ) }</h3>
@@ -2212,7 +2304,9 @@ function ResultView( {
 											'paper-to-quiz'
 										) }
 									>
-										%{ result.ranking.percentile }
+										{ formatPercentage(
+											result.ranking.percentile
+										) }
 									</td>
 								</tr>
 							</tbody>
@@ -2303,7 +2397,9 @@ function ResultView( {
 												'paper-to-quiz'
 											) }
 										>
-											%{ subject.percentage }
+											{ formatPercentage(
+												subject.percentage
+											) }
 										</td>
 										{ result.subjects?.some(
 											( item ) => item.ranking
@@ -2357,17 +2453,22 @@ function ResultView( {
 										: 'is-neutral'
 								}
 							>
-								{ question && (
-									<div className="ptq-review__image">
-										<ReviewQuestionImage
-											question={ question }
-											token={ token }
-											nonce={ nonce }
-										/>
-									</div>
-								) }
 								<div className="ptq-review__answer">
 									<strong>
+										{ result.answer_key_visible &&
+											answer.selected_option && (
+												<span className="ptq-review__status">
+													{ answer.is_correct === '1'
+														? __(
+																'Correct',
+																'paper-to-quiz'
+															)
+														: __(
+																'Wrong',
+																'paper-to-quiz'
+															) }
+												</span>
+											) }
 										{ sprintf(
 											/* translators: %s: Question number. */
 											__(
@@ -2401,6 +2502,15 @@ function ResultView( {
 										</span>
 									) }
 								</div>
+								{ question && (
+									<div className="ptq-review__image">
+										<ReviewQuestionImage
+											question={ question }
+											token={ token }
+											nonce={ nonce }
+										/>
+									</div>
+								) }
 							</div>
 						);
 					} ) }

@@ -27,12 +27,14 @@ jest.mock( '@wordpress/i18n', () => ( {
 		count === 1 ? singular : plural,
 	sprintf: ( message: string, ...args: unknown[] ) => {
 		let next = 0;
-		return message.replace( /%(\d+\$)?[sd]/g, ( _match, position ) => {
-			const index = position
-				? Number( position.slice( 0, -1 ) ) - 1
-				: next++;
-			return String( args[ index ] );
-		} );
+		return message
+			.replace( /%(\d+\$)?[sd]/g, ( _match, position ) => {
+				const index = position
+					? Number( position.slice( 0, -1 ) ) - 1
+					: next++;
+				return String( args[ index ] );
+			} )
+			.replace( '%%', '%' );
 	},
 } ) );
 
@@ -281,6 +283,22 @@ afterEach( () => {
 	document.body.innerHTML = '';
 } );
 
+it( 'updates answered and blank counts locally when choosing and clearing', async () => {
+	const view = renderStudentApp();
+	await startAttempt();
+	expect( screen.getByText( '0 of 2 answered' ) ).toBeInTheDocument();
+	const group = within(
+		screen.getByRole( 'group', { name: 'Answer for question 1' } )
+	);
+	fireEvent.click( group.getByRole( 'button', { name: 'B' } ) );
+	expect( screen.getByText( '1 of 2 answered' ) ).toBeInTheDocument();
+	expect( screen.getByText( '1 blank' ) ).toBeInTheDocument();
+	fireEvent.click( group.getByRole( 'button', { name: 'Clear' } ) );
+	expect( screen.getByText( '2 blank' ) ).toBeInTheDocument();
+	expect( submitCalls() ).toHaveLength( 0 );
+	view.unmount();
+} );
+
 describe( 'StudentApp offline recovery lifecycle', () => {
 	it( 'bootstraps the assessment without unhandled rendering errors', async () => {
 		const consoleError = jest
@@ -456,9 +474,12 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 			} )
 		);
 
-		expect( await screen.findByRole( 'alert' ) ).toHaveTextContent(
-			'Network offline'
-		);
+		expect(
+			await within( dialog ).findByRole( 'alert' )
+		).toHaveTextContent( 'Network offline' );
+		expect(
+			within( dialog ).getByRole( 'button', { name: 'Retry submission' } )
+		).toBeEnabled();
 		const failedDraft = writeDraftMock.mock.calls.find(
 			( [ draft ] ) => draft.finishRequested
 		);
@@ -767,6 +788,9 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 									question_id: QUESTION_ONE,
 									ordinal: 1,
 									alt_text: 'Compare 2 < 3.',
+									selected_option: 'A',
+									is_correct: '1',
+									correct_option: 'A',
 								},
 								{ question_id: QUESTION_TWO, ordinal: 2 },
 							],
@@ -781,6 +805,13 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 				'Show question image'
 			);
 			expect( controls ).toHaveLength( 2 );
+			expect( controls[ 0 ] ).toHaveAttribute(
+				'aria-label',
+				'Show question image (1)'
+			);
+			expect(
+				view.container.querySelector( '.ptq-review__status' )
+			).toBeNull();
 			expect( globalThis.fetch ).not.toHaveBeenCalled();
 
 			const first = controls[ 0 ].closest( 'details' )!;
