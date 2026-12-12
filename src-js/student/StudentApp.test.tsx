@@ -283,6 +283,20 @@ afterEach( () => {
 	document.body.innerHTML = '';
 } );
 
+it( 'starts with participant fields only, without device metadata', async () => {
+	const view = renderStudentApp();
+	await startAttempt();
+	const start = apiMock.mock.calls.find( ( call ) =>
+		String( call[ 1 ] ).endsWith( '/attempts' )
+	);
+	expect( start?.[ 4 ] ).toMatchObject( {
+		method: 'POST',
+		json: { participant: expect.any( Object ) },
+	} );
+	expect( start?.[ 4 ]?.json ).not.toHaveProperty( 'client' );
+	view.unmount();
+} );
+
 it( 'updates answered and blank counts locally when choosing and clearing', async () => {
 	const view = renderStudentApp();
 	await startAttempt();

@@ -120,9 +120,10 @@ eklentiyi silmeden önce Tehlikeli Bölge'den açıkça izin verirse çalışır
 
 ## Güvenlik ve gizlilik
 
-Sınav ayarlarına göre katılımcı bilgileri, cevaplar, süre, puan, IP adresi ve
-temel tarayıcı bilgileri kaydedilebilir. WordPress'in kişisel veri dışa aktarma
-ve silme araçları desteklenir.
+Sınav ayarlarına göre etkinleştirilen katılımcı bilgileri, cevaplar, süre ve
+puan kaydedilebilir. Paper to Quiz, istek sayısını sınırlamak için IP adresinden
+geçici anahtarlar üretir. Deneme kayıtlarına IP adresi veya tarayıcı bilgisi
+yazmaz. WordPress'in kişisel veri dışa aktarma ve silme araçları desteklenir.
 
 Bir güvenlik açığı bulursanız lütfen [SECURITY.md](SECURITY.md) dosyasındaki
 yöntemi kullanarak özel olarak bildirin. Gerçek kullanıcı verilerini,

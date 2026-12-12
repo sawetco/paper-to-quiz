@@ -301,6 +301,10 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   ranking read limit is 120 requests per assessment/IP/minute.
 - Preserve schema 1.1.0 in rollback fixes; never downgrade nullable guest rows
   to the old mandatory-user ranking schema.
+- The student client sends participant fields only when starting an attempt.
+  Accept the optional client object from older callers but never persist device
+  diagnostics or IP addresses in attempts. Keep legacy _diagnostics private.
+  Omit the empty device panel when no supported diagnostics are returned.
 - Selecting an answer does not write to the server; submission is atomic and idempotent.
 - A timed attempt submits the last current answer and flag snapshot and uses the
   same frozen snapshot and submission ID when retrying. Browser storage is best

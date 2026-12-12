@@ -781,7 +781,11 @@ try {
 	$draft_after_two = (int) $wpdb->get_var($wpdb->prepare('SELECT current_draft_revision_id FROM ' . $db->table('assessments') . ' WHERE id=%d', $assessment_public));
 	paper_to_quiz_rest_assert($draft_after_one > 0 && $draft_after_one === $draft_after_two, 'Repeated PUT did not retain one draft revision.');
 
-	$start = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/assessments/' . $assessment_public . '/attempts', array('participant' => array(), 'client' => array()));
+	// Older clients sent optional device hints. They must never become participant fields.
+	$start = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/assessments/' . $assessment_public . '/attempts', array(
+		'participant' => array(),
+		'client'      => array('platform' => 'Sample platform', 'language' => 'en', 'timezone' => 'UTC'),
+	));
 	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($start) || 201 === paper_to_quiz_rest_status($start), 'Public attempt start failed.');
 	$start_data = $start->get_data();
 	$public_id = (string) ($start_data['public_id'] ?? '');
@@ -796,6 +800,14 @@ try {
 	$submit_two = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/attempts/' . $public_id . '/submit', $submit_params);
 	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($submit_one) && 200 === paper_to_quiz_rest_status($submit_two), 'Idempotent submit failed.');
 	paper_to_quiz_rest_assert(1 === (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . $db->table('attempts') . ' WHERE submission_id=%s', $submission)), 'Submission created more than one attempt.');
+
+	$encrypted = $wpdb->get_var($wpdb->prepare('SELECT participant_data FROM ' . $db->table('attempts') . ' WHERE id=%d', $attempt));
+	$participant = (new PaperToQuiz\Infrastructure\Crypto())->decrypt_array_strict($encrypted);
+	paper_to_quiz_rest_assert(! array_intersect(array_keys($participant), array('client', '_diagnostics', 'platform', 'language', 'timezone', 'ip_address', 'user_agent', 'browser')), 'Client hints were stored on the attempt.');
+	$detail = paper_to_quiz_rest_request('GET', '/paper-to-quiz/v1/admin/results/' . $attempt, array(), 1);
+	$detail_data = paper_to_quiz_rest_data($detail);
+	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($detail) && isset($detail_data['participant']) && ! isset($detail_data['diagnostics']) && ! isset($detail_data['participant']['_diagnostics']), 'Unexpected diagnostic fields in completed admin result.');
+	$report['attempt_device_privacy'] = 'passed';
 
 	/*
 	 * Different-id concurrent submit characterization (plan 012).

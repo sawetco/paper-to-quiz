@@ -147,9 +147,10 @@ recipient-delivery guarantee.
 
 ## Security and privacy
 
-Depending on the exam settings, attempts may contain participant details,
-answers, duration, scores, IP addresses, and basic browser information. The
-WordPress personal-data export and erasure tools are supported.
+Attempts can contain enabled participant fields, answers, duration and scores.
+Paper to Quiz uses IP addresses to derive temporary rate-limit keys. It does
+not save IP addresses or browser information in attempt records. WordPress
+personal-data export and erasure tools are supported.
 
 If you find a security issue, please report it privately by following
 [SECURITY.md](SECURITY.md). Do not add real user data, database backups, PDFs,

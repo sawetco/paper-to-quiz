@@ -75,8 +75,9 @@ data to the developer. Result emails use the email service configured in WordPre
 == Privacy ==
 
 Depending on the choices made by the site administrator, an assessment may store
-participant details, answers, score, duration, IP address and basic browser
-information. Exams that require membership also connect the result to the
+participant details, answers, score and duration. Paper to Quiz uses IP addresses
+to derive temporary rate-limit keys. It does not save IP addresses or browser
+information in attempt records. Exams that require membership link results to the
 participant's WordPress account. Paper to Quiz supports the WordPress personal
 data export and erasure tools. Administrators can choose how long participant
 identity and contact data is kept before automatic anonymization; anonymous

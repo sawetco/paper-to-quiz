@@ -709,13 +709,10 @@ export function ResultDetail( {
 } ) {
 	const participantEntries = Object.entries( detail.participant ?? {} );
 	const diagnosticEntries = Object.entries( detail.diagnostics ?? {} ).filter(
-		( [ key ] ) =>
-			! [
-				'screen',
-				'viewport',
-				'pixel_ratio',
-				'touch_supported',
-			].includes( key )
+		( [ key, value ] ) =>
+			Object.prototype.hasOwnProperty.call( diagnosticLabels, key ) &&
+			value !== null &&
+			String( value ).trim() !== ''
 	);
 	const typeLabel =
 		detail.type === 'exam'
@@ -838,6 +835,7 @@ export function ResultDetail( {
 			<div className="ptq-result-detail-grid">
 				<DetailPanel
 					title={ __( 'Participant information', 'paper-to-quiz' ) }
+					wide={ diagnosticEntries.length === 0 }
 				>
 					{ participantEntries.length ? (
 						<DetailList
@@ -857,30 +855,23 @@ export function ResultDetail( {
 						</p>
 					) }
 				</DetailPanel>
-				<DetailPanel
-					title={ __(
-						'Device and connection information',
-						'paper-to-quiz'
-					) }
-				>
-					{ diagnosticEntries.length ? (
+				{ diagnosticEntries.length > 0 && (
+					<DetailPanel
+						title={ __(
+							'Device and connection information',
+							'paper-to-quiz'
+						) }
+					>
 						<DetailList
 							rows={ diagnosticEntries.map(
 								( [ key, value ] ) => [
-									diagnosticLabels[ key ] || key,
+									diagnosticLabels[ key ],
 									value,
 								]
 							) }
 						/>
-					) : (
-						<p>
-							{ __(
-								'No device or connection information was recorded for this participation.',
-								'paper-to-quiz'
-							) }
-						</p>
-					) }
-				</DetailPanel>
+					</DetailPanel>
+				) }
 				<DetailPanel
 					title={ __( 'Record details', 'paper-to-quiz' ) }
 					wide

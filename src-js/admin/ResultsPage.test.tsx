@@ -356,6 +356,29 @@ describe( 'admin results response contracts', () => {
 		);
 	} );
 
+	it.each< AdminResultDetail[ 'diagnostics' ] >( [
+		undefined,
+		{},
+		{ browser: '', language: null, screen: '800x600' },
+	] )(
+		'keeps participant details without an empty device panel (%j)',
+		( diagnostics ) => {
+			render(
+				<ResultDetail
+					detail={ { ...detail, diagnostics } }
+					onClose={ jest.fn() }
+				/>
+			);
+			expect(
+				screen.getByText( 'guest@example.test' )
+			).toBeInTheDocument();
+			expect( screen.getByText( 'Record details' ) ).toBeInTheDocument();
+			expect(
+				screen.queryByText( 'Device and connection information' )
+			).not.toBeInTheDocument();
+		}
+	);
+
 	it( 'renders member identity and populated date fields', () => {
 		render(
 			<ResultDetail detail={ memberDetail } onClose={ jest.fn() } />

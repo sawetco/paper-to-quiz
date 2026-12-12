@@ -835,20 +835,6 @@ export function StudentApp( {
 									participant.phone
 								: '',
 						},
-						client: {
-							timezone:
-								Intl.DateTimeFormat().resolvedOptions()
-									.timeZone || '',
-							language: navigator.language || '',
-							platform:
-								(
-									navigator as Navigator & {
-										userAgentData?: { platform?: string };
-									}
-								 ).userAgentData?.platform ||
-								navigator.platform ||
-								'',
-						},
 					},
 				}
 			);
