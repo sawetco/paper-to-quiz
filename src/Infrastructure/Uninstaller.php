@@ -61,6 +61,9 @@ final class Uninstaller {
 	private static function delete_options_and_transients(): void {
 		global $wpdb;
 
+		foreach (array('test', 'exam') as $type) {
+			delete_metadata('user', 0, Settings::tour_key($type), '', true);
+		}
 		foreach (self::OPTIONS as $option) {
 			delete_option($option);
 		}

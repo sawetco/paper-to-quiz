@@ -253,7 +253,13 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   /admin/onboarding saves welcome, catalog, ready, skipped or completed with
   the REST nonce and both manage_settings and manage_assessments plugin
   capabilities. Use the existing catalog routes and the separate authoring
-  wizard. Never create assessments just by opening setup.
+  wizard. Never create assessments just by opening setup. Only replace the
+  list with the centered guide when there are no assessments of either type.
+- On first creation, editor tips follow the active step. PUT
+  /admin/editor-tour/{test|exam} requires manage_assessments and the REST
+  nonce. Save skipped/completed only for the signed-in user, keyed by blog
+  and type. Help can replay tips. A preview loads only the selected protected
+  question image. Neither tips nor preview may publish or change a draft.
 - PUT /admin/settings accepts existing full JSON bodies and changed fields.
   Under a per-site lock merge only explicitly supplied, recognized properties.
   Keep omitted and legacy values, including zero and false. Verify persistence

@@ -66,6 +66,22 @@ test( 'optional setup resumes and reuses the existing classroom', async ( {
 	await expect(
 		page.getByRole( 'heading', { name: 'New Exam' } )
 	).toBeVisible();
+	const help = button( 'Show editor tips' );
+	if ( await help.isVisible() ) {
+		await help.press( 'Enter' );
+	}
+	await button( 'Show me' ).press( 'Enter' );
+	await expect( page.locator( '#ptq-duration' ) ).toBeFocused();
+	const saved = page.waitForResponse( ( response ) =>
+		response.url().includes( '/admin/editor-tour/exam' )
+	);
+	await page.keyboard.press( 'Escape' );
+	expect( ( await saved ).ok() ).toBe( true );
+	await expect( help ).toBeFocused();
+	await page.reload();
+	await expect( help ).toBeVisible();
+	await help.press( 'Enter' );
+	await expect( button( 'Skip tour' ) ).toBeVisible();
 	await button( 'Back to list' ).press( 'Enter' );
 	await expect( page ).not.toHaveURL( /action=new/ );
 	await page.reload();

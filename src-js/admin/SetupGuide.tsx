@@ -5,6 +5,7 @@ import { api } from './api';
 import type { GuideStep, Term } from '../types';
 
 type Props = {
+	focused: boolean;
 	initial: Exclude< GuideStep, 'skipped' | 'completed' >;
 	hasClasses: boolean;
 	hasSubjects: boolean;
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function SetupGuide( {
+	focused,
 	initial,
 	hasClasses,
 	hasSubjects,
@@ -23,6 +25,24 @@ export function SetupGuide( {
 	refresh,
 	onClose,
 }: Props ) {
+	const Heading = focused ? 'h1' : 'h2';
+	const skip = useRef< HTMLButtonElement >( null );
+	useEffect( () => {
+		function dismiss( event: KeyboardEvent ) {
+			if (
+				event.key === 'Escape' &&
+				! event.defaultPrevented &&
+				( focused ||
+					skip.current
+						?.closest( 'section' )
+						?.matches( ':focus-within' ) )
+			) {
+				skip.current?.click();
+			}
+		}
+		document.addEventListener( 'keydown', dismiss );
+		return () => document.removeEventListener( 'keydown', dismiss );
+	}, [ focused ] );
 	const [ step, setStep ] = useState( initial );
 	const [ className, setClassName ] = useState( '' );
 	const [ subjectName, setSubjectName ] = useState( '' );
@@ -146,9 +166,13 @@ export function SetupGuide( {
 			</div>
 			<div className={ 'ptq-guide__body is-' + stage }>
 				<div>
-					<h2 id="ptq-guide-heading" ref={ heading } tabIndex={ -1 }>
+					<Heading
+						id="ptq-guide-heading"
+						ref={ heading }
+						tabIndex={ -1 }
+					>
 						{ title[ stage ] }
-					</h2>
+					</Heading>
 					{ stage === 'welcome' && (
 						<p>
 							{ __(
@@ -350,6 +374,7 @@ export function SetupGuide( {
 					</Button>
 				) }
 				<Button
+					ref={ skip }
 					variant="link"
 					disabled={ busy }
 					onClick={ () => void move( 'skipped' ) }

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T10:30:27+00:00\n"
+"POT-Creation-Date: 2026-12-12T10:36:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: paper-to-quiz\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: paper-to-quiz.php
 #: src/Admin/AdminMenu.php:25
 #: src/Admin/AdminMenu.php:26
-#: src/Admin/AdminMenu.php:127
+#: src/Admin/AdminMenu.php:149
 #: src/Privacy/PrivacyManager.php:112
 msgid "Paper to Quiz"
 msgstr ""
@@ -47,41 +47,41 @@ msgstr ""
 msgid "The Paper to Quiz interface has not been built. Please rebuild the production package."
 msgstr ""
 
-#: src/Admin/AdminMenu.php:115
+#: src/Admin/AdminMenu.php:137
 msgid "Quiz management is loading…"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:121
+#: src/Admin/AdminMenu.php:143
 #: build/admin.js:33
 #: build/admin.js:40
 msgid "Exams"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:122
+#: src/Admin/AdminMenu.php:144
 #: build/admin.js:33
 #: build/admin.js:40
 msgid "Tests"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:123
+#: src/Admin/AdminMenu.php:145
 #: build/admin.js:33
 msgid "Classes"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:124
-#: build/admin-wizard.js:11
+#: src/Admin/AdminMenu.php:146
+#: build/admin-wizard.js:12
 #: build/admin.js:2
 #: build/admin.js:33
 msgid "Subjects"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:125
+#: src/Admin/AdminMenu.php:147
 #: build/admin.js:26
 #: build/admin.js:41
 msgid "Results"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:126
+#: src/Admin/AdminMenu.php:148
 #: build/admin.js:33
 msgid "Settings"
 msgstr ""
@@ -94,7 +94,7 @@ msgstr ""
 #: src/Application/AssessmentService.php:393
 #: src/Application/AssessmentService.php:1283
 #: src/Application/TermService.php:349
-#: src/Rest/AdminController.php:470
+#: src/Rest/AdminController.php:482
 msgid "Record not found."
 msgstr ""
 
@@ -225,7 +225,7 @@ msgid "The image description must be text of at most 4,000 characters."
 msgstr ""
 
 #: src/Application/AssessmentService.php:841
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "The answer key could not be saved."
 msgstr ""
 
@@ -295,7 +295,7 @@ msgid "The draft changed or was published. Refresh the page and try again."
 msgstr ""
 
 #: src/Application/AssessmentService.php:1334
-#: src/Rest/AdminController.php:1100
+#: src/Rest/AdminController.php:1123
 msgid "A superseded private file could not be cleaned up."
 msgstr ""
 
@@ -310,7 +310,7 @@ msgstr ""
 
 #: src/Application/AssessmentService.php:1355
 #: src/Application/AssessmentService.php:1560
-#: build/admin-wizard.js:2
+#: build/admin-wizard.js:3
 msgid "Select at least one subject."
 msgstr ""
 
@@ -379,7 +379,7 @@ msgid "Repeatable exams cannot use a schedule or result release date."
 msgstr ""
 
 #: src/Application/AssessmentService.php:1450
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Repeatable exams cannot use ranking."
 msgstr ""
 
@@ -388,7 +388,7 @@ msgid "Exam start and end dates are required."
 msgstr ""
 
 #: src/Application/AssessmentService.php:1456
-#: build/admin-wizard.js:2
+#: build/admin-wizard.js:3
 msgid "The exam end date must be after the start date."
 msgstr ""
 
@@ -542,7 +542,7 @@ msgstr ""
 #: src/Application/AttemptService.php:975
 #: src/Application/AttemptService.php:1804
 #: src/Application/AttemptService.php:1860
-#: build/admin-wizard.js:8
+#: build/admin-wizard.js:9
 msgid "Subject not specified"
 msgstr ""
 
@@ -594,41 +594,41 @@ msgstr ""
 
 #: src/Application/AttemptService.php:1255
 #: src/Application/AttemptService.php:1933
-#: build/admin-wizard.js:1
+#: build/admin-wizard.js:2
 #: build/admin.js:26
 msgid "First name"
 msgstr ""
 
 #: src/Application/AttemptService.php:1256
 #: src/Application/AttemptService.php:1934
-#: build/admin-wizard.js:1
+#: build/admin-wizard.js:2
 #: build/admin.js:26
 msgid "Last name"
 msgstr ""
 
 #: src/Application/AttemptService.php:1257
 #: src/Application/AttemptService.php:1935
-#: build/admin-wizard.js:1
+#: build/admin-wizard.js:2
 msgid "School name"
 msgstr ""
 
 #: src/Application/AttemptService.php:1258
 #: src/Application/AttemptService.php:1936
-#: build/admin-wizard.js:1
+#: build/admin-wizard.js:2
 #: build/admin.js:26
 msgid "Class and section"
 msgstr ""
 
 #: src/Application/AttemptService.php:1259
 #: src/Application/AttemptService.php:1937
-#: build/admin-wizard.js:1
+#: build/admin-wizard.js:2
 #: build/admin.js:26
 msgid "Email"
 msgstr ""
 
 #: src/Application/AttemptService.php:1260
 #: src/Application/AttemptService.php:1938
-#: build/admin-wizard.js:1
+#: build/admin-wizard.js:2
 #: build/admin.js:26
 msgid "Phone"
 msgstr ""
@@ -702,7 +702,7 @@ msgid "Exam result document"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:235
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:12
 #: build/admin.js:2
 #: build/student.js:13
 #: build/student.js:28
@@ -721,7 +721,7 @@ msgid "Submission date"
 msgstr ""
 
 #: src/Application/ResultEmailService.php:242
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:12
 #: build/admin.js:2
 #: build/admin.js:29
 #: build/student.js:6
@@ -731,7 +731,7 @@ msgstr ""
 
 #: src/Application/ResultEmailService.php:246
 #: src/Application/ResultEmailService.php:289
-#: build/admin-wizard.js:8
+#: build/admin-wizard.js:9
 msgid "Points"
 msgstr ""
 
@@ -843,7 +843,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of minutes.
 #: src/Application/ResultEmailService.php:353
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 #: build/admin.js:5
 #: build/student.js:33
 #: build/student.js:34
@@ -1043,15 +1043,15 @@ msgstr ""
 msgid "The private storage key is corrupt. Restore it from backup or rotate it in wp-config.php."
 msgstr ""
 
-#: src/Infrastructure/Settings.php:24
+#: src/Infrastructure/Settings.php:29
 msgid "General Paper to Quiz settings."
 msgstr ""
 
-#: src/Infrastructure/Settings.php:35
+#: src/Infrastructure/Settings.php:40
 msgid "Your site cannot receive question images. Ask your host to allow both the question image and its preview in one upload."
 msgstr ""
 
-#: src/Infrastructure/Settings.php:40
+#: src/Infrastructure/Settings.php:45
 msgid "Your site is running low on memory. If uploads fail, ask your host to increase the memory available to WordPress."
 msgstr ""
 
@@ -1108,112 +1108,113 @@ msgstr ""
 msgid "This site may store the identity fields enabled by the administrator (such as first name, last name, school, class section, email, and phone number), your answers, duration, and score. These fields are encrypted at rest. For exams that require membership, your WordPress user ID is associated with the result. When an administrator enables the participant list, your first name, other name initials, score, and duration are published after the exam and result release time. Public exam lists are visible to everyone; membership-required lists are visible to signed-in members. Only the masked public name and its search form are stored unencrypted for this list. Original identity fields remain encrypted. Guest rankings count submissions, not verified individuals. Data is anonymized after the configured retention period and is not sent to third parties."
 msgstr ""
 
-#: src/Rest/AdminController.php:496
+#: src/Rest/AdminController.php:508
 msgid "The selected PDF could not be found."
 msgstr ""
 
-#: src/Rest/AdminController.php:499
+#: src/Rest/AdminController.php:511
 msgid "You do not have permission to use this PDF."
 msgstr ""
 
-#: src/Rest/AdminController.php:502
+#: src/Rest/AdminController.php:514
 msgid "Only PDF files can be selected."
 msgstr ""
 
-#: src/Rest/AdminController.php:507
+#: src/Rest/AdminController.php:519
 msgid "The PDF could not be accessed."
 msgstr ""
 
 #. translators: %d: Maximum PDF file size in megabytes.
-#: src/Rest/AdminController.php:515
-#: src/Rest/AdminController.php:678
+#: src/Rest/AdminController.php:527
+#: src/Rest/AdminController.php:690
 #, php-format
 msgid "The PDF can be at most %d MB."
 msgstr ""
 
-#: src/Rest/AdminController.php:524
-#: src/Rest/AdminController.php:785
+#: src/Rest/AdminController.php:536
+#: src/Rest/AdminController.php:797
 msgid "The file is not a valid PDF."
 msgstr ""
 
-#: src/Rest/AdminController.php:674
+#: src/Rest/AdminController.php:686
 msgid "Only PDF files can be uploaded."
 msgstr ""
 
-#: src/Rest/AdminController.php:681
+#: src/Rest/AdminController.php:693
 msgid "The upload chunk count is invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:704
+#: src/Rest/AdminController.php:716
 msgid "The PDF upload could not be started. Please try again."
 msgstr ""
 
-#: src/Rest/AdminController.php:718
+#: src/Rest/AdminController.php:730
 msgid "The chunk number is invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:722
+#: src/Rest/AdminController.php:734
 msgid "The upload chunk is invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:727
+#: src/Rest/AdminController.php:739
 msgid "The upload chunk is corrupted."
 msgstr ""
 
-#: src/Rest/AdminController.php:759
+#: src/Rest/AdminController.php:771
 msgid "The PDF upload could not be saved. Please try again."
 msgstr ""
 
-#: src/Rest/AdminController.php:773
+#: src/Rest/AdminController.php:785
 msgid "The PDF upload is not complete yet."
 msgstr ""
 
-#: src/Rest/AdminController.php:791
+#: src/Rest/AdminController.php:803
 msgid "The PDF was corrupted during upload."
 msgstr ""
 
-#: src/Rest/AdminController.php:823
+#: src/Rest/AdminController.php:835
 msgid "File not found."
 msgstr ""
 
-#: src/Rest/AdminController.php:838
+#: src/Rest/AdminController.php:850
 msgid "Question metadata is invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:896
+#: src/Rest/AdminController.php:908
 msgid "Result not found."
 msgstr ""
 
-#: src/Rest/AdminController.php:918
+#: src/Rest/AdminController.php:932
+#: src/Rest/AdminController.php:941
 msgid "Your progress could not be saved. Please try again."
 msgstr ""
 
-#: src/Rest/AdminController.php:925
+#: src/Rest/AdminController.php:948
 msgid "Settings could not be saved. Please try again."
 msgstr ""
 
-#: src/Rest/AdminController.php:963
+#: src/Rest/AdminController.php:986
 msgid "The upload session was not found or has expired."
 msgstr ""
 
-#: src/Rest/AdminController.php:970
+#: src/Rest/AdminController.php:993
 #: build/admin.js:2
 msgid "The question image is too large for this site. Select a smaller area or ask your host to allow larger images."
 msgstr ""
 
-#: src/Rest/AdminController.php:973
+#: src/Rest/AdminController.php:996
 msgid "The question image could not be uploaded."
 msgstr ""
 
-#: src/Rest/AdminController.php:977
+#: src/Rest/AdminController.php:1000
 msgid "The question image must be PNG or WebP."
 msgstr ""
 
-#: src/Rest/AdminController.php:981
+#: src/Rest/AdminController.php:1004
 msgid "The question image dimensions are invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:1083
+#: src/Rest/AdminController.php:1106
 msgid "The file could not be processed. Please try again."
 msgstr ""
 
@@ -1397,33 +1398,111 @@ msgid "The PDF could not be opened. Check the file and try again."
 msgstr ""
 
 #: build/admin-wizard.js:1
+msgid "Who can take this exam?"
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Set a time limit and choose public or member access. Set the opening and closing dates under Exam schedule."
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Set up a practice test"
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Students can repeat this public test without a timer. Choose the answer options and total points."
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Choose your worksheet"
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Drop a PDF here or select one from the Media Library. The question editor opens after upload."
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Select one question at a time"
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Drag around the question and its choices. Check the subject for each selection, then save."
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Mark the correct answers"
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Choose one answer per question. Assign points yourself or distribute them evenly to match the total."
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Check the student view"
+msgstr ""
+
+#: build/admin-wizard.js:1
+msgid "Preview the questions and review the checks. Only the Publish button makes this available to students."
+msgstr ""
+
+#. translators: %d: Current authoring step.
+#: build/admin-wizard.js:2
+#, js-format
+msgid "Tip %d of 5"
+msgstr ""
+
+#: build/admin-wizard.js:2
+msgid "This control is not available yet. You can keep working and try again later."
+msgstr ""
+
+#: build/admin-wizard.js:2
+msgid "Show me"
+msgstr ""
+
+#: build/admin-wizard.js:2
+msgid "Finish tour"
+msgstr ""
+
+#: build/admin-wizard.js:2
+msgid "Skip tour"
+msgstr ""
+
+#: build/admin-wizard.js:2
+msgid "Show editor tips"
+msgstr ""
+
+#: build/admin-wizard.js:2
+msgid "Tips closed for now. Your preference could not be saved."
+msgstr ""
+
+#: build/admin-wizard.js:2
 msgid "Information"
 msgstr ""
 
-#: build/admin-wizard.js:1
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:2
+#: build/admin-wizard.js:6
 msgid "PDF upload"
 msgstr ""
 
-#: build/admin-wizard.js:1
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:2
+#: build/admin-wizard.js:5
 msgid "Select questions"
 msgstr ""
 
-#: build/admin-wizard.js:1
-#: build/admin-wizard.js:7
+#: build/admin-wizard.js:2
+#: build/admin-wizard.js:8
 msgid "Answer key"
 msgstr ""
 
-#: build/admin-wizard.js:1
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:2
+#: build/admin-wizard.js:12
 msgid "Review and publish"
 msgstr ""
 
-#: build/admin-wizard.js:1
-#: build/admin-wizard.js:3
+#: build/admin-wizard.js:2
 #: build/admin-wizard.js:4
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:5
+#: build/admin-wizard.js:10
 #: build/admin.js:1
 #: build/admin.js:26
 #: build/student.js:7
@@ -1431,10 +1510,10 @@ msgstr ""
 msgid "Exam"
 msgstr ""
 
-#: build/admin-wizard.js:1
-#: build/admin-wizard.js:3
+#: build/admin-wizard.js:2
 #: build/admin-wizard.js:4
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:5
+#: build/admin-wizard.js:10
 #: build/admin.js:1
 #: build/admin.js:26
 #: build/student.js:7
@@ -1443,512 +1522,535 @@ msgid "Test"
 msgstr ""
 
 #. translators: %s: Item type.
-#: build/admin-wizard.js:2
+#: build/admin-wizard.js:3
 #: build/admin.js:20
 #, js-format
 msgid "Enter a %s name."
 msgstr ""
 
-#: build/admin-wizard.js:2
+#: build/admin-wizard.js:3
 msgid "Select a class."
 msgstr ""
 
-#: build/admin-wizard.js:2
+#: build/admin-wizard.js:3
 #: build/admin.js:3
 msgid "Total points must be at least 1."
 msgstr ""
 
-#: build/admin-wizard.js:2
+#: build/admin-wizard.js:3
 msgid "Enter the exam start date."
 msgstr ""
 
-#: build/admin-wizard.js:2
+#: build/admin-wizard.js:3
 msgid "Enter the exam end date."
 msgstr ""
 
-#: build/admin-wizard.js:2
+#: build/admin-wizard.js:3
 msgid "Draft saved."
 msgstr ""
 
-#: build/admin-wizard.js:2
+#: build/admin-wizard.js:3
 #: build/admin.js:19
 msgid "The record could not be saved."
 msgstr ""
 
-#: build/admin-wizard.js:2
+#: build/admin-wizard.js:3
 #: build/admin.js:33
 msgid "Back to list"
 msgstr ""
 
 #. translators: %s: Item type.
-#: build/admin-wizard.js:3
+#: build/admin-wizard.js:4
 #: build/admin.js:17
 #, js-format
 msgid "Edit %s"
 msgstr ""
 
 #. translators: %s: Assessment type.
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 #, js-format
 msgid "New %s"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Creation steps"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Loading question editor…"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Exam saved and published."
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Test saved and published."
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 #: build/admin.js:33
 msgid "Back"
 msgstr ""
 
-#: build/admin-wizard.js:4
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:5
+#: build/admin-wizard.js:10
 #: build/admin.js:21
 #: build/admin.js:33
 msgid "Saving…"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 #: build/admin.js:33
 msgid "Save and continue"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Check"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Leave this screen?"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Unsaved changes will be lost. Leave this screen?"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Any edits made since the last save will be discarded."
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Leave screen"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "On the result release date"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Do not show correct answers"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "After each answer"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "At the end of the test"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "After completing the exam"
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Participants who submit on time are included in the ranking. Guest rankings count submissions, not verified individuals."
 msgstr ""
 
-#: build/admin-wizard.js:4
+#: build/admin-wizard.js:5
 msgid "Basic information"
 msgstr ""
 
 #. translators: %s: Assessment type.
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 #, js-format
 msgid "%s title *"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Class *"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 #: build/student.js:13
 #: build/student.js:14
 msgid "Select"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Subjects *"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Description"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Created"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Application settings"
 msgstr ""
 
-#: build/admin-wizard.js:5
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:6
+#: build/admin-wizard.js:12
 msgid "Answer options"
 msgstr ""
 
-#: build/admin-wizard.js:5
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:6
+#: build/admin-wizard.js:12
 #: build/admin.js:2
 msgid "Total points"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Duration (minutes)"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Leave blank for no time limit."
 msgstr ""
 
-#: build/admin-wizard.js:5
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:6
+#: build/admin-wizard.js:12
 #: build/admin.js:2
 #: build/admin.js:40
 #: build/admin.js:41
 msgid "Access"
 msgstr ""
 
-#: build/admin-wizard.js:5
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:6
+#: build/admin-wizard.js:12
 #: build/admin.js:41
 msgid "Public"
 msgstr ""
 
-#: build/admin-wizard.js:5
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:6
+#: build/admin-wizard.js:12
 #: build/admin.js:41
 #: build/student.js:13
 msgid "Membership required"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 #: build/student.js:13
 msgid "Exam schedule"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "The schedule and ranking are unavailable while participants can retake this exam. Any time limit restarts with each attempt."
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Start *"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "End *"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 #: build/student.js:13
 msgid "Result release"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Results and participation settings"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Show correct answers"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Correct answers will be available on the result release date. Clear that date to choose a different option."
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Show in results"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Hide result"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Score only"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Summary"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "With answers"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Allow repeat attempts"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Enable ranking"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Show participant list"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "After results are released, everyone can see masked names, scores, and durations."
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "After results are released, signed-in members can see masked names, scores, and durations."
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Showing correct answers immediately may give other participants an advantage."
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Information requested from participants"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Required"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Allow participants to retake this exam?"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "The current exam dates, result release date, and ranking setting will be cleared."
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Participants will be able to start this exam again after completing it."
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Allow retakes"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "A PDF is already uploaded. Selecting a new PDF will replace the current source."
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "The PDF could not be uploaded."
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Uploading PDF…"
 msgstr ""
 
-#: build/admin-wizard.js:5
+#: build/admin-wizard.js:6
 msgid "Select a PDF or drop it here"
 msgstr ""
 
 #. translators: %d: Maximum PDF size in megabytes.
-#: build/admin-wizard.js:6
+#: build/admin-wizard.js:7
 #, js-format
 msgid "Select a PDF file. You can upload up to %d MB."
 msgstr ""
 
-#: build/admin-wizard.js:6
+#: build/admin-wizard.js:7
 msgid "or"
 msgstr ""
 
-#: build/admin-wizard.js:6
+#: build/admin-wizard.js:7
 msgid "The Media Library could not be opened. Please try again."
 msgstr ""
 
-#: build/admin-wizard.js:6
+#: build/admin-wizard.js:7
 msgid "Select a PDF"
 msgstr ""
 
-#: build/admin-wizard.js:6
+#: build/admin-wizard.js:7
 msgid "Use this PDF"
 msgstr ""
 
-#: build/admin-wizard.js:6
+#: build/admin-wizard.js:7
 msgid "Selected PDF"
 msgstr ""
 
-#: build/admin-wizard.js:6
+#: build/admin-wizard.js:7
 msgid "The PDF could not be selected."
 msgstr ""
 
-#: build/admin-wizard.js:6
+#: build/admin-wizard.js:7
 msgid "Select from Media Library"
 msgstr ""
 
-#: build/admin-wizard.js:6
+#: build/admin-wizard.js:7
 msgid "Replace PDF?"
 msgstr ""
 
 #. translators: %s: Selected PDF filename.
-#: build/admin-wizard.js:7
+#: build/admin-wizard.js:8
 #, js-format
 msgid "%s will replace the current PDF. How should the selected questions be handled?"
 msgstr ""
 
-#: build/admin-wizard.js:7
+#: build/admin-wizard.js:8
 msgid "Keep selections and regenerate images"
 msgstr ""
 
-#: build/admin-wizard.js:7
+#: build/admin-wizard.js:8
 msgid "Replace and clear questions"
 msgstr ""
 
 #. translators: 1: Current points. 2: Target points.
-#: build/admin-wizard.js:8
+#: build/admin-wizard.js:9
 #, js-format
 msgid "Total: %1$s / %2$s"
 msgstr ""
 
-#: build/admin-wizard.js:8
+#: build/admin-wizard.js:9
 msgid "Distribute points evenly"
 msgstr ""
 
-#: build/admin-wizard.js:8
+#: build/admin-wizard.js:9
 msgid "The points total does not match the target."
 msgstr ""
 
-#: build/admin-wizard.js:8
+#: build/admin-wizard.js:9
+#: build/admin-wizard.js:14
 #: build/admin.js:32
 msgid "No image"
 msgstr ""
 
-#: build/admin-wizard.js:8
+#: build/admin-wizard.js:9
 #: build/admin.js:31
 msgid "Correct answer"
 msgstr ""
 
 #. translators: %d: Question number.
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 #, js-format
 msgid "Image description for question %d (optional)"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Describe the question, options and visual details for students. Omit the answer key."
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Save answer key"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "PDF uploaded"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "At least one question selected"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "All question images are ready"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "All questions have a valid subject"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "All correct answers match the available options"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Points total is correct"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Class and subject selected"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Exam schedule is disabled"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Ranking is disabled"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Exam dates are valid"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Result release date is consistent"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Correct-answer timing matches the result release date"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Publish exam"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Publish test"
 msgstr ""
 
-#: build/admin-wizard.js:9
+#: build/admin-wizard.js:10
 msgid "Publish new version"
 msgstr ""
 
-#: build/admin-wizard.js:10
+#: build/admin-wizard.js:11
 #: build/student.js:34
 msgid "No time limit"
 msgstr ""
 
 #. translators: %s: Content type, such as Exam or Test.
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:12
 #: build/admin.js:2
 #, js-format
 msgid "%s title"
 msgstr ""
 
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:12
 msgid "Question count"
 msgstr ""
 
-#: build/admin-wizard.js:11
+#: build/admin-wizard.js:12
 msgid "Review the information and preparation status before publishing."
 msgstr ""
 
 #. translators: %s: Assessment type.
-#: build/admin-wizard.js:12
+#: build/admin-wizard.js:13
 #, js-format
 msgid "%s summary"
 msgstr ""
 
-#: build/admin-wizard.js:12
+#: build/admin-wizard.js:13
 msgid "Publishing checks"
 msgstr ""
 
-#: build/admin-wizard.js:12
+#: build/admin-wizard.js:13
 msgid "Publishing…"
 msgstr ""
 
-#: build/admin-wizard.js:12
+#. translators: 1: Current question, 2: Number of questions.
+#: build/admin-wizard.js:14
+#, js-format
+msgid "Question %1$d of %2$d"
+msgstr ""
+
+#: build/admin-wizard.js:14
+msgid "Close preview"
+msgstr ""
+
+#: build/admin-wizard.js:14
+msgid "Preview questions"
+msgstr ""
+
+#: build/admin-wizard.js:14
+msgid "Previous question"
+msgstr ""
+
+#: build/admin-wizard.js:14
+msgid "Next question"
+msgstr ""
+
+#: build/admin-wizard.js:14
 msgid "The image could not be loaded. Refresh the page and try again."
 msgstr ""
 

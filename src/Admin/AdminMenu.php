@@ -92,6 +92,14 @@ final class AdminMenu {
 		// These values select an already-authorized SPA view and do not mutate state.
 		$page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : 'paper-to-quiz-exams'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$can_guide = current_user_can('paper_to_quiz_manage_settings') && current_user_can('paper_to_quiz_manage_assessments');
+		$guide = $can_guide ? get_option(Settings::GUIDE_OPTION, 'skipped') : null;
+		$reopen = isset($_GET['setup']) && '1' === $_GET['setup']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+		$focus = $can_guide && $page === 'paper-to-quiz-exams' && ($reopen || in_array($guide, array('welcome', 'catalog', 'ready'), true));
+		$type = $page === 'paper-to-quiz-tests' ? 'test' : 'exam';
+		$offer = in_array($page, array('paper-to-quiz-tests', 'paper-to-quiz-exams'), true)
+			&& empty($_GET['assessment']) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+			&& current_user_can('paper_to_quiz_manage_assessments')
+			&& ! get_user_meta(get_current_user_id(), Settings::tour_key($type), true);
 		wp_add_inline_script(
 			'paper-to-quiz-admin',
 			'window.paperToQuizAdmin=' . wp_json_encode(
@@ -103,11 +111,25 @@ final class AdminMenu {
 					'pluginUrl'    => PAPER_TO_QUIZ_URL,
 					'settings'     => Settings::get(),
 					'uploadIssue'  => Settings::upload_issue(),
-					'guide'        => $can_guide ? get_option(Settings::GUIDE_OPTION, 'skipped') : null,
+					'guide'        => $guide,
+					'focusGuide'   => $focus && $this->has_no_assessments(),
+					'offerTour'    => $offer && $this->has_no_assessments($type),
 				)
 			) . ';',
 			'before'
 		);
+	}
+
+	/** On a failed lookup keep the ordinary list and editor visible. */
+	private function has_no_assessments(?string $type = null): bool {
+		global $wpdb;
+		$table = $wpdb->prefix . 'paper_to_quiz_assessments';
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One live existence check before showing first-use guidance.
+		$exists = null === $type
+			? $wpdb->get_var($wpdb->prepare('SELECT id FROM %i LIMIT 1', $table))
+			: $wpdb->get_var($wpdb->prepare('SELECT id FROM %i WHERE type = %s AND created_by = %d LIMIT 1', $table, $type, get_current_user_id()));
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		return null === $exists && '' === $wpdb->last_error;
 	}
 
 	public function render(): void {

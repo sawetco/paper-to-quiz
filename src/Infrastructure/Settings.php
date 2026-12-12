@@ -15,6 +15,11 @@ final class Settings {
 	public const PAGE_WARNING_MIN = 20;
 	public const PAGE_WARNING_MAX = 1000;
 
+	public static function tour_key(string $type): string {
+		global $wpdb;
+		return $wpdb->get_blog_prefix() . 'paper_to_quiz_editor_tour_' . $type;
+	}
+
 	public function register(): void {
 		register_setting(
 			self::GROUP,

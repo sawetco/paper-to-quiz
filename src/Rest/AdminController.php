@@ -382,6 +382,18 @@ final class AdminController {
 		);
 		register_rest_route(
 			'paper-to-quiz/v1',
+			'/admin/editor-tour/(?P<kind>test|exam)',
+			array(
+				'methods'             => 'PUT',
+				'callback'            => array($this, 'save_editor_tour'),
+				'permission_callback' => array($this, 'can_manage'),
+				'args'                => array(
+					'state' => array('type' => 'string', 'required' => true, 'enum' => array('skipped', 'completed')),
+				),
+			)
+		);
+		register_rest_route(
+			'paper-to-quiz/v1',
 			'/admin/onboarding',
 			array(
 				'methods'             => 'PUT',
@@ -909,6 +921,17 @@ final class AdminController {
 			'failures' => $migration['failures'],
 		);
 		return rest_ensure_response($settings);
+	}
+
+	public function save_editor_tour(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
+		$user = get_current_user_id();
+		$key = Settings::tour_key($request->get_url_params()['kind']);
+		$state = (string) $request->get_param('state');
+		update_user_meta($user, $key, $state);
+		if (get_user_meta($user, $key, true) !== $state) {
+			return new \WP_Error('paper_to_quiz_tour_failed', __('Your progress could not be saved. Please try again.', 'paper-to-quiz'), array('status' => 503));
+		}
+		return rest_ensure_response(array('state' => $state));
 	}
 
 	public function save_onboarding(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {

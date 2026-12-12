@@ -213,6 +213,12 @@ export function App() {
 		guideStep &&
 		guideStep !== 'skipped' &&
 		guideStep !== 'completed';
+	const focusedGuide = Boolean( showGuide && config.focusGuide );
+	useEffect( () => {
+		if ( guideClosed ) {
+			listHeading.current?.focus();
+		}
+	}, [ guideClosed ] );
 	const [ initialWizardStep, setInitialWizardStep ] = useState( 0 );
 	const [ list, setList ] = useState( emptyResponse );
 	const [ selected, setSelected ] = useState< number[] >( [] );
@@ -286,7 +292,8 @@ export function App() {
 			! [ 'paper-to-quiz-exams', 'paper-to-quiz-tests' ].includes(
 				config.page
 			) ||
-			editing
+			editing ||
+			focusedGuide
 		) {
 			return;
 		}
@@ -321,7 +328,17 @@ export function App() {
 		} finally {
 			setLoading( false );
 		}
-	}, [ editing, type, config.page, page, search, status, orderby, order ] );
+	}, [
+		editing,
+		focusedGuide,
+		type,
+		config.page,
+		page,
+		search,
+		status,
+		orderby,
+		order,
+	] );
 
 	useEffect( () => {
 		void loadList();
@@ -731,6 +748,28 @@ export function App() {
 		</div>
 	);
 
+	const guidePanel = showGuide && (
+		<SetupGuide
+			initial={ guideStep }
+			focused={ focusedGuide }
+			hasClasses={ prerequisites.hasClasses }
+			hasSubjects={ prerequisites.hasSubjects }
+			loading={ prerequisites.loading }
+			loadError={ prerequisites.error }
+			refresh={ loadPrerequisites }
+			onClose={ () => {
+				setGuideClosed( true );
+				const url = new URL( location.href );
+				url.searchParams.delete( 'setup' );
+				window.history.replaceState( null, '', url );
+			} }
+		/>
+	);
+
+	if ( focusedGuide ) {
+		return <div className="ptq-setup-page">{ guidePanel }</div>;
+	}
+
 	return (
 		<div className="ptq-page ptq-list-page">
 			<h1
@@ -751,23 +790,7 @@ export function App() {
 				{ __( 'Add new', 'paper-to-quiz' ) }
 			</button>
 			<hr className="wp-header-end" />
-			{ showGuide && (
-				<SetupGuide
-					initial={ guideStep }
-					hasClasses={ prerequisites.hasClasses }
-					hasSubjects={ prerequisites.hasSubjects }
-					loading={ prerequisites.loading }
-					loadError={ prerequisites.error }
-					refresh={ loadPrerequisites }
-					onClose={ () => {
-						setGuideClosed( true );
-						const url = new URL( location.href );
-						url.searchParams.delete( 'setup' );
-						window.history.replaceState( null, '', url );
-						listHeading.current?.focus();
-					} }
-				/>
-			) }
+			{ guidePanel }
 			{ error && (
 				<Notice status="error" onRemove={ () => setError( '' ) }>
 					{ error }

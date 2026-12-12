@@ -1,3 +1,4 @@
+import { EditorTour } from './EditorTour';
 import {
 	lazy,
 	Suspense,
@@ -335,6 +336,9 @@ export function Wizard( {
 					json: payload,
 				}
 			);
+			if ( ! id ) {
+				window.paperToQuizAdmin.offerTour = false;
+			}
 			setId( Number( saved.assessment.id ) );
 			setRecord( saved );
 			setDraft( fromRecord( saved ) );
@@ -460,6 +464,9 @@ export function Wizard( {
 			) }
 
 			<div className="ptq-wizard__content">
+				{ ! assessmentId && (
+					<EditorTour type={ initialType } step={ step } />
+				) }
 				{ step === 0 && (
 					<InformationStep
 						draft={ draft }
@@ -522,6 +529,7 @@ export function Wizard( {
 				) }
 				{ step === reviewStep && record && (
 					<PublishStep
+						showPreview={ ! assessmentId }
 						record={ record }
 						className={ record.revision.class_name || '—' }
 						subjectName={
@@ -829,7 +837,10 @@ function InformationStep( {
 					) }
 				</section>
 
-				<section className="ptq-information-group">
+				<section
+					className="ptq-information-group"
+					data-ptq-spotlight="settings"
+				>
 					<h2>{ __( 'Application settings', 'paper-to-quiz' ) }</h2>
 					<div className="ptq-form-grid ptq-form-grid--compact ptq-form-grid--two">
 						<SelectControl
@@ -864,6 +875,7 @@ function InformationStep( {
 						{ draft.type === 'exam' && (
 							<>
 								<TextControl
+									id="ptq-duration"
 									type="number"
 									min={ 1 }
 									label={ __(
@@ -919,7 +931,10 @@ function InformationStep( {
 				</section>
 
 				{ draft.type === 'exam' && (
-					<section className="ptq-information-group">
+					<section
+						className="ptq-information-group"
+						data-ptq-spotlight="settings"
+					>
 						<h2>{ __( 'Exam schedule', 'paper-to-quiz' ) }</h2>
 						{ draft.allow_repeat ? (
 							<Notice status="info" isDismissible={ false }>
@@ -1318,7 +1333,13 @@ function PdfStep( {
 				</Notice>
 			) }
 			{ error && <Notice status="error">{ error }</Notice> }
-			<label className="ptq-dropzone" htmlFor="ptq-pdf-upload">
+			<label
+				className="ptq-dropzone"
+				data-ptq-spotlight="upload"
+				id="ptq-pdf-target"
+				tabIndex={ -1 }
+				htmlFor="ptq-pdf-upload"
+			>
 				<input
 					id="ptq-pdf-upload"
 					type="file"
@@ -1521,7 +1542,12 @@ function AnswerKey( {
 					) }
 				</Notice>
 			) }
-			<div className="ptq-answer-key">
+			<div
+				className="ptq-answer-key"
+				id="ptq-key-target"
+				tabIndex={ -1 }
+				data-ptq-spotlight="answers"
+			>
 				{ questions.map( ( question, index ) => (
 					<div className="ptq-answer-row" key={ question.id }>
 						<strong>{ index + 1 }</strong>
@@ -1653,6 +1679,7 @@ function AnswerKey( {
 }
 
 function PublishStep( {
+	showPreview,
 	record,
 	className,
 	subjectName,
@@ -1662,6 +1689,7 @@ function PublishStep( {
 	record: AssessmentRecord;
 	className: string;
 	subjectName: string;
+	showPreview: boolean;
 	onPublish: () => void;
 	busy: boolean;
 } ) {
@@ -1835,6 +1863,9 @@ function PublishStep( {
 					'paper-to-quiz'
 				) }
 			</p>
+			{ showPreview && record.questions.length > 0 && (
+				<QuestionPreview record={ record } />
+			) }
 			<div className="ptq-publish-layout">
 				<section>
 					<h3>
@@ -1882,6 +1913,71 @@ function PublishStep( {
 					) }
 				</Button>
 			</div>
+		</div>
+	);
+}
+
+function QuestionPreview( { record }: { record: AssessmentRecord } ) {
+	const [ open, setOpen ] = useState( false );
+	const [ index, setIndex ] = useState( 0 );
+	const current = record.questions[ index ];
+	const position = sprintf(
+		/* translators: 1: Current question, 2: Number of questions. */
+		__( 'Question %1$d of %2$d', 'paper-to-quiz' ),
+		index + 1,
+		record.questions.length
+	);
+	return (
+		<div className="ptq-question-preview" data-ptq-spotlight="preview">
+			<Button
+				id="ptq-preview-button"
+				variant="secondary"
+				aria-expanded={ open }
+				onClick={ () => setOpen( ! open ) }
+			>
+				{ open
+					? __( 'Close preview', 'paper-to-quiz' )
+					: __( 'Preview questions', 'paper-to-quiz' ) }
+			</Button>
+			{ open && (
+				<div>
+					<strong aria-live="polite">{ position }</strong>
+					{ current.image_url ? (
+						<AuthenticatedImage
+							key={ current.id }
+							src={ current.image_url }
+							alt={ current.alt_text || position }
+						/>
+					) : (
+						<p>{ __( 'No image', 'paper-to-quiz' ) }</p>
+					) }
+					<ul>
+						{ record.revision.options.map( ( option ) => (
+							<li key={ option }>{ option }</li>
+						) ) }
+					</ul>
+					{ record.questions.length > 1 && (
+						<div className="ptq-tip__actions">
+							<Button
+								variant="secondary"
+								disabled={ index === 0 }
+								onClick={ () => setIndex( index - 1 ) }
+							>
+								{ __( 'Previous question', 'paper-to-quiz' ) }
+							</Button>
+							<Button
+								variant="secondary"
+								disabled={
+									index === record.questions.length - 1
+								}
+								onClick={ () => setIndex( index + 1 ) }
+							>
+								{ __( 'Next question', 'paper-to-quiz' ) }
+							</Button>
+						</div>
+					) }
+				</div>
+			) }
 		</div>
 	);
 }

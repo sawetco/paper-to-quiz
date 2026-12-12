@@ -140,6 +140,8 @@ declare global {
 			assessmentId?: number;
 			pluginUrl: string;
 			guide?: GuideStep | null;
+			focusGuide?: boolean;
+			offerTour?: boolean;
 			uploadIssue?: string | null;
 			settings: {
 				crop_dpi?: number;
