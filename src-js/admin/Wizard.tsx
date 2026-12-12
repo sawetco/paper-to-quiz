@@ -1378,13 +1378,10 @@ function PdfStep( {
 					) }
 				</span>
 			</label>
-			{ window.paperToQuizAdmin.limitedUploads && (
-				<p>
-					{ __(
-						'Start with a small PDF. If it will not upload, split it into shorter files or choose a PDF from the Media Library.',
-						'paper-to-quiz'
-					) }
-				</p>
+			{ window.paperToQuizAdmin.uploadIssue && (
+				<Notice status="warning" isDismissible={ false }>
+					{ window.paperToQuizAdmin.uploadIssue }
+				</Notice>
 			) }
 			<div className="ptq-media-divider">
 				<span>{ __( 'or', 'paper-to-quiz' ) }</span>

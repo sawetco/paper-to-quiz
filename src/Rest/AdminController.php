@@ -966,6 +966,9 @@ final class AdminController {
 	}
 
 	private function store_image(array $file, string $type): int|\WP_Error {
+		if (in_array($file['error'] ?? 0, array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE), true)) {
+			return new \WP_Error('paper_to_quiz_image_size', __('The question image is too large for this site. Select a smaller area or ask your host to allow larger images.', 'paper-to-quiz'), array('status' => 413));
+		}
 		if (! empty($file['error']) || empty($file['tmp_name']) || ! is_uploaded_file($file['tmp_name'])) {
 			return new \WP_Error('paper_to_quiz_image_upload', __('The question image could not be uploaded.', 'paper-to-quiz'), array('status' => 400));
 		}

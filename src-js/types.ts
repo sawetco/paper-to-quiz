@@ -140,7 +140,7 @@ declare global {
 			assessmentId?: number;
 			pluginUrl: string;
 			guide?: GuideStep | null;
-			limitedUploads?: boolean;
+			uploadIssue?: string | null;
 			settings: {
 				crop_dpi?: number;
 				max_image_edge?: number;

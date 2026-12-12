@@ -568,7 +568,31 @@ try {
 	paper_to_quiz_rest_assert(0 === (int) $wpdb->get_var($wpdb->prepare('SELECT source_asset_id FROM ' . $db->table('revisions') . ' WHERE id=%d', $workflow_revision)), 'Whole-file hash mismatch attached a source asset.');
 	paper_to_quiz_rest_assert($hash_files_before === paper_to_quiz_rest_storage_files($storage), 'Whole-file hash mismatch left a combined file behind.');
 
-	$complete_session = $begin_upload($suffix . '-source.pdf');
+	// A WordPress single-file limit constrains image presets, not the total of raw PUTs.
+	$small_media = static fn () => MB_IN_BYTES;
+	$preferences = array('max_pdf_mb' => 1, 'crop_dpi' => 240);
+	$fixture_options = static function () use (&$preferences) {
+		return $preferences;
+	};
+	add_filter('upload_size_limit', $small_media);
+	add_filter('pre_option_paper_to_quiz_settings', $fixture_options);
+	try {
+		$explicit_limit = paper_to_quiz_rest_request(
+			'POST',
+			'/paper-to-quiz/v1/admin/uploads',
+			array('name' => 'capped.pdf', 'size' => $source_size, 'chunk_count' => $chunk_count),
+			$manager
+		);
+		paper_to_quiz_rest_assert(413 === paper_to_quiz_rest_status($explicit_limit), 'An explicit PDF limit was ignored.');
+		unset($preferences['max_pdf_mb']);
+		$effective = paper_to_quiz_rest_data(paper_to_quiz_rest_request('GET', $settings_route, array(), 1));
+		paper_to_quiz_rest_assert(MB_IN_BYTES === $effective['max_upload_bytes'] && 240 === $effective['crop_dpi'], 'Small media fixture changed an explicit crop preference.');
+		$complete_session = $begin_upload($suffix . '-source.pdf');
+		$report['chunked_pdf_above_media_limit'] = 'passed';
+	} finally {
+		remove_filter('pre_option_paper_to_quiz_settings', $fixture_options);
+		remove_filter('upload_size_limit', $small_media);
+	}
 	foreach ($chunks as $index => $chunk) {
 		$send_chunk($complete_session, $index, $chunk);
 	}

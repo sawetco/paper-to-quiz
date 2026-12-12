@@ -145,6 +145,20 @@ export async function api< T >(
 		} catch {
 			data = null;
 		}
+		if (
+			response.status === 413 &&
+			options.body instanceof FormData &&
+			path.endsWith( '/questions' )
+		) {
+			throw new ApiError(
+				__(
+					'The question image is too large for this site. Select a smaller area or ask your host to allow larger images.',
+					'paper-to-quiz'
+				),
+				413,
+				data
+			);
+		}
 		const message = friendlyMessage( data, response.status );
 		throw new ApiError( message, response.status, data );
 	}
@@ -213,6 +227,16 @@ export async function uploadPdf(
 				lastError = undefined;
 				break;
 			} catch ( caught ) {
+				if ( caught instanceof ApiError && caught.status === 413 ) {
+					throw new ApiError(
+						__(
+							'Your site rejected part of the PDF. Try a smaller PDF or ask your host to allow larger requests.',
+							'paper-to-quiz'
+						),
+						413,
+						caught.data
+					);
+				}
 				lastError = caught;
 				if ( attempt < 3 ) {
 					await new Promise( ( resolve ) =>

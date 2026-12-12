@@ -258,8 +258,12 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   Under a per-site lock merge only explicitly supplied, recognized properties.
   Keep omitted and legacy values, including zero and false. Verify persistence
   before reporting success. The UI never resends hidden crop, image or page
-  preferences. For missing values, bound defaults by WordPress upload limits,
-  finite PHP memory and a 16 MP crop budget. PDF.js renders in the browser.
+  preferences. Keep the PDF total independent of WordPress's media limit.
+  The browser sends raw 2 MiB PUTs and storage streams 1 MiB blocks. A 413
+  on a chunk stops retries. Keep the explicit PDF limit in force on both
+  import paths. Estimate memory pressure per request. Only browser-rendered
+  crops use the media limit as a quality hint, with a 16 MP default ceiling.
+  The PNG and thumbnail are submitted together as multipart files.
 
 - Published revisions are immutable; edits use a separate working revision.
 - Existing assessments with a source PDF and saved questions can save their

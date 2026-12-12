@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T10:08:28+00:00\n"
+"POT-Creation-Date: 2026-12-12T10:30:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: paper-to-quiz\n"
@@ -295,7 +295,7 @@ msgid "The draft changed or was published. Refresh the page and try again."
 msgstr ""
 
 #: src/Application/AssessmentService.php:1334
-#: src/Rest/AdminController.php:1097
+#: src/Rest/AdminController.php:1100
 msgid "A superseded private file could not be cleaned up."
 msgstr ""
 
@@ -1047,6 +1047,14 @@ msgstr ""
 msgid "General Paper to Quiz settings."
 msgstr ""
 
+#: src/Infrastructure/Settings.php:35
+msgid "Your site cannot receive question images. Ask your host to allow both the question image and its preview in one upload."
+msgstr ""
+
+#: src/Infrastructure/Settings.php:40
+msgid "Your site is running low on memory. If uploads fail, ask your host to increase the memory available to WordPress."
+msgstr ""
+
 #: src/Plugin.php:69
 msgid "Paper to Quiz could not verify its database. Check that the database and its local locking directory are writable, then try again. SQLite requires native PHP and SQLite Database Integration 3.1.2 or newer."
 msgstr ""
@@ -1189,18 +1197,23 @@ msgid "The upload session was not found or has expired."
 msgstr ""
 
 #: src/Rest/AdminController.php:970
+#: build/admin.js:2
+msgid "The question image is too large for this site. Select a smaller area or ask your host to allow larger images."
+msgstr ""
+
+#: src/Rest/AdminController.php:973
 msgid "The question image could not be uploaded."
 msgstr ""
 
-#: src/Rest/AdminController.php:974
+#: src/Rest/AdminController.php:977
 msgid "The question image must be PNG or WebP."
 msgstr ""
 
-#: src/Rest/AdminController.php:978
+#: src/Rest/AdminController.php:981
 msgid "The question image dimensions are invalid."
 msgstr ""
 
-#: src/Rest/AdminController.php:1080
+#: src/Rest/AdminController.php:1083
 msgid "The file could not be processed. Please try again."
 msgstr ""
 
@@ -1758,10 +1771,6 @@ msgid "Select a PDF file. You can upload up to %d MB."
 msgstr ""
 
 #: build/admin-wizard.js:6
-msgid "Start with a small PDF. If it will not upload, split it into shorter files or choose a PDF from the Media Library."
-msgstr ""
-
-#: build/admin-wizard.js:6
 msgid "or"
 msgstr ""
 
@@ -2031,6 +2040,10 @@ msgstr ""
 
 #: build/admin.js:4
 msgid "The file could not be downloaded."
+msgstr ""
+
+#: build/admin.js:4
+msgid "Your site rejected part of the PDF. Try a smaller PDF or ask your host to allow larger requests."
 msgstr ""
 
 #: build/admin.js:4
@@ -2772,10 +2785,6 @@ msgstr ""
 
 #: build/admin.js:33
 msgid "Assessment preferences"
-msgstr ""
-
-#: build/admin.js:33
-msgid "Your site may limit larger uploads. Try a smaller PDF or ask your host to increase the upload limit."
 msgstr ""
 
 #: build/admin.js:33

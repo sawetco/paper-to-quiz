@@ -102,7 +102,7 @@ final class AdminMenu {
 					'assessmentId' => isset($_GET['assessment']) ? absint($_GET['assessment']) : null, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 					'pluginUrl'    => PAPER_TO_QUIZ_URL,
 					'settings'     => Settings::get(),
-					'limitedUploads' => Settings::limited_uploads(),
+					'uploadIssue'  => Settings::upload_issue(),
 					'guide'        => $can_guide ? get_option(Settings::GUIDE_OPTION, 'skipped') : null,
 				)
 			) . ';',

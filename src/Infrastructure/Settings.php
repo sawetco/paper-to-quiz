@@ -29,26 +29,33 @@ final class Settings {
 		);
 	}
 
-	public static function limited_uploads(): bool {
-		$upload = wp_max_upload_size();
+	/** The raw PUT and encryption buffers need headroom per request, not per PDF. */
+	public static function upload_issue(): ?string {
+		if (! (bool) ini_get('file_uploads') || (int) ini_get('max_file_uploads') < 2 || ! (bool) ini_get('enable_post_data_reading')) {
+			return __('Your site cannot receive question images. Ask your host to allow both the question image and its preview in one upload.', 'paper-to-quiz');
+		}
 		$memory = wp_convert_hr_to_bytes((string) ini_get('memory_limit'));
-		return ! (bool) ini_get('file_uploads') || $upload <= 8 * MB_IN_BYTES || $upload >= PHP_INT_MAX
-			|| $memory <= 64 * MB_IN_BYTES || $memory >= PHP_INT_MAX;
+		// Reserve room for the 2 MiB body, simultaneous plain/encrypted blocks and WordPress overhead.
+		if ($memory > 0 && $memory - memory_get_usage(true) < 12 * MB_IN_BYTES) {
+			return __('Your site is running low on memory. If uploads fail, ask your host to increase the memory available to WordPress.', 'paper-to-quiz');
+		}
+		return null;
 	}
 
 	public static function defaults(): array {
 		return self::defaults_for_limits(wp_max_upload_size(), wp_convert_hr_to_bytes((string) ini_get('memory_limit')));
 	}
 
-	/** PDF.js renders in the browser. Bound the encoded upload and use memory only for server-side PDF handling. */
+	/** PDF.js renders locally. Only question images and thumbnails use multipart uploads. */
 	public static function defaults_for_limits(int $upload, int $memory): array {
-		$known_upload = $upload > 0 && $upload < PHP_INT_MAX;
-		$upload_mb = $known_upload ? max(1, intdiv($upload, MB_IN_BYTES)) : 8;
-		$memory_mb = $memory > 0 && $memory < PHP_INT_MAX ? max(1, intdiv($memory, 4 * MB_IN_BYTES)) : 16;
-		// Allow space for the thumbnail and multipart overhead. Never exceed the original 16 MP budget.
-		$edge = (int) floor(sqrt(min(16_000_000, $upload_mb * MB_IN_BYTES / 4)));
+		// The PDF is streamed in both directions. Keep the existing conservative fallback for unknown hosts.
+		$pdf_mb = $memory > 0 && $memory < PHP_INT_MAX ? 50 : 16;
+		// Estimate the browser canvas at four bytes per pixel, capped at 16 MP.
+		// This is a quality preset, not an estimate of the compressed PNG size.
+		$budget = $upload > 0 && $upload < PHP_INT_MAX ? $upload : 8 * MB_IN_BYTES;
+		$edge = (int) floor(sqrt(min(16_000_000, $budget / 4)));
 		return array(
-			'max_pdf_mb'         => min(50, $upload_mb, $memory_mb),
+			'max_pdf_mb'         => $pdf_mb,
 			'retention_days'     => 365,
 			'crop_dpi'           => $edge < 2400 ? 200 : 300,
 			'max_image_edge'     => max(self::IMAGE_EDGE_MIN, $edge),

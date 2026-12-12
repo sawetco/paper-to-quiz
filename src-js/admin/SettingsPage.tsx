@@ -10,7 +10,6 @@ type Settings = {
 	network_grace: number;
 	storage_writable?: boolean;
 	openssl?: boolean;
-	max_upload_bytes?: number;
 	purge_on_uninstall: boolean;
 	encryption_migration?: {
 		status: 'pending' | 'running' | 'complete';
@@ -259,14 +258,9 @@ export function SettingsPage() {
 						</div>
 					) ) }
 				</section>
-				{ ( window.paperToQuizAdmin.limitedUploads ||
-					! settings.max_upload_bytes ||
-					settings.max_upload_bytes < 2 * 1048576 ) && (
+				{ window.paperToQuizAdmin.uploadIssue && (
 					<Notice status="warning" isDismissible={ false }>
-						{ __(
-							'Your site may limit larger uploads. Try a smaller PDF or ask your host to increase the upload limit.',
-							'paper-to-quiz'
-						) }
+						{ window.paperToQuizAdmin.uploadIssue }
 					</Notice>
 				) }
 				<section
