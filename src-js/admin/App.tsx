@@ -20,6 +20,7 @@ import { assessmentStatusLabels } from './labels';
 import { ListPagination } from './ListPagination';
 import { ClassesPage, SubjectsPage } from './TermsPage';
 import { ResultsPage } from './ResultsPage';
+import { SharePanel, ShortcodeCopy, type ShareTarget } from './Shortcode';
 import { SetupGuide } from './SetupGuide';
 import { SettingsPage } from './SettingsPage';
 import { BusyLabel, LoadingRegion } from './BusyLabel';
@@ -173,21 +174,6 @@ function subjectListLabel( subjects: string[] ): string {
 	return remaining > 0 ? `${ visible } +${ remaining }` : visible;
 }
 
-async function copyText( value: string ): Promise< void > {
-	if ( navigator.clipboard?.writeText ) {
-		await navigator.clipboard.writeText( value );
-		return;
-	}
-	const input = document.createElement( 'textarea' );
-	input.value = value;
-	input.style.position = 'fixed';
-	input.style.opacity = '0';
-	document.body.appendChild( input );
-	input.select();
-	document.execCommand( 'copy' );
-	input.remove();
-}
-
 export function App() {
 	const config = window.paperToQuizAdmin;
 	const isAssessmentPage = [
@@ -200,6 +186,13 @@ export function App() {
 			? config.assessmentId || 'new'
 			: null
 	);
+	const [ share, setShare ] = useState< ShareTarget | null >( null );
+	const shareTrigger = useRef< HTMLButtonElement | null >( null );
+	useEffect( () => {
+		if ( editing ) {
+			setShare( null );
+		}
+	}, [ editing ] );
 	const [ guideClosed, setGuideClosed ] = useState( false );
 	const listHeading = useRef< HTMLHeadingElement >( null );
 	const guideStep =
@@ -350,7 +343,11 @@ export function App() {
 
 	function closeEditor() {
 		const url = new URL( location.href );
-		if ( url.searchParams.get( 'from' ) === 'setup' ) {
+		if (
+			url.searchParams.get( 'action' ) === 'new' ||
+			url.searchParams.has( 'assessment' )
+		) {
+			url.searchParams.delete( 'assessment' );
 			url.searchParams.delete( 'from' );
 			url.searchParams.delete( 'action' );
 			window.history.replaceState( null, '', url );
@@ -400,9 +397,18 @@ export function App() {
 					initialType={ type }
 					initialStep={ initialWizardStep }
 					onClose={ closeEditor }
-					onComplete={ ( successMessage ) => {
+					onComplete={ ( successMessage, published ) => {
 						closeEditor();
-						setMessage( successMessage );
+						if ( published.assessment.status === 'draft' ) {
+							shareTrigger.current = null;
+							setMessage( '' );
+							setShare( {
+								id: Number( published.assessment.id ),
+								title: published.revision.title,
+							} );
+						} else {
+							setMessage( successMessage );
+						}
 					} }
 				/>
 			</Suspense>
@@ -615,6 +621,9 @@ export function App() {
 				method: 'POST',
 				json: { action, ids },
 			} );
+			if ( share && ids.includes( share.id ) && response.changed ) {
+				setShare( null );
+			}
 			if ( response.errors?.length ) {
 				setError( response.errors.join( '\n' ) );
 			}
@@ -790,6 +799,21 @@ export function App() {
 				{ __( 'Add new', 'paper-to-quiz' ) }
 			</button>
 			<hr className="wp-header-end" />
+			{ share && (
+				<SharePanel
+					key={ share.id }
+					target={ share }
+					onClose={ () => {
+						setShare( null );
+						const trigger = shareTrigger.current;
+						if ( trigger?.isConnected ) {
+							trigger.focus();
+						} else {
+							listHeading.current?.focus();
+						}
+					} }
+				/>
+			) }
 			{ guidePanel }
 			{ error && (
 				<Notice status="error" onRemove={ () => setError( '' ) }>
@@ -999,7 +1023,6 @@ export function App() {
 						) }
 						{ list.items.map( ( item ) => {
 							const id = Number( item.id );
-							const shortcode = `[paper_to_quiz id="${ item.id }"]`;
 							return (
 								<tr key={ item.id }>
 									<th className="check-column">
@@ -1026,13 +1049,7 @@ export function App() {
 											}
 										/>
 									</th>
-									<td
-										className="column-primary column-title"
-										data-colname={ __(
-											'Name',
-											'paper-to-quiz'
-										) }
-									>
+									<td className="column-primary column-title">
 										<strong>
 											<button
 												type="button"
@@ -1048,6 +1065,29 @@ export function App() {
 													) }
 											</button>
 										</strong>
+										{ item.status === 'published' && (
+											<button
+												type="button"
+												className="button-link ptq-share-open"
+												onClick={ ( event ) => {
+													shareTrigger.current =
+														event.currentTarget;
+													setShare( {
+														id,
+														title: item.title,
+													} );
+												} }
+											>
+												{ __(
+													'How to share',
+													'paper-to-quiz'
+												) }
+												<span className="screen-reader-text">
+													{ ' ' }
+													{ item.title }
+												</span>
+											</button>
+										) }
 										<div className="row-actions">
 											{ status === 'trash' ? (
 												<>
@@ -1288,31 +1328,11 @@ export function App() {
 											'paper-to-quiz'
 										) }
 									>
-										<button
-											type="button"
-											className="ptq-shortcode-copy"
-											title={ __(
-												'Copy shortcode',
-												'paper-to-quiz'
-											) }
-											onClick={ async () => {
-												await copyText( shortcode );
-												setMessage(
-													__(
-														'Shortcode copied to the clipboard.',
-														'paper-to-quiz'
-													)
-												);
-											} }
-										>
-											<code>{ shortcode }</code>
-											<span className="screen-reader-text">
-												{ __(
-													'Copy',
-													'paper-to-quiz'
-												) }
-											</span>
-										</button>
+										<ShortcodeCopy
+											id={ id }
+											title={ item.title }
+											compact
+										/>
 									</td>
 								</tr>
 							);

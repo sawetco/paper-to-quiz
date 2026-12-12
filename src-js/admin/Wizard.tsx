@@ -188,7 +188,7 @@ export function Wizard( {
 	initialType: AssessmentType;
 	initialStep?: number;
 	onClose: () => void;
-	onComplete: ( message: string ) => void;
+	onComplete: ( message: string, published: AssessmentRecord ) => void;
 } ) {
 	const [ id, setId ] = useState( assessmentId );
 	const [ step, setStep ] = useState( initialStep );
@@ -560,7 +560,8 @@ export function Wizard( {
 										: __(
 												'Test saved and published.',
 												'paper-to-quiz'
-											)
+											),
+									record
 								);
 							} catch ( caught ) {
 								const apiError = caught as ApiError;

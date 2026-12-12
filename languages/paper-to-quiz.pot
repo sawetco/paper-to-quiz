@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T11:17:33+00:00\n"
+"POT-Creation-Date: 2026-12-12T16:34:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: paper-to-quiz\n"
@@ -52,37 +52,37 @@ msgid "Quiz management is loading…"
 msgstr ""
 
 #: src/Admin/AdminMenu.php:143
-#: build/admin.js:33
-#: build/admin.js:40
+#: build/admin.js:35
+#: build/admin.js:42
 msgid "Exams"
 msgstr ""
 
 #: src/Admin/AdminMenu.php:144
-#: build/admin.js:33
-#: build/admin.js:40
+#: build/admin.js:35
+#: build/admin.js:42
 msgid "Tests"
 msgstr ""
 
 #: src/Admin/AdminMenu.php:145
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Classes"
 msgstr ""
 
 #: src/Admin/AdminMenu.php:146
 #: build/admin-wizard.js:12
 #: build/admin.js:2
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Subjects"
 msgstr ""
 
 #: src/Admin/AdminMenu.php:147
 #: build/admin.js:26
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Results"
 msgstr ""
 
 #: src/Admin/AdminMenu.php:148
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Settings"
 msgstr ""
 
@@ -808,7 +808,7 @@ msgstr ""
 
 #: src/Application/ResultEmailService.php:318
 #: build/admin.js:31
-#: build/admin.js:39
+#: build/admin.js:41
 msgid "Answers"
 msgstr ""
 
@@ -1280,7 +1280,7 @@ msgstr ""
 
 #. translators: %d: Number of questions.
 #: build/admin-pdf-editor.js:4
-#: build/admin.js:37
+#: build/admin.js:39
 #: build/student.js:13
 #, js-format
 msgid "%d question"
@@ -1358,7 +1358,7 @@ msgid "Changed"
 msgstr ""
 
 #: build/admin-pdf-editor.js:8
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Deleting…"
 msgstr ""
 
@@ -1556,7 +1556,8 @@ msgid "The record could not be saved."
 msgstr ""
 
 #: build/admin-wizard.js:3
-#: build/admin.js:33
+#: build/admin.js:34
+#: build/admin.js:35
 msgid "Back to list"
 msgstr ""
 
@@ -1590,19 +1591,19 @@ msgid "Test saved and published."
 msgstr ""
 
 #: build/admin-wizard.js:5
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Back"
 msgstr ""
 
 #: build/admin-wizard.js:5
 #: build/admin-wizard.js:10
 #: build/admin.js:21
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Saving…"
 msgstr ""
 
 #: build/admin-wizard.js:5
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Save and continue"
 msgstr ""
 
@@ -1708,20 +1709,20 @@ msgstr ""
 #: build/admin-wizard.js:6
 #: build/admin-wizard.js:12
 #: build/admin.js:2
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:42
+#: build/admin.js:43
 msgid "Access"
 msgstr ""
 
 #: build/admin-wizard.js:6
 #: build/admin-wizard.js:12
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Public"
 msgstr ""
 
 #: build/admin-wizard.js:6
 #: build/admin-wizard.js:12
-#: build/admin.js:41
+#: build/admin.js:43
 #: build/student.js:13
 msgid "Membership required"
 msgstr ""
@@ -2066,7 +2067,7 @@ msgstr ""
 
 #: build/admin.js:1
 #: build/admin.js:16
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "The action could not be completed."
 msgstr ""
 
@@ -2097,8 +2098,7 @@ msgstr ""
 #: build/admin.js:2
 #: build/admin.js:20
 #: build/admin.js:25
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:42
 #: build/student.js:6
 msgid "Name"
 msgstr ""
@@ -2150,22 +2150,22 @@ msgid "Your site rejected part of the PDF. Try a smaller PDF or ask your host to
 msgstr ""
 
 #: build/admin.js:4
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Published"
 msgstr ""
 
 #: build/admin.js:4
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Draft"
 msgstr ""
 
 #: build/admin.js:4
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Archived"
 msgstr ""
 
 #: build/admin.js:4
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Trash"
 msgstr ""
 
@@ -2272,14 +2272,14 @@ msgstr ""
 #: build/admin.js:13
 #: build/admin.js:16
 #: build/admin.js:26
-#: build/admin.js:33
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:35
+#: build/admin.js:42
+#: build/admin.js:43
 msgid "Move to trash"
 msgstr ""
 
 #: build/admin.js:13
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "PERMANENTLY DELETE"
 msgstr ""
 
@@ -2291,7 +2291,7 @@ msgstr ""
 
 #. translators: %s: Required confirmation text.
 #: build/admin.js:15
-#: build/admin.js:34
+#: build/admin.js:36
 #, js-format
 msgid "Type “%s” to confirm."
 msgstr ""
@@ -2301,20 +2301,20 @@ msgid "Selected terms"
 msgstr ""
 
 #: build/admin.js:15
-#: build/admin.js:39
+#: build/admin.js:41
 msgid "Delete permanently?"
 msgstr ""
 
 #: build/admin.js:15
 #: build/admin.js:16
 #: build/admin.js:26
-#: build/admin.js:39
+#: build/admin.js:41
 msgid "Delete permanently"
 msgstr ""
 
 #. translators: %d: Number of permanently deleted records.
 #: build/admin.js:16
-#: build/admin.js:40
+#: build/admin.js:42
 #, js-format
 msgid "%d record was permanently deleted."
 msgid_plural "%d records were permanently deleted."
@@ -2322,7 +2322,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: build/admin.js:16
-#: build/admin.js:39
+#: build/admin.js:41
 msgid "The selected records were restored."
 msgstr ""
 
@@ -2331,7 +2331,7 @@ msgid "The selected records were archived."
 msgstr ""
 
 #: build/admin.js:16
-#: build/admin.js:39
+#: build/admin.js:41
 msgid "The selected records were moved to the trash."
 msgstr ""
 
@@ -2348,24 +2348,24 @@ msgid "Bulk action"
 msgstr ""
 
 #: build/admin.js:16
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "Bulk actions"
 msgstr ""
 
 #: build/admin.js:16
 #: build/admin.js:26
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:42
+#: build/admin.js:43
 msgid "Restore"
 msgstr ""
 
 #: build/admin.js:16
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "Processing…"
 msgstr ""
 
 #: build/admin.js:16
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "Apply"
 msgstr ""
 
@@ -2440,7 +2440,7 @@ msgid "Search %s"
 msgstr ""
 
 #: build/admin.js:25
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "Select all"
 msgstr ""
 
@@ -2458,13 +2458,13 @@ msgstr ""
 
 #. translators: %s: Item name.
 #: build/admin.js:26
-#: build/admin.js:41
+#: build/admin.js:43
 #, js-format
 msgid "Select %s"
 msgstr ""
 
 #: build/admin.js:26
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Edit"
 msgstr ""
 
@@ -2473,12 +2473,12 @@ msgid "Archiving…"
 msgstr ""
 
 #: build/admin.js:26
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Moving…"
 msgstr ""
 
 #: build/admin.js:26
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Restoring…"
 msgstr ""
 
@@ -2519,7 +2519,7 @@ msgid "The result details could not be opened."
 msgstr ""
 
 #: build/admin.js:26
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "All"
 msgstr ""
 
@@ -2594,8 +2594,8 @@ msgstr ""
 
 #: build/admin.js:29
 #: build/admin.js:30
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:42
+#: build/admin.js:43
 msgid "Status"
 msgstr ""
 
@@ -2718,242 +2718,286 @@ msgstr ""
 msgid "Image unavailable"
 msgstr ""
 
-#: build/admin.js:32
+#. translators: %s: Assessment title.
+#: build/admin.js:33
+#, js-format
+msgid "Shortcode for %s"
+msgstr ""
+
+#. translators: %s: Assessment title.
+#: build/admin.js:34
+#, js-format
+msgid "Copy shortcode for %s"
+msgstr ""
+
+#: build/admin.js:34
+msgid "Copy shortcode"
+msgstr ""
+
+#: build/admin.js:34
+msgid "Shortcode copied to the clipboard."
+msgstr ""
+
+#: build/admin.js:34
+msgid "Automatic copy failed. Select the shortcode and use Copy on your device, or press Ctrl+C or ⌘C."
+msgstr ""
+
+#: build/admin.js:34
+msgid "Share with students"
+msgstr ""
+
+#: build/admin.js:34
+msgid "Published in Paper to Quiz. This does not create or publish a WordPress page."
+msgstr ""
+
+#: build/admin.js:34
+msgid "Under Pages, open the page you want students to visit."
+msgstr ""
+
+#: build/admin.js:34
+msgid "Add a Shortcode block and paste the code above."
+msgstr ""
+
+#: build/admin.js:34
+msgid "Publish or update the page, then send its link to your students."
+msgstr ""
+
+#: build/admin.js:34
 msgid "Please try again."
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:34
 msgid "Turn your PDF into a quiz"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:34
 msgid "Set up your classroom"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:34
 msgid "What would you like to create?"
 msgstr ""
 
 #. translators: %d: Current setup step.
-#: build/admin.js:33
+#: build/admin.js:35
 #, js-format
 msgid "Step %d of 3"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Start with a worksheet you already use. Select each question on the page, mark the answers and share it with your students."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 #: build/student.js:6
 #: build/student.js:34
 msgid "Try again"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Use one class and one subject to organize your questions. You can add more later."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Class ready"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Class name"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "e.g. Grade 6"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Subject ready"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Subject name"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "e.g. Mathematics"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Next, give it a title and choose the PDF you want to use."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Create a test"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Practice at any time with unlimited attempts."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Create an exam"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Set a schedule, time limit or access rules."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Start setup"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Continue"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Skip setup"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "MB"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Maximum PDF size"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Limits the size of each PDF you can upload while preparing an exam or test."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "days"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Participant data retention"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Participant names and contact details are anonymized after this many days. Scores and aggregate reports remain available."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "seconds"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Submission connection allowance"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Allows this many extra seconds only when a timed exam is being submitted during a brief connection problem. It does not extend the exam duration."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Some encrypted records need attention. Paper to Quiz will keep retrying the secure upgrade automatically. Do not rotate WordPress salts until the upgrade is complete."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Encryption upgrade is running in the background. Your existing data remains available. Do not rotate WordPress salts until the upgrade is complete."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Encryption upgrade is queued and will continue automatically in the background. Do not rotate WordPress salts until the upgrade is complete."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Need help getting started?"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Open setup guide"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Settings saved."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "File storage is unavailable. Ask your server administrator to check the upload directory write permissions."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "File security is unavailable. Do not upload PDFs until the server configuration is fixed."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Settings could not be saved."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Assessment preferences"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "When deleting the plugin"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Your exams, tests, participant results, and uploaded files are preserved when you deactivate Paper to Quiz."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Delete all Paper to Quiz data when the plugin is deleted"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Use this only when you are finished with Paper to Quiz. Deleting the plugin will also permanently delete every exam, test, participant result, setting, and private file created by it."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Save changes"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Add at least one subject before creating an exam or test."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Add at least one class before creating an exam or test."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Add at least one class and one subject before creating an exam or test."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "The class and subject lists could not be loaded."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Could not load the list."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Loading editor…"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Select at least one record to perform an action."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Move the selected records to the trash?"
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "This keeps the records recoverable from Trash."
 msgstr ""
 
-#: build/admin.js:33
+#: build/admin.js:35
 msgid "Could not calculate the deletion impact."
 msgstr ""
 
 #. translators: 1: Revisions to delete. 2: Questions to delete. 3: Attempts to delete. 4: Answers to delete.
-#: build/admin.js:35
+#: build/admin.js:37
 #, js-format
 msgid "%1$s, %2$s, %3$s, and %4$s will be permanently deleted."
 msgstr ""
 
 #. translators: %d: Number of revisions.
-#: build/admin.js:36
+#: build/admin.js:38
 #, js-format
 msgid "%d revision"
 msgid_plural "%d revisions"
@@ -2961,7 +3005,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of attempts.
-#: build/admin.js:38
+#: build/admin.js:40
 #, js-format
 msgid "%d attempt"
 msgid_plural "%d attempts"
@@ -2969,129 +3013,121 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of answers.
-#: build/admin.js:39
+#: build/admin.js:41
 #, js-format
 msgid "%d answer"
 msgid_plural "%d answers"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin.js:39
+#: build/admin.js:41
 msgid "Revisions"
 msgstr ""
 
-#: build/admin.js:39
-#: build/admin.js:40
 #: build/admin.js:41
+#: build/admin.js:42
+#: build/admin.js:43
 #: build/student.js:20
 msgid "Questions"
 msgstr ""
 
-#: build/admin.js:39
+#: build/admin.js:41
 msgid "Attempts"
 msgstr ""
 
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "Select a bulk action"
 msgstr ""
 
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:42
+#: build/admin.js:43
 msgid "Permanently delete"
 msgstr ""
 
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "Add new"
 msgstr ""
 
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "Search records"
 msgstr ""
 
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "Search exams"
 msgstr ""
 
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "Search tests"
 msgstr ""
 
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:42
+#: build/admin.js:43
 msgctxt "Assessment list column label"
 msgid "Class"
 msgstr ""
 
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:42
+#: build/admin.js:43
 msgctxt "Assessment list column label"
 msgid "Subject"
 msgstr ""
 
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:42
+#: build/admin.js:43
 msgid "Participation"
 msgstr ""
 
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:42
+#: build/admin.js:43
 msgid "Date"
 msgstr ""
 
-#: build/admin.js:40
-#: build/admin.js:41
+#: build/admin.js:42
+#: build/admin.js:43
 msgid "Shortcode"
 msgstr ""
 
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "No records matched your search."
 msgstr ""
 
-#: build/admin.js:40
+#: build/admin.js:42
 msgid "No records yet."
 msgstr ""
 
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "(Untitled)"
 msgstr ""
 
-#: build/admin.js:41
+#: build/admin.js:43
+msgid "How to share"
+msgstr ""
+
+#: build/admin.js:43
 msgid "The record could not be duplicated."
 msgstr ""
 
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Duplicating…"
 msgstr ""
 
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Duplicate"
 msgstr ""
 
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Unpublished changes are present"
 msgstr ""
 
-#: build/admin.js:41
-msgid "Copy shortcode"
-msgstr ""
-
-#: build/admin.js:41
-msgid "Shortcode copied to the clipboard."
-msgstr ""
-
-#: build/admin.js:41
-msgid "Copy"
-msgstr ""
-
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "The editor could not be displayed."
 msgstr ""
 
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Your saved changes are safe. Reload the page to continue."
 msgstr ""
 
-#: build/admin.js:41
+#: build/admin.js:43
 msgid "Reload page"
 msgstr ""
 

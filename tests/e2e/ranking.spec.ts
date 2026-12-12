@@ -179,6 +179,25 @@ test( 'checks and publishes settings for a public ranked exam without opening th
 		} ) )
 	);
 	expect( pdfRequests ).toEqual( [] );
+
+	// Republishing keeps the normal list. Teachers can still reopen the handoff.
+	const row = page
+		.getByRole( 'row' )
+		.filter( { hasText: saved.revision.title } )
+		.first();
+	const share = row.getByRole( 'button', { name: /How to share/ } );
+	await expect( share ).toBeVisible();
+	const panel = page.getByRole( 'region', { name: 'Share with students' } );
+	await expect( panel ).toHaveCount( 0 );
+	await page.setViewportSize( { width: 320, height: 740 } );
+	await share.press( 'Enter' );
+	await expect( panel.getByRole( 'heading' ) ).toBeFocused();
+	await expect( panel.getByRole( 'textbox' ) ).toHaveValue(
+		'[paper_to_quiz id="' + id + '"]'
+	);
+	await page.keyboard.press( 'Escape' );
+	await expect( panel ).toHaveCount( 0 );
+	await expect( share ).toBeFocused();
 } );
 
 test( 'reconnects after a failed opening request and restores the saved exam', async ( {
