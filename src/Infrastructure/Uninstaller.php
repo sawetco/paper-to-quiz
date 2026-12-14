@@ -21,6 +21,7 @@ final class Uninstaller {
 
 	private const OPTIONS = array(
 		'paper_to_quiz_settings',
+		Settings::GUIDE_OPTION,
 		'paper_to_quiz_db_version',
 		'paper_to_quiz_storage_key',
 		EncryptionMigration::STATE_OPTION,
@@ -60,6 +61,9 @@ final class Uninstaller {
 	private static function delete_options_and_transients(): void {
 		global $wpdb;
 
+		foreach (array('test', 'exam') as $type) {
+			delete_metadata('user', 0, Settings::tour_key($type), '', true);
+		}
 		foreach (self::OPTIONS as $option) {
 			delete_option($option);
 		}

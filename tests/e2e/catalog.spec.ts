@@ -13,6 +13,8 @@ for ( const { route, heading, term } of catalogs ) {
 	} ) => {
 		test.setTimeout( 180_000 );
 		await page.goto( '/wp-login.php' );
+		// Wait for Core’s deferred focus before filling either field.
+		await expect( page.locator( '#user_login' ) ).toBeFocused();
 		await page.getByLabel( 'Username or Email Address' ).fill( 'admin' );
 		await page
 			.getByLabel( 'Password', { exact: true } )
@@ -40,11 +42,13 @@ for ( const { route, heading, term } of catalogs ) {
 		expect( initial.ok() ).toBe( true );
 		expect( initial.headers()[ 'cache-control' ] ).toContain( 'no-store' );
 		expect(
-			new URL( initial.url() ).searchParams.get( '_paper_to_quiz_private' )
+			new URL( initial.url() ).searchParams.get(
+				'_paper_to_quiz_private'
+			)
 		).toBe( '1' );
-		expect( new URL( initial.url() ).searchParams.get( 'skip_cache' ) ).toBe(
-			'1'
-		);
+		expect(
+			new URL( initial.url() ).searchParams.get( 'skip_cache' )
+		).toBe( '1' );
 		expect( Array.isArray( ( await initial.json() ).items ) ).toBe( true );
 
 		// Use the real REST list with shorter pages to keep the fixture small.
@@ -101,9 +105,9 @@ for ( const { route, heading, term } of catalogs ) {
 			await expect( page.getByText( 'No records found.' ) ).toBeVisible();
 			await nameInput.fill( name );
 			if ( route === 'classes' ) {
-				await page
-					.getByRole( 'textbox', { name: 'Color code' } )
-					.fill( '#123456' );
+				await expect(
+					page.locator( 'input[type="color"], .column-color' )
+				).toHaveCount( 0 );
 			}
 			const [ saved ] = await Promise.all( [
 				page.waitForResponse(
@@ -123,7 +127,9 @@ for ( const { route, heading, term } of catalogs ) {
 				page.getByRole( 'button', { name: 'Previous page' } ).first()
 			).toBeEnabled();
 			if ( route === 'classes' ) {
-				await expect( record.getByText( '#123456' ) ).toBeVisible();
+				expect( saved.request().postDataJSON() ).not.toHaveProperty(
+					'color'
+				);
 			}
 
 			await record.hover();

@@ -27,12 +27,14 @@ jest.mock( '@wordpress/i18n', () => ( {
 		count === 1 ? singular : plural,
 	sprintf: ( message: string, ...args: unknown[] ) => {
 		let next = 0;
-		return message.replace( /%(\d+\$)?[sd]/g, ( _match, position ) => {
-			const index = position
-				? Number( position.slice( 0, -1 ) ) - 1
-				: next++;
-			return String( args[ index ] );
-		} );
+		return message
+			.replace( /%(\d+\$)?[sd]/g, ( _match, position ) => {
+				const index = position
+					? Number( position.slice( 0, -1 ) ) - 1
+					: next++;
+				return String( args[ index ] );
+			} )
+			.replace( '%%', '%' );
 	},
 } ) );
 
@@ -106,7 +108,6 @@ function createAttempt( overrides: Record< string, unknown > = {} ) {
 		server_time: '2026-08-31T09:00:00.000Z',
 		title: 'Practice test',
 		class_name: undefined,
-		class_color: undefined,
 		options: [ 'A', 'B', 'C' ],
 		feedback_timing: 'after_submit',
 		questions: [
@@ -199,17 +200,14 @@ function configureDefaultApi() {
 }
 
 function renderStudentApp( restRoot = '/wp-json/paper-to-quiz/v1/' ) {
-	const mountElement = document.createElement( 'div' );
-	document.body.appendChild( mountElement );
 	const view = render(
 		<StudentApp
 			assessmentId={ ASSESSMENT_ID }
 			restRoot={ restRoot }
 			nonce="test-nonce"
-			mountElement={ mountElement }
 		/>
 	);
-	return { ...view, mountElement };
+	return view;
 }
 
 async function startAttempt() {
@@ -279,6 +277,60 @@ beforeEach( () => {
 
 afterEach( () => {
 	document.body.innerHTML = '';
+} );
+
+it.each( [ 'open', 'ended' ] )(
+	'shows the list disclosure only before joining (%s)',
+	async ( state ) => {
+		apiMock.mockResolvedValueOnce(
+			createBootstrap( {
+				type: 'exam',
+				ranking_list_enabled: true,
+				schedule: { ...createBootstrap().schedule, state },
+			} )
+		);
+		const view = renderStudentApp();
+		await screen.findByRole( 'heading', { name: 'Practice test' } );
+		expect(
+			screen.queryAllByText( /Your first name, other name initials/ )
+		).toHaveLength( state === 'open' ? 1 : 0 );
+		expect( screen.queryAllByText( 'The exam has ended.' ) ).toHaveLength(
+			state === 'ended' ? 1 : 0
+		);
+		expect( screen.queryAllByRole( 'button' ) ).toHaveLength(
+			state === 'open' ? 1 : 0
+		);
+		view.unmount();
+	}
+);
+it( 'starts with participant fields only, without device metadata', async () => {
+	const view = renderStudentApp();
+	await startAttempt();
+	const start = apiMock.mock.calls.find( ( call ) =>
+		String( call[ 1 ] ).endsWith( '/attempts' )
+	);
+	expect( start?.[ 4 ] ).toMatchObject( {
+		method: 'POST',
+		json: { participant: expect.any( Object ) },
+	} );
+	expect( start?.[ 4 ]?.json ).not.toHaveProperty( 'client' );
+	view.unmount();
+} );
+
+it( 'updates answered and blank counts locally when choosing and clearing', async () => {
+	const view = renderStudentApp();
+	await startAttempt();
+	expect( screen.getByText( '0 of 2 answered' ) ).toBeInTheDocument();
+	const group = within(
+		screen.getByRole( 'group', { name: 'Answer for question 1' } )
+	);
+	fireEvent.click( group.getByRole( 'button', { name: 'B' } ) );
+	expect( screen.getByText( '1 of 2 answered' ) ).toBeInTheDocument();
+	expect( screen.getByText( '1 blank' ) ).toBeInTheDocument();
+	fireEvent.click( group.getByRole( 'button', { name: 'Clear' } ) );
+	expect( screen.getByText( '2 blank' ) ).toBeInTheDocument();
+	expect( submitCalls() ).toHaveLength( 0 );
+	view.unmount();
 } );
 
 describe( 'StudentApp offline recovery lifecycle', () => {
@@ -456,9 +508,12 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 			} )
 		);
 
-		expect( await screen.findByRole( 'alert' ) ).toHaveTextContent(
-			'Network offline'
-		);
+		expect(
+			await within( dialog ).findByRole( 'alert' )
+		).toHaveTextContent( 'Network offline' );
+		expect(
+			within( dialog ).getByRole( 'button', { name: 'Retry submission' } )
+		).toBeEnabled();
 		const failedDraft = writeDraftMock.mock.calls.find(
 			( [ draft ] ) => draft.finishRequested
 		);
@@ -767,6 +822,9 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 									question_id: QUESTION_ONE,
 									ordinal: 1,
 									alt_text: 'Compare 2 < 3.',
+									selected_option: 'A',
+									is_correct: '1',
+									correct_option: 'A',
 								},
 								{ question_id: QUESTION_TWO, ordinal: 2 },
 							],
@@ -781,6 +839,13 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 				'Show question image'
 			);
 			expect( controls ).toHaveLength( 2 );
+			expect( controls[ 0 ] ).toHaveAttribute(
+				'aria-label',
+				'Show question image (1)'
+			);
+			expect(
+				view.container.querySelector( '.ptq-review__status' )
+			).toBeNull();
 			expect( globalThis.fetch ).not.toHaveBeenCalled();
 
 			const first = controls[ 0 ].closest( 'details' )!;

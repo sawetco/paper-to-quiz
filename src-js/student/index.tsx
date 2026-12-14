@@ -21,7 +21,6 @@ document
 					element.dataset.restRoot || '/wp-json/paper-to-quiz/v1/'
 				}
 				nonce={ element.dataset.nonce || '' }
-				mountElement={ mount }
 			/>
 		);
 	} );

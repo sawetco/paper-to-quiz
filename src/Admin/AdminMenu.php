@@ -27,7 +27,7 @@ final class AdminMenu {
 			'paper_to_quiz_manage_assessments',
 			'paper-to-quiz-exams',
 			array($this, 'render'),
-			'dashicons-welcome-learn-more',
+			'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="black" fill-rule="evenodd" d="M8 8v24c0 14 9 23 23 23 5 0 9-1 13-3l12 5-5-13c3-4 4-8 4-13C55 17 45 8 31 8Zm11 11h12c8 0 13 5 13 12 0 3-1 6-3 8l-11-5 5 10h-4c-7 0-12-5-12-12Z"/></svg>'),
 			26
 		);
 
@@ -91,6 +91,15 @@ final class AdminMenu {
 
 		// These values select an already-authorized SPA view and do not mutate state.
 		$page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : 'paper-to-quiz-exams'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$can_guide = current_user_can('paper_to_quiz_manage_settings') && current_user_can('paper_to_quiz_manage_assessments');
+		$guide = $can_guide ? get_option(Settings::GUIDE_OPTION, 'skipped') : null;
+		$reopen = isset($_GET['setup']) && '1' === $_GET['setup']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+		$focus = $can_guide && $page === 'paper-to-quiz-exams' && ($reopen || in_array($guide, array('welcome', 'catalog', 'classes', 'subjects'), true));
+		$type = $page === 'paper-to-quiz-tests' ? 'test' : 'exam';
+		$offer = in_array($page, array('paper-to-quiz-tests', 'paper-to-quiz-exams'), true)
+			&& empty($_GET['assessment']) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+			&& current_user_can('paper_to_quiz_manage_assessments')
+			&& ! get_user_meta(get_current_user_id(), Settings::tour_key($type), true);
 		wp_add_inline_script(
 			'paper-to-quiz-admin',
 			'window.paperToQuizAdmin=' . wp_json_encode(
@@ -100,11 +109,32 @@ final class AdminMenu {
 					'page'         => $page,
 					'assessmentId' => isset($_GET['assessment']) ? absint($_GET['assessment']) : null, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 					'pluginUrl'    => PAPER_TO_QUIZ_URL,
+					'contentLists' => array(
+						'pages' => current_user_can('edit_pages') ? esc_url_raw(admin_url('edit.php?post_type=page')) : null,
+						'posts' => current_user_can('edit_posts') ? esc_url_raw(admin_url('edit.php')) : null,
+					),
 					'settings'     => Settings::get(),
+					'uploadIssue'  => Settings::upload_issue(),
+					'guide'        => $guide,
+					'adminLocale'  => determine_locale(),
+					'focusGuide'   => $focus && $this->has_no_assessments(),
+					'offerTour'    => $offer && $this->has_no_assessments($type),
 				)
 			) . ';',
 			'before'
 		);
+	}
+
+	/** On a failed lookup keep the ordinary list and editor visible. */
+	private function has_no_assessments(?string $type = null): bool {
+		global $wpdb;
+		$table = $wpdb->prefix . 'paper_to_quiz_assessments';
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One live existence check before showing first-use guidance.
+		$exists = null === $type
+			? $wpdb->get_var($wpdb->prepare('SELECT id FROM %i LIMIT 1', $table))
+			: $wpdb->get_var($wpdb->prepare('SELECT id FROM %i WHERE type = %s AND created_by = %d LIMIT 1', $table, $type, get_current_user_id()));
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		return null === $exists && '' === $wpdb->last_error;
 	}
 
 	public function render(): void {
