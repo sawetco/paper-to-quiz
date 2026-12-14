@@ -13,6 +13,27 @@ soruları doğrudan seçip çevrim içi test veya sınav olarak yayımlamanızı
 OCR kullanmaz. Bu sayede formüller, tablolar, şekiller ve cevap seçenekleri
 bozulmadan, PDF'te nasıl görünüyorsa o şekilde kalır.
 
+## İlk kurulum ve düzenleme
+
+**Sınavlar** ekranında isteğe bağlı kurulumu başlatın. Yalnızca gereken sınıf
+ve dersleri ayrı adımlarda seçin. Kendi adlarınızı virgülle veya satır sonuyla
+ayırarak ekleyin ve **Seçtiklerimi oluştur** düğmesine basın. **Sınav oluşturmayı öğret**
+ile örnek üzerinden ilerleyebilirsiniz. Test veya sınav hazırlarken **Eğitimi
+tekrar göster** seçeneği formunuzu korur. Örnek bilgiler kaydedilmez.
+
+Kendi sınavınızı yayımladıktan sonra **Sayfaya veya yazıya ekle** bölümünde
+**Kısa kodu kopyala** seçeneğini kullanın. Yeni ya da mevcut bir sayfa veya
+yazıya Kısa kod bloğu ekleyip kodu yapıştırın. Sayfayı veya yazıyı yayımlayın
+ya da güncelleyin ve bağlantısını öğrencilere gönderin.
+
+Başlık ve açıklamayı düzenlemek veya henüz gelmemiş bir sonuç açıklama saatini
+başka bir gelecek saate almak puanları ve sıralamayı korur. Bu işlem kapanmış
+sınavı açmaz. Sorular veya puanlar değişirse yeni katılımcılar ayrı grupta
+değerlendirilir. Yeni sürümü aynı bağlantıda yayımlamadan önce değişen
+alanları kontrol edin. Eski bağlantı ve katılımcı listesi korunsun istiyorsanız
+**Ayrı taslak olarak kaydet** seçeneğini kullanın. PDF, sorular ve düzenlemeler
+yeni taslağa aktarılır. Hazır olduğunuzda ayrıca yayımlayıp paylaşabilirsiniz.
+
 ## Neler yapabilirsiniz?
 
 - PDF sayfasında istediğiniz alanı seçerek soru oluşturabilirsiniz.
@@ -40,7 +61,7 @@ anahtarlar veya katılımcı verileri gösterilmez.
 2. Soruları PDF sayfası üzerinde tek tek seçin.
 3. Doğru cevapları, dersleri ve puanları belirleyin.
 4. Ayarları tamamlayıp testi veya sınavı Paper to Quiz içinde yayımlayın.
-5. **Sayfaya veya yazıya ekle** panelinden kısa kodu kopyalayın. Paneli test veya sınav listesinden tekrar açabilirsiniz.
+5. İlk yayında **Sayfaya veya yazıya ekle** bölümünden kısa kodu kopyalayın. Daha sonra test veya sınav listesinde **Kısa kodu kopyala** seçeneğini kullanın.
 6. WordPress’te mevcut bir sayfayı veya yazıyı açın ya da yenisini oluşturun. **Kısa kod** bloğu ekleyip kodu yapıştırın.
 7. Sayfayı veya yazıyı yayımlayın ya da güncelleyin ve bağlantısını öğrencilerinizle paylaşın. Paper to Quiz içeriği otomatik olarak değiştirmez.
 

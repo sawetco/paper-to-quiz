@@ -304,7 +304,7 @@ try {
 		} finally {
 			remove_filter('pre_update_option_paper_to_quiz_settings', $reject);
 		}
-		foreach (array('catalog', 'ready', 'skipped', 'completed') as $step) {
+		foreach (array('catalog', 'classes', 'subjects', 'ready', 'skipped', 'completed') as $step) {
 			$response = paper_to_quiz_rest_request('PUT', $guide_route, array('step' => $step), 1);
 			paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($response) && get_option('paper_to_quiz_onboarding') === $step, 'Setup progress was not saved.');
 		}
@@ -362,6 +362,8 @@ try {
 	$class_data = $class_response->get_data();
 	$class = (int) ($class_data['id'] ?? 0);
 	paper_to_quiz_rest_assert($class > 0 && '#123456' === ($class_data['color'] ?? ''), 'Class color was not persisted.');
+	$renamed = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/admin/classes', array('name' => $class_name, 'id' => $class), $manager);
+	paper_to_quiz_rest_assert('#123456' === (paper_to_quiz_rest_data($renamed)['color'] ?? ''), 'Omitting the retired color field reset a legacy preference.');
 	$duplicate = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/admin/classes', array('name' => $class_name, 'color' => '#123456'), $manager);
 	paper_to_quiz_rest_assert(409 === paper_to_quiz_rest_status($duplicate), 'Duplicate class did not return 409.');
 
@@ -722,6 +724,14 @@ try {
 	paper_to_quiz_rest_assert(is_array($published_row) && 'published' === $published_row['status'] && (int) $published_row['published_revision_id'] === $workflow_revision && empty($published_row['current_draft_revision_id']), 'Workflow publish did not update assessment lifecycle pointers.');
 	paper_to_quiz_rest_assert(is_array($published_revision_row) && 'published' === $published_revision_row['lifecycle'] && ! empty($published_revision_row['published_at']), 'Workflow publish did not publish the revision lifecycle.');
 	paper_to_quiz_rest_assert((int) ($published_data['revision']['id'] ?? 0) === $workflow_revision && 'published' === ($published_data['revision']['lifecycle'] ?? ''), 'Workflow publish response omitted the published revision.');
+	$review_path = '/paper-to-quiz/v1/admin/assessments/' . $workflow_assessment . '/separate-draft';
+	$review_key = $published_data['review']['token'] ?? '';
+	paper_to_quiz_rest_assert(1 === preg_match('/^[a-f0-9]{64}$/', $review_key), 'Missing administrative review token.');
+	$review_request = array('review_token' => $review_key);
+	$denied_copy = paper_to_quiz_rest_request('POST', $review_path, $review_request);
+	paper_to_quiz_rest_assert(in_array(paper_to_quiz_rest_status($denied_copy), array(401, 403), true), 'Guests must not copy a reviewed draft.');
+	paper_to_quiz_rest_assert(400 === paper_to_quiz_rest_status(paper_to_quiz_rest_request('POST', $review_path, array(), $manager)), 'Copy accepted a missing review token.');
+	paper_to_quiz_rest_assert(409 === paper_to_quiz_rest_status(paper_to_quiz_rest_request('POST', $review_path, $review_request, $manager)), 'An already published revision cannot be copied as a working draft.');
 	$immutable_delete = paper_to_quiz_rest_request('DELETE', '/paper-to-quiz/v1/admin/questions/' . $workflow_question, array(), $manager);
 	paper_to_quiz_rest_assert(409 === paper_to_quiz_rest_status($immutable_delete), 'Published question DELETE did not preserve immutable revision state.');
 
@@ -732,6 +742,9 @@ try {
 	$workflow_start = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/assessments/' . $workflow_assessment . '/attempts', array('participant' => array(), 'client' => array()));
 	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($workflow_start) || 201 === paper_to_quiz_rest_status($workflow_start), 'Published workflow attempt start failed.');
 	$workflow_start_data = paper_to_quiz_rest_data($workflow_start);
+	foreach (array($workflow_bootstrap_data, $workflow_start_data) as $student_data) {
+		paper_to_quiz_rest_assert(! isset($student_data['review']) && ! isset($student_data['impact']) && ! str_contains(wp_json_encode($student_data), $review_key), 'A student response disclosed admin review data.');
+	}
 	$workflow_public_id = (string) ($workflow_start_data['public_id'] ?? '');
 	paper_to_quiz_rest_assert(wp_is_uuid($workflow_public_id), 'Published workflow attempt did not return a public ID.');
 	$workflow_attempt = (int) $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . $db->table('attempts') . ' WHERE public_id=%s', $workflow_public_id));

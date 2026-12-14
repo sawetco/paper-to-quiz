@@ -187,7 +187,6 @@ export function App() {
 			: null
 	);
 	const [ share, setShare ] = useState< ShareTarget | null >( null );
-	const shareTrigger = useRef< HTMLButtonElement | null >( null );
 	useEffect( () => {
 		if ( editing ) {
 			setShare( null );
@@ -195,18 +194,22 @@ export function App() {
 	}, [ editing ] );
 	const [ guideClosed, setGuideClosed ] = useState( false );
 	const listHeading = useRef< HTMLHeadingElement >( null );
+	const reopened =
+		new URLSearchParams( location.search ).get( 'setup' ) === '1';
 	const guideStep =
-		new URLSearchParams( location.search ).get( 'setup' ) === '1' &&
-		( config.guide === 'skipped' || config.guide === 'completed' )
+		reopened &&
+		( config.guide === 'skipped' ||
+			config.guide === 'completed' ||
+			config.guide === 'ready' )
 			? 'welcome'
 			: config.guide;
-	const showGuide =
+	const focusedGuide =
+		( config.focusGuide || reopened ) &&
 		config.page === 'paper-to-quiz-exams' &&
 		! guideClosed &&
 		guideStep &&
 		guideStep !== 'skipped' &&
 		guideStep !== 'completed';
-	const focusedGuide = Boolean( showGuide && config.focusGuide );
 	useEffect( () => {
 		if ( guideClosed ) {
 			listHeading.current?.focus();
@@ -347,6 +350,7 @@ export function App() {
 			url.searchParams.get( 'action' ) === 'new' ||
 			url.searchParams.has( 'assessment' )
 		) {
+			url.hash = '';
 			url.searchParams.delete( 'assessment' );
 			url.searchParams.delete( 'from' );
 			url.searchParams.delete( 'action' );
@@ -371,7 +375,10 @@ export function App() {
 	if (
 		editing === 'new' &&
 		! prerequisites.loading &&
-		( ! canCreate || prerequisites.error )
+		( ( ! canCreate &&
+			new URLSearchParams( location.search ).get( 'from' ) !==
+				'setup' ) ||
+			prerequisites.error )
 	) {
 		return (
 			<CreationPrerequisiteGate
@@ -400,7 +407,6 @@ export function App() {
 					onComplete={ ( successMessage, published ) => {
 						closeEditor();
 						if ( published.assessment.status === 'draft' ) {
-							shareTrigger.current = null;
 							setMessage( '' );
 							setShare( {
 								id: Number( published.assessment.id ),
@@ -757,26 +763,23 @@ export function App() {
 		</div>
 	);
 
-	const guidePanel = showGuide && (
-		<SetupGuide
-			initial={ guideStep }
-			focused={ focusedGuide }
-			hasClasses={ prerequisites.hasClasses }
-			hasSubjects={ prerequisites.hasSubjects }
-			loading={ prerequisites.loading }
-			loadError={ prerequisites.error }
-			refresh={ loadPrerequisites }
-			onClose={ () => {
-				setGuideClosed( true );
-				const url = new URL( location.href );
-				url.searchParams.delete( 'setup' );
-				window.history.replaceState( null, '', url );
-			} }
-		/>
-	);
-
 	if ( focusedGuide ) {
-		return <div className="ptq-setup-page">{ guidePanel }</div>;
+		return (
+			<div className="ptq-setup-page">
+				<SetupGuide
+					initial={ guideStep }
+					loading={ prerequisites.loading }
+					loadError={ prerequisites.error }
+					refresh={ loadPrerequisites }
+					onClose={ () => {
+						setGuideClosed( true );
+						const url = new URL( location.href );
+						url.searchParams.delete( 'setup' );
+						window.history.replaceState( null, '', url );
+					} }
+				/>
+			</div>
+		);
 	}
 
 	return (
@@ -806,16 +809,11 @@ export function App() {
 					contentLists={ config.contentLists }
 					onClose={ () => {
 						setShare( null );
-						const trigger = shareTrigger.current;
-						if ( trigger?.isConnected ) {
-							trigger.focus();
-						} else {
-							listHeading.current?.focus();
-						}
+						listHeading.current?.focus();
 					} }
 				/>
 			) }
-			{ guidePanel }
+
 			{ error && (
 				<Notice status="error" onRemove={ () => setError( '' ) }>
 					{ error }
@@ -826,13 +824,12 @@ export function App() {
 					{ message }
 				</Notice>
 			) }
-			{ ! showGuide && prerequisites.error && (
+			{ prerequisites.error && (
 				<Notice status="error" isDismissible={ false }>
 					{ prerequisites.error }
 				</Notice>
 			) }
-			{ ! showGuide &&
-				! prerequisites.loading &&
+			{ ! prerequisites.loading &&
 				! prerequisites.error &&
 				! canCreate && (
 					<PrerequisiteNotice
@@ -1066,29 +1063,6 @@ export function App() {
 													) }
 											</button>
 										</strong>
-										{ item.status === 'published' && (
-											<button
-												type="button"
-												className="button-link ptq-share-open"
-												onClick={ ( event ) => {
-													shareTrigger.current =
-														event.currentTarget;
-													setShare( {
-														id,
-														title: item.title,
-													} );
-												} }
-											>
-												{ __(
-													'Add to a page or post',
-													'paper-to-quiz'
-												) }
-												<span className="screen-reader-text">
-													{ ' ' }
-													{ item.title }
-												</span>
-											</button>
-										) }
 										<div className="row-actions">
 											{ status === 'trash' ? (
 												<>

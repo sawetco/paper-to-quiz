@@ -374,6 +374,9 @@ describe( 'admin results response contracts', () => {
 			).toBeInTheDocument();
 			expect( screen.getByText( 'Record details' ) ).toBeInTheDocument();
 			expect(
+				screen.getByText( /does not record browser/ )
+			).toBeInTheDocument();
+			expect(
 				screen.queryByText( 'Device and connection information' )
 			).not.toBeInTheDocument();
 		}

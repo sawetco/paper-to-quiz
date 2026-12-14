@@ -43,7 +43,6 @@ export function SubjectsPage() {
 function TermsPage( { type }: { type: 'classes' | 'subjects' } ) {
 	const [ list, setList ] = useState( emptyResponse );
 	const [ name, setName ] = useState( '' );
-	const [ color, setColor ] = useState( '' );
 	const [ editingId, setEditingId ] = useState< number | null >( null );
 	const [ selected, setSelected ] = useState< number[] >( [] );
 	const [ searchInput, setSearchInput ] = useState( '' );
@@ -70,15 +69,17 @@ function TermsPage( { type }: { type: 'classes' | 'subjects' } ) {
 		type === 'classes'
 			? _x( 'Classes', 'Term page heading', 'paper-to-quiz' )
 			: _x( 'Subjects', 'Term page heading', 'paper-to-quiz' );
-	const submitAction = editingId
-		? __( 'Update', 'paper-to-quiz' )
-		: __( 'Add', 'paper-to-quiz' );
-	const submitLabel = sprintf(
-		/* translators: 1: First formatted value. 2: Second formatted value. */
-		__( '%1$s %2$s', 'paper-to-quiz' ),
-		submitAction,
-		label
-	);
+	const submitLabel = editingId
+		? sprintf(
+				/* translators: %s: Class or Subject. */
+				__( 'Update %s', 'paper-to-quiz' ),
+				label
+			)
+		: sprintf(
+				/* translators: %s: Class or Subject. */
+				__( 'Add %s', 'paper-to-quiz' ),
+				label
+			);
 
 	useEffect( () => {
 		const controller = new AbortController();
@@ -169,7 +170,6 @@ function TermsPage( { type }: { type: 'classes' | 'subjects' } ) {
 				json: {
 					name: name.trim(),
 					id: editingId || undefined,
-					...( type === 'classes' ? { color } : {} ),
 				},
 			} );
 			setMessage(
@@ -183,7 +183,6 @@ function TermsPage( { type }: { type: 'classes' | 'subjects' } ) {
 				)
 			);
 			setName( '' );
-			setColor( '' );
 			setEditingId( null );
 			setSearchInput( '' );
 			setLoading( true );
@@ -510,67 +509,6 @@ function TermsPage( { type }: { type: 'classes' | 'subjects' } ) {
 										) }
 									</p>
 								</div>
-								{ type === 'classes' && (
-									<div className="form-field">
-										<label htmlFor="ptq-term-color">
-											{ __(
-												'Primary color',
-												'paper-to-quiz'
-											) }
-										</label>
-										<div className="ptq-color-control">
-											<input
-												id="ptq-term-color"
-												name="color"
-												type="color"
-												value={ color || '#1769aa' }
-												disabled={ saving }
-												onChange={ ( event ) =>
-													setColor(
-														event.target.value
-													)
-												}
-											/>
-											<input
-												className="ptq-color-hex"
-												type="text"
-												aria-label={ __(
-													'Color code',
-													'paper-to-quiz'
-												) }
-												value={ color }
-												placeholder="#1769aa"
-												disabled={ saving }
-												maxLength={ 7 }
-												pattern="#[0-9A-Fa-f]{6}"
-												onChange={ ( event ) =>
-													setColor(
-														event.target.value
-													)
-												}
-											/>
-											<button
-												type="button"
-												className="button button-small"
-												disabled={
-													saving || color === ''
-												}
-												onClick={ () => setColor( '' ) }
-											>
-												{ __(
-													'Use default',
-													'paper-to-quiz'
-												) }
-											</button>
-										</div>
-										<p>
-											{ __(
-												'The student interface for exams and tests in this class uses this color. If no color is selected, the default blue is used.',
-												'paper-to-quiz'
-											) }
-										</p>
-									</div>
-								) }
 								<p className="submit">
 									<button
 										type="submit"
@@ -598,7 +536,6 @@ function TermsPage( { type }: { type: 'classes' | 'subjects' } ) {
 											onClick={ () => {
 												setEditingId( null );
 												setName( '' );
-												setColor( '' );
 											} }
 										>
 											{ __( 'Cancel', 'paper-to-quiz' ) }
@@ -765,14 +702,6 @@ function TermsPage( { type }: { type: 'classes' | 'subjects' } ) {
 										<th className="column-primary">
 											{ __( 'Name', 'paper-to-quiz' ) }
 										</th>
-										{ type === 'classes' && (
-											<th className="column-color">
-												{ __(
-													'Color',
-													'paper-to-quiz'
-												) }
-											</th>
-										) }
 										<th className="column-posts">
 											{ __( 'Count', 'paper-to-quiz' ) }
 										</th>
@@ -781,11 +710,7 @@ function TermsPage( { type }: { type: 'classes' | 'subjects' } ) {
 								<tbody>
 									{ list.items.length === 0 && (
 										<tr className="no-items">
-											<td
-												colSpan={
-													type === 'classes' ? 4 : 3
-												}
-											>
+											<td colSpan={ 3 }>
 												{ __(
 													'No records found.',
 													'paper-to-quiz'
@@ -853,10 +778,6 @@ function TermsPage( { type }: { type: 'classes' | 'subjects' } ) {
 																			);
 																			setName(
 																				item.name
-																			);
-																			setColor(
-																				item.color ||
-																					''
 																			);
 																		} }
 																	>
@@ -1059,29 +980,6 @@ function TermsPage( { type }: { type: 'classes' | 'subjects' } ) {
 														) }
 													</div>
 												</td>
-												{ type === 'classes' && (
-													<td className="column-color">
-														<span
-															className="ptq-color-swatch"
-															style={ {
-																backgroundColor:
-																	item.color ||
-																	'#1769aa',
-															} }
-															title={
-																item.color ||
-																__(
-																	'Default blue',
-																	'paper-to-quiz'
-																)
-															}
-														/>
-														<code>
-															{ item.color ||
-																'#1769aa' }
-														</code>
-													</td>
-												) }
 												<td>
 													{ item.usage_count || 0 }
 												</td>

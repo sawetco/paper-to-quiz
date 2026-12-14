@@ -78,6 +78,8 @@ test( 'checks and publishes settings for a public ranked exam without opening th
 	const id = process.env.PTQ_E2E_RANKING_REVIEW;
 	expect( id ).toMatch( /^\d+$/ );
 	await page.goto( '/wp-login.php' );
+	// Wait for Core’s deferred focus before filling either field.
+	await expect( page.locator( '#user_login' ) ).toBeFocused();
 	await page.getByLabel( 'Username or Email Address' ).fill( 'admin' );
 	await page
 		.getByLabel( 'Password', { exact: true } )
@@ -109,33 +111,110 @@ test( 'checks and publishes settings for a public ranked exam without opening th
 	} );
 	await page.goto( url );
 	const original: AssessmentRecord = await ( await originalResponse ).json();
+	const tab = ( name: string ) =>
+		page.getByRole( 'tab', { name, exact: true } );
+	await tab( 'General' ).focus();
+	await page.keyboard.press( 'ArrowRight' );
+	await expect( tab( 'Questions & points' ) ).toBeFocused();
+	await expect( page.locator( '#ptq-total-points' ) ).toBeVisible();
+	await tab( 'Results' ).click();
 	const ranking = page.getByLabel( 'Enable ranking', { exact: true } );
 	const list = page.getByLabel( 'Show participant list', { exact: true } );
 	await expect( ranking ).toBeChecked();
 	await expect( list ).not.toBeChecked();
+	await tab( 'Schedule' ).click();
+	// Restore an accidental change to the exam end, retaining the release correction.
+	const endInput = page.locator( '#ptq-window-end' );
+	const end = await endInput.inputValue();
+	const releaseInput = page.locator( '#ptq-release' );
+	const release = await releaseInput.inputValue();
+	const later = ( stamp: string ) =>
+		new Date( Date.parse( stamp + 'Z' ) + 30 * 60000 )
+			.toISOString()
+			.slice( 0, 16 );
+	await endInput.fill( later( end ) );
+	await releaseInput.fill( later( release ) );
+	await expect( page.locator( '.ptq-time-change' ) ).toHaveCount( 2 );
+	await expect( page.locator( '.ptq-impact' ) ).toContainText(
+		'ranked separately'
+	);
+	await page
+		.getByRole( 'button', { name: 'Restore end time' } )
+		.press( 'Enter' );
+	await expect( endInput ).toHaveValue( end );
+	await expect( releaseInput ).toHaveValue( later( release ) );
+	await expect( page.locator( '.ptq-impact' ) ).toContainText(
+		'Scores and rankings stay together'
+	);
+	await page
+		.getByRole( 'button', { name: 'Save and review', exact: true } )
+		.click();
+	await expect(
+		page.getByRole( 'radio', { name: /Update the current version/ } )
+	).toBeChecked();
+	const correction = page.waitForResponse(
+		( r ) =>
+			r.url().includes( '/publish' ) && r.request().method() === 'POST'
+	);
+	await page.getByRole( 'button', { name: 'Apply changes' } ).click();
+	const responseForCorrection = await correction;
+	expect( responseForCorrection.ok() ).toBe( true );
+	expect( responseForCorrection.request().postDataJSON() ).toMatchObject( {
+		publication_mode: 'current',
+		expected_impact: 'release',
+		review_token: expect.stringMatching( /^[a-f0-9]{64}$/ ),
+	} );
+	const corrected: AssessmentRecord = await responseForCorrection.json();
+	expect( corrected.revision.id ).toBe( original.revision.id );
+	expect( corrected.revision.window_end_utc ).toBe(
+		original.revision.window_end_utc
+	);
+	await expect( page.locator( '.wp-list-table' ) ).toBeVisible();
+	await page.goto( url );
+	await tab( 'Schedule' ).click();
 	await page
 		.getByLabel( 'Access', { exact: true } )
 		.selectOption( 'login_required' );
 	await page
 		.getByLabel( 'Access', { exact: true } )
 		.selectOption( 'guest_allowed' );
+	await tab( 'Results' ).click();
 	await expect( ranking ).toBeChecked();
 	await ranking.uncheck();
 	await expect( list ).not.toBeChecked();
 	await expect( list ).toBeDisabled();
 	await ranking.check();
 	await list.check();
-	await page
-		.getByLabel( 'Show in results', { exact: true } )
-		.selectOption( 'score_only' );
+	const visibility = page.getByLabel( 'Show in results', { exact: true } );
+	await visibility.selectOption( 'hidden' );
+	await expect( visibility ).toHaveAccessibleDescription(
+		/submission receipt only/
+	);
+	await visibility.selectOption( 'detailed' );
+	await expect( visibility ).toHaveAccessibleDescription(
+		/each submitted answer/
+	);
+	await visibility.selectOption( 'score_only' );
+	await expect( visibility ).toHaveAccessibleDescription(
+		/without answer counts/
+	);
 	await expect( list ).not.toBeChecked();
 	await page
 		.getByLabel( 'Show in results', { exact: true } )
 		.selectOption( 'summary' );
+	await expect( visibility ).toHaveAccessibleDescription(
+		/Individual answers stay hidden/
+	);
 	await list.check();
-	const check = page.getByRole( 'button', { name: 'Check', exact: true } );
-	const publish = page.getByRole( 'button', { name: 'Publish new version' } );
+	const check = page.getByRole( 'button', {
+		name: 'Save and review',
+		exact: true,
+	} );
+	const publish = page.getByRole( 'button', {
+		name: 'Publish for new participants',
+	} );
 	const points = page.locator( '#ptq-total-points' );
+	await tab( 'Questions & points' ).click();
 	await points.fill( '90' );
 	await check.click();
 	await expect( publish ).toBeDisabled();
@@ -143,18 +222,35 @@ test( 'checks and publishes settings for a public ranked exam without opening th
 		page.locator( '.ptq-checklist' ).getByText( 'Points total is correct' )
 	).toHaveClass( 'is-invalid' );
 	await page.getByRole( 'button', { name: 'Back', exact: true } ).click();
+	await tab( 'Results' ).click();
 	await expect( ranking ).toBeChecked();
 	await expect( list ).toBeChecked();
+	await tab( 'Schedule' ).click();
 	await expect( page.getByLabel( 'Access', { exact: true } ) ).toHaveValue(
 		'guest_allowed'
 	);
 	await expect(
 		page.getByLabel( 'Result release', { exact: true } )
 	).not.toHaveValue( '' );
+	await tab( 'Questions & points' ).click();
 	await points.fill(
 		String( Number( original.revision.total_points ) / 100 )
 	);
 	await check.click();
+	await expect( publish ).toBeDisabled();
+	await page
+		.getByRole( 'radio', { name: /Save as a separate draft/ } )
+		.check();
+	await expect( page.locator( '.ptq-impact' ) ).toContainText(
+		'The original link, results and participant list stay as they are.'
+	);
+	await expect(
+		page.getByRole( 'button', {
+			name: 'Save as a separate draft',
+			exact: true,
+		} )
+	).toBeEnabled();
+	await page.getByRole( 'radio', { name: /Publish a new version/ } ).check();
 	await expect( publish ).toBeEnabled();
 	const publishResponse = page.waitForResponse(
 		( response ) =>
@@ -180,30 +276,56 @@ test( 'checks and publishes settings for a public ranked exam without opening th
 	);
 	expect( pdfRequests ).toEqual( [] );
 
-	// Republishing keeps the normal list. Teachers can still reopen the handoff.
+	// Republishing leaves a compact copy action, including on small screens.
 	const row = page
 		.getByRole( 'row' )
 		.filter( { hasText: saved.revision.title } )
 		.first();
-	const share = row.getByRole( 'button', { name: /Add to a page or post/ } );
-	await expect( share ).toBeVisible();
-	const panel = page.getByRole( 'region', { name: 'Add to a page or post' } );
-	await expect( panel ).toHaveCount( 0 );
+	await expect(
+		row.getByRole( 'button', { name: /Add to a page or post/ } )
+	).toHaveCount( 0 );
+	const copy = row.getByRole( 'button', { name: /Copy shortcode for/ } );
+	await expect( copy ).toBeVisible();
 	await page.setViewportSize( { width: 320, height: 740 } );
-	await share.press( 'Enter' );
-	await expect( panel.getByRole( 'heading' ) ).toBeFocused();
-	await expect(
-		panel.getByRole( 'link', { name: 'All pages' } )
-	).toHaveAttribute( 'href', /\/edit\.php\?post_type=page$/ );
-	await expect(
-		panel.getByRole( 'link', { name: 'All posts' } )
-	).toHaveAttribute( 'href', /\/edit\.php$/ );
-	await expect( panel.getByRole( 'textbox' ) ).toHaveValue(
-		'[paper_to_quiz id="' + id + '"]'
+	await expect( copy ).toBeVisible();
+	await copy.scrollIntoViewIfNeeded();
+	await expect( copy ).toBeInViewport( { ratio: 1 } );
+	const code = '[paper_to_quiz id="' + id + '"]';
+	await expect( copy ).toContainText( code );
+	await page.evaluate( () => {
+		Object.defineProperty( navigator, 'clipboard', {
+			configurable: true,
+			value: {
+				writeText: async ( text: string ) => {
+					document.body.dataset.clipboard = text;
+				},
+			},
+		} );
+	} );
+	await copy.press( 'Enter' );
+	await expect( copy ).toContainText( 'Copied' );
+	await expect( page.locator( 'body' ) ).toHaveAttribute(
+		'data-clipboard',
+		code
 	);
-	await page.keyboard.press( 'Escape' );
-	await expect( panel ).toHaveCount( 0 );
-	await expect( share ).toBeFocused();
+	await expect( copy ).toContainText( 'Copy shortcode' );
+	await page.evaluate( () => {
+		Object.defineProperty( navigator, 'clipboard', {
+			value: {
+				writeText: async () => {
+					throw new Error( 'Denied' );
+				},
+			},
+		} );
+		document.execCommand = () => false;
+	} );
+	await copy.press( 'Enter' );
+	const manual = row.getByRole( 'textbox' );
+	await expect( manual ).toHaveValue( code );
+	await expect( manual ).toBeFocused();
+	await expect(
+		page.getByRole( 'region', { name: 'Add to a page or post' } )
+	).toHaveCount( 0 );
 } );
 
 test( 'reconnects after a failed opening request and restores the saved exam', async ( {
@@ -376,6 +498,20 @@ test( 'reconnects after a failed opening request and restores the saved exam', a
 	await page.keyboard.press( 'Enter' );
 	await expect( formClose ).toBeFocused();
 	await expect( answerForm ).toHaveAttribute( 'aria-expanded', 'true' );
+	// Native fullscreen exit can consume Escape before a keyboard event reaches WordPress.
+	if ( await page.evaluate( () => Boolean( document.fullscreenElement ) ) ) {
+		await page.evaluate( () => document.exitFullscreen() );
+		await page.getByRole( 'button', { name: 'Return to exam' } ).click();
+		await expect( answerForm ).toHaveAttribute( 'aria-expanded', 'false' );
+		await expect( formClose ).toBeHidden();
+		await answerForm.press( 'Enter' );
+		await expect( formClose ).toBeFocused();
+	}
+	await page.keyboard.press( 'Escape' );
+	await expect( formClose ).toBeHidden();
+	await expect( answerForm ).toBeFocused();
+	await page.keyboard.press( 'Enter' );
+	await expect( formClose ).toBeFocused();
 	await page.keyboard.press( 'Enter' );
 	await expect( formClose ).toBeHidden();
 	await expect( answerForm ).toBeFocused();
@@ -471,6 +607,9 @@ test( 'guest and member submissions respect release, access, masking, search, an
 			runtimeErrors.push( error.message )
 		);
 		// Use the exam's return URL so a subscriber goes straight back to the exam.
+		// Ipsum opts into cross-document transitions but wp-login.php does
+		// not. Exercise the login round trip with reduced motion in Chromium.
+		await memberPage.emulateMedia( { reducedMotion: 'reduce' } );
 		await memberPage.goto( '/?pagename=ptq-e2e-ranking-member' );
 		await memberPage
 			.getByRole( 'link', { name: 'Log in', exact: true } )
@@ -482,6 +621,10 @@ test( 'guest and member submissions respect release, access, masking, search, an
 			.getByLabel( 'Password', { exact: true } )
 			.fill( 'paper-to-quiz-integration' );
 		await memberPage.getByRole( 'button', { name: 'Log In' } ).click();
+		await memberPage
+			.getByRole( 'button', { name: 'Start exam' } )
+			.waitFor();
+		await memberPage.emulateMedia( { reducedMotion: 'no-preference' } );
 		await completeExam( memberPage );
 
 		runRankingFixture( 'release' );
@@ -490,6 +633,37 @@ test( 'guest and member submissions respect release, access, masking, search, an
 		await expect(
 			page.getByRole( 'heading', { name: 'Overall ranking' } )
 		).toBeVisible( { timeout: 30_000 } );
+		// A desktop theme can constrain the shortcode to a tablet-sized column.
+		const tables = page.locator( '.ptq-result-table--metrics' );
+		await expect( tables ).toHaveCount( 2 );
+		const grid = await tables.evaluateAll( ( nodes ) => {
+			const root =
+				nodes[ 0 ].closest< HTMLElement >( '.ptq-student-root' )!;
+			const original = root.style.cssText;
+			try {
+				root.style.setProperty( 'width', '640px', 'important' );
+				root.style.setProperty( 'max-width', 'none', 'important' );
+				return nodes.map( ( table ) => {
+					const cells = Array.from( table.querySelectorAll( 'td' ) );
+					return {
+						labels: cells.every( ( cell ) =>
+							getComputedStyle(
+								cell,
+								'::before'
+							).content.includes( cell.dataset.label! )
+						),
+						rows: new Set( cells.map( ( cell ) => cell.offsetTop ) )
+							.size,
+					};
+				} );
+			} finally {
+				root.style.cssText = original;
+			}
+		} );
+		expect( grid ).toEqual( [
+			{ labels: true, rows: 2 },
+			{ labels: true, rows: 1 },
+		] );
 		await page
 			.getByRole( 'button', { name: 'Ranking', exact: true } )
 			.click();
@@ -524,6 +698,15 @@ test( 'guest and member submissions respect release, access, masking, search, an
 			runtimeErrors.push( error.message )
 		);
 		await visitor.goto( '/?pagename=ptq-e2e-ranking-public' );
+		await expect(
+			visitor.getByText( 'The exam has ended.', { exact: true } )
+		).toHaveCount( 1 );
+		await expect(
+			visitor.getByText( /Your first name, other name initials/ )
+		).toHaveCount( 0 );
+		await expect(
+			visitor.locator( '.ptq-start > button.ptq-primary' )
+		).toHaveCount( 0 );
 		const visitorRanking = visitor.waitForResponse(
 			( response ) =>
 				response

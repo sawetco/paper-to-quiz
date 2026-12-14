@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1544" height="500" viewBox="0 0 772 250">
+<defs>
+ <linearGradient id="mist" x2="1" y2=".35"><stop stop-color="#f7f6ff"/><stop offset="1" stop-color="#dfdcff"/></linearGradient>
+ <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#afa7ea"/></pattern>
+</defs>
+<rect width="772" height="250" fill="url(#mist)"/>
+<path fill="url(#dots)" d="M405 0h367v250H405z"/>
+<g transform="translate(40 46) scale(.22)"><svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#4534ce"/><path fill="white" fill-rule="evenodd" d="M8 8v24c0 14 9 23 23 23 5 0 9-1 13-3l12 5-5-13c3-4 4-8 4-13C55 17 45 8 31 8Zm11 11h12c8 0 13 5 13 12 0 3-1 6-3 8l-11-5 5 10h-4c-7 0-12-5-12-12Z"/></svg>
+</g>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="37" y="159" font-weight="700" font-size="54" fill="#17143c" letter-spacing="-2.6">Paper to Quiz</text>
+<text x="41" y="196" font-size="20" fill="#49476a" letter-spacing="-.25">Turn PDFs into tests and timed exams.</text>
+</g>
+<g transform="rotate(-14 569 164)"><rect x="477" y="51" width="180" height="237" rx="14" fill="#4534ce"/><path stroke="#9892fb" stroke-width="8" stroke-linecap="round" d="M499 78h100m-100 19h121m-121 20h76m-76 40h116m-116 20h102m-102 20h111"/></g>
+<g transform="rotate(9 640 144)">
+<rect x="547" y="28" width="181" height="238" rx="14" fill="#17143c" opacity=".09"/>
+<rect x="542" y="23" width="181" height="238" rx="14" fill="#fff"/>
+<path d="M567 51h98" stroke-width="10" stroke="#24204a" stroke-linecap="round"/>
+<path d="M566 70h130" stroke-width="6" stroke="#d5d3ea" stroke-linecap="round"/>
+<rect x="556" y="126" width="154" height="43" rx="10" fill="#e9e6ff"/>
+<path d="M600 104h79m-79 88h70" stroke-width="8" stroke="#d5d3ea" stroke-linecap="round"/>
+<path d="M600 148h86" stroke-width="8" stroke="#4534ce" stroke-linecap="round"/>
+<g fill="none" stroke-width="2.75" stroke="#aaa7cc"><circle cx="576" cy="104" r="9"/><circle cx="576" cy="192" r="9"/></g>
+<circle cx="576" cy="148" r="11" fill="#4534ce"/><path fill="none" stroke-width="2.5" stroke="white" stroke-linecap="round" stroke-linejoin="round" d="m571 148 4 4 6-8"/>
+</g><path d="M491 9q3 26 28 28-25 2-28 28-3-26-28-28 25-2 28-28" fill="#ffb62e"/></svg>

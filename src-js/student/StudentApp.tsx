@@ -50,7 +50,6 @@ type Bootstrap = {
 	title: string;
 	description: string;
 	class_name?: string;
-	class_color?: string;
 	access_mode: 'guest_allowed' | 'login_required';
 	question_count: number;
 	duration_seconds?: number;
@@ -86,7 +85,6 @@ type Attempt = {
 	server_time: string;
 	title: string;
 	class_name?: string;
-	class_color?: string;
 	options: string[];
 	feedback_timing: 'never' | 'immediate' | 'after_submit' | 'scheduled';
 	questions: AttemptQuestion[];
@@ -178,12 +176,10 @@ export function StudentApp( {
 	assessmentId,
 	restRoot,
 	nonce,
-	mountElement,
 }: {
 	assessmentId: number;
 	restRoot: string;
 	nonce: string;
-	mountElement: HTMLElement;
 } ) {
 	const [ bootstrap, setBootstrap ] = useState< Bootstrap | null >( null );
 	const [ attempt, setAttempt ] = useState< Attempt | null >( null );
@@ -229,10 +225,20 @@ export function StudentApp( {
 	}, [] );
 
 	useEffect( () => {
-		if ( drawerOpen ) {
-			closeDrawerButton.current?.focus( { preventScroll: true } );
+		if ( ! drawerOpen || finishOpen ) {
+			return;
 		}
-	}, [ drawerOpen ] );
+		closeDrawerButton.current?.focus( { preventScroll: true } );
+		function onEscape( event: KeyboardEvent ) {
+			if ( event.key === 'Escape' && ! event.defaultPrevented ) {
+				event.preventDefault();
+				setDrawerOpen( false );
+				openDrawerButton.current?.focus( { preventScroll: true } );
+			}
+		}
+		document.addEventListener( 'keydown', onEscape );
+		return () => document.removeEventListener( 'keydown', onEscape );
+	}, [ drawerOpen, finishOpen ] );
 
 	function closeDrawer() {
 		setDrawerOpen( false );
@@ -253,15 +259,6 @@ export function StudentApp( {
 			setStorageUnavailable( true );
 		}
 	}, [] );
-
-	useEffect( () => {
-		const classColor = attempt?.class_color || bootstrap?.class_color || '';
-		if ( /^#[0-9a-f]{6}$/i.test( classColor ) ) {
-			mountElement.style.setProperty( '--ptq-primary', classColor );
-		} else {
-			mountElement.style.removeProperty( '--ptq-primary' );
-		}
-	}, [ attempt?.class_color, bootstrap?.class_color, mountElement ] );
 
 	useEffect( () => {
 		if (
@@ -434,6 +431,8 @@ export function StudentApp( {
 			}
 			if ( nativeFullscreenWasActive.current ) {
 				nativeFullscreenWasActive.current = false;
+				// WebKit may reserve Escape for native fullscreen and skip the drawer key handler.
+				setDrawerOpen( false );
 				setFocusMode( false );
 			}
 		};
@@ -1088,9 +1087,7 @@ export function StudentApp( {
 		const scheduleLocked = bootstrap.schedule.state !== 'open';
 		const scheduleStatus = scheduleStatusLabel( bootstrap.schedule.state );
 		let startButtonLabel: React.ReactNode = content.start;
-		if ( bootstrap.schedule.state === 'ended' ) {
-			startButtonLabel = __( 'The exam has ended.', 'paper-to-quiz' );
-		}
+		const ended = bootstrap.schedule.state === 'ended';
 		if ( bootstrap.schedule.state === 'scheduled' ) {
 			startButtonLabel =
 				startsIn !== null
@@ -1116,7 +1113,12 @@ export function StudentApp( {
 					</span>
 					<h2>{ bootstrap.title }</h2>
 				</header>
-				{ bootstrap.description && (
+				{ ended && (
+					<p className="ptq-closed" role="status">
+						{ scheduleStatus }
+					</p>
+				) }
+				{ ! ended && bootstrap.description && (
 					<div
 						className="ptq-description"
 						dangerouslySetInnerHTML={ {
@@ -1124,32 +1126,37 @@ export function StudentApp( {
 						} }
 					/>
 				) }
-				<ul className="ptq-start__facts">
-					<li>
-						<strong>
-							{ sprintf(
-								/* translators: %d: Number of questions. */
-								_n(
-									'%d question',
-									'%d questions',
-									bootstrap.question_count,
-									'paper-to-quiz'
-								),
-								bootstrap.question_count
-							) }
-						</strong>
-					</li>
-					<li>
-						<strong>{ startDurationLabel( bootstrap ) }</strong>
-					</li>
-					<li>
-						<strong>
-							{ bootstrap.access_mode === 'login_required'
-								? __( 'Membership required', 'paper-to-quiz' )
-								: __( 'No login needed', 'paper-to-quiz' ) }
-						</strong>
-					</li>
-				</ul>
+				{ ! ended && (
+					<ul className="ptq-start__facts">
+						<li>
+							<strong>
+								{ sprintf(
+									/* translators: %d: Number of questions. */
+									_n(
+										'%d question',
+										'%d questions',
+										bootstrap.question_count,
+										'paper-to-quiz'
+									),
+									bootstrap.question_count
+								) }
+							</strong>
+						</li>
+						<li>
+							<strong>{ startDurationLabel( bootstrap ) }</strong>
+						</li>
+						<li>
+							<strong>
+								{ bootstrap.access_mode === 'login_required'
+									? __(
+											'Membership required',
+											'paper-to-quiz'
+										)
+									: __( 'No login needed', 'paper-to-quiz' ) }
+							</strong>
+						</li>
+					</ul>
+				) }
 				{ ! scheduleLocked && (
 					<p className="ptq-start__hint">
 						{ bootstrap.duration_seconds
@@ -1188,7 +1195,9 @@ export function StudentApp( {
 											'paper-to-quiz'
 										) }
 									</strong>
-									<span>{ scheduleStatus }</span>
+									{ ! ended && (
+										<span>{ scheduleStatus }</span>
+									) }
 								</div>
 							</div>
 							<dl>
@@ -1387,8 +1396,8 @@ export function StudentApp( {
 							} ) }
 						</div>
 					) }
-				{ bootstrap.ranking_list_enabled && (
-					<p className="ptq-notice">
+				{ ! scheduleLocked && bootstrap.ranking_list_enabled && (
+					<p className="ptq-disclosure">
 						{ bootstrap.access_mode === 'guest_allowed'
 							? __(
 									'Your first name, other name initials, score, and duration will be visible to everyone in the participant list after results are released.',
@@ -1407,14 +1416,16 @@ export function StudentApp( {
 						nonce={ nonce }
 					/>
 				) }
-				<button
-					type="button"
-					className="ptq-primary"
-					disabled={ starting || scheduleLocked }
-					onClick={ () => void start() }
-				>
-					{ startButtonLabel }
-				</button>
+				{ ! ended && (
+					<button
+						type="button"
+						className="ptq-primary"
+						disabled={ starting || scheduleLocked }
+						onClick={ () => void start() }
+					>
+						{ startButtonLabel }
+					</button>
+				) }
 			</section>
 		);
 	}
@@ -1512,21 +1523,19 @@ export function StudentApp( {
 					<h2>{ attempt.title }</h2>
 				</div>
 				<div className="ptq-exam__tools">
-					<div
-						className={ `ptq-timer ${
-							remaining !== null && remaining <= 60
-								? 'is-critical'
-								: ''
-						}` }
-						role="timer"
-					>
-						<span>{ __( 'Time remaining', 'paper-to-quiz' ) }</span>
-						<strong>
-							{ remaining === null
-								? __( 'Unlimited', 'paper-to-quiz' )
-								: formatTime( remaining ) }
-						</strong>
-					</div>
+					{ remaining !== null && (
+						<div
+							className={ `ptq-timer ${
+								remaining <= 60 ? 'is-critical' : ''
+							}` }
+							role="timer"
+						>
+							<span>
+								{ __( 'Time remaining', 'paper-to-quiz' ) }
+							</span>
+							<strong>{ formatTime( remaining ) }</strong>
+						</div>
+					) }
 					<button
 						type="button"
 						className="ptq-exit-focus"
@@ -1697,13 +1706,28 @@ export function StudentApp( {
 						<button
 							type="button"
 							className="ptq-clear-answer"
+							aria-label={ __( 'Clear', 'paper-to-quiz' ) }
+							title={ __( 'Clear', 'paper-to-quiz' ) }
 							disabled={
 								answersLocked ||
 								! answers[ question.id ]?.option
 							}
 							onClick={ () => void choose( question.id, null ) }
 						>
-							{ __( 'Clear', 'paper-to-quiz' ) }
+							<svg
+								aria-hidden="true"
+								width="19"
+								height="19"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.8"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							>
+								<path d="M9 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-7-7zM12 9l6 6m0-6-6 6" />
+							</svg>
+							<span>{ __( 'Clear', 'paper-to-quiz' ) }</span>
 						</button>
 					</div>
 					{ attempt.feedback_timing === 'immediate' &&
@@ -1986,10 +2010,10 @@ function QuestionImage( {
 		<img
 			src={ url }
 			alt={
-				question.altText ||
+				question.altText?.trim() ||
 				sprintf(
 					/* translators: %d: Question number. */
-					__( 'Question %d image', 'paper-to-quiz' ),
+					__( 'Question %d', 'paper-to-quiz' ),
 					question.ordinal
 				)
 			}
@@ -2060,23 +2084,23 @@ function ResultView( {
 			<section className="ptq-result">
 				<span className="ptq-result__icon">✓</span>
 				<h2>{ __( 'Your answers were saved', 'paper-to-quiz' ) }</h2>
-				<p>
-					{ __(
-						'Results have not been released yet.',
-						'paper-to-quiz'
-					) }{ ' ' }
-					{ result.release_at
+				<p role="status">
+					{ result.release_pending && result.release_at
 						? sprintf(
-								/* translators: %s: Result release date and time. */
+								/* translators: %s: Local date and time of the scheduled release. */
 								__(
-									'You can view them on %s.',
+									'Results will be available on %s. This page will refresh automatically.',
 									'paper-to-quiz'
 								),
 								new Date( result.release_at ).toLocaleString(
-									'tr-TR'
+									document.documentElement.lang || undefined,
+									{ dateStyle: 'medium', timeStyle: 'short' }
 								)
 							)
-						: '' }
+						: __(
+								'Scores are not displayed for this activity.',
+								'paper-to-quiz'
+							) }
 				</p>
 				{ result.can_retry && (
 					<button
@@ -2196,56 +2220,47 @@ function ResultView( {
 								'paper-to-quiz'
 							) }
 						</h3>
-						<table className="ptq-result-table ptq-result-table--info">
-							<tbody>
-								<tr>
-									<th scope="row">
-										{ __( 'Participant', 'paper-to-quiz' ) }
-									</th>
-									<td>{ documentData.participant_name }</td>
-									<th scope="row">
-										{ __( 'Class', 'paper-to-quiz' ) }
-									</th>
-									<td>
-										{ documentData.class_section ||
-											documentData.class_name ||
-											'—' }
-									</td>
-								</tr>
-								<tr>
-									<th scope="row">
-										{ __( 'School', 'paper-to-quiz' ) }
-									</th>
-									<td>{ documentData.school || '—' }</td>
-									<th scope="row">
-										{ __(
-											'Submission date',
-											'paper-to-quiz'
-										) }
-									</th>
-									<td>
-										{ documentData.submitted_at || '—' }
-									</td>
-								</tr>
-								{ documentData.duration_seconds !== null &&
-									documentData.duration_seconds !==
-										undefined && (
-										<tr>
-											<th scope="row">
-												{ __(
-													'Duration',
-													'paper-to-quiz'
-												) }
-											</th>
-											<td colSpan={ 3 }>
-												{ formatResultDuration(
-													documentData.duration_seconds
-												) }
-											</td>
-										</tr>
-									) }
-							</tbody>
-						</table>
+						<dl className="ptq-report-facts">
+							{ [
+								[
+									__( 'Participant', 'paper-to-quiz' ),
+									documentData.participant_name ===
+									__( 'Participant', 'paper-to-quiz' )
+										? ''
+										: documentData.participant_name,
+								],
+								[
+									__( 'Class', 'paper-to-quiz' ),
+									documentData.class_section ||
+										documentData.class_name,
+								],
+								[
+									__( 'School', 'paper-to-quiz' ),
+									documentData.school,
+								],
+								[
+									__( 'Submission date', 'paper-to-quiz' ),
+									documentData.submitted_at,
+								],
+								[
+									__( 'Duration', 'paper-to-quiz' ),
+									documentData.duration_seconds === null ||
+									documentData.duration_seconds === undefined
+										? ''
+										: formatResultDuration(
+												documentData.duration_seconds
+											),
+								],
+							].map(
+								( [ label, value ] ) =>
+									value && (
+										<div key={ label }>
+											<dt>{ label }</dt>
+											<dd>{ value }</dd>
+										</div>
+									)
+							) }
+						</dl>
 					</div>
 				) }
 				{ result.ranking && (

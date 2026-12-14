@@ -41,6 +41,13 @@ export function ShortcodeCopy( {
 		'idle' | 'busy' | 'copied' | 'manual'
 	>( 'idle' );
 	const manual = state === 'manual';
+	const copied = state === 'copied';
+	useEffect( () => {
+		if ( copied ) {
+			const reset = window.setTimeout( () => setState( 'idle' ), 2000 );
+			return () => window.clearTimeout( reset );
+		}
+	}, [ copied ] );
 
 	useEffect( () => {
 		if ( manual ) {
@@ -77,9 +84,7 @@ export function ShortcodeCopy( {
 			<button
 				type="button"
 				className={
-					compact && ! manual
-						? 'ptq-shortcode-copy'
-						: 'button button-primary'
+					compact ? 'ptq-shortcode-copy' : 'button button-primary'
 				}
 				aria-label={ sprintf(
 					/* translators: %s: Assessment title. */
@@ -87,15 +92,28 @@ export function ShortcodeCopy( {
 					title
 				) }
 				aria-disabled={ state === 'busy' }
+				data-copied={ copied }
 				onClick={ copy }
 			>
-				{ compact && ! manual ? (
-					<code>{ code }</code>
-				) : (
-					__( 'Copy shortcode', 'paper-to-quiz' )
-				) }
+				{ compact && ! manual && <code>{ code }</code> }
+				<span
+					className="ptq-copy-label"
+					key={ copied ? 'done' : 'copy' }
+				>
+					<span
+						className={
+							copied
+								? 'dashicons dashicons-yes'
+								: 'dashicons dashicons-admin-page'
+						}
+						aria-hidden="true"
+					/>
+					{ copied
+						? __( 'Copied', 'paper-to-quiz' )
+						: __( 'Copy shortcode', 'paper-to-quiz' ) }
+				</span>
 			</button>
-			<div role="status">
+			<div role="status" className="screen-reader-text">
 				{ state === 'copied' &&
 					__(
 						'Shortcode copied to the clipboard.',

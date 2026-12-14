@@ -1,6 +1,12 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from '@testing-library/react';
 import { SharePanel, ShortcodeCopy } from './Shortcode';
 
 jest.mock( '@wordpress/element', () => jest.requireActual( 'react' ) );
@@ -131,4 +137,25 @@ it.each( [
 	expect( link ).toHaveAccessibleName( label );
 	expect( link ).toHaveAttribute( 'href', pages || posts );
 	expect( screen.queryByText( /site editor/ ) ).not.toBeInTheDocument();
+} );
+
+it( 'returns to the copy label after two seconds without opening instructions', async () => {
+	jest.useFakeTimers();
+	try {
+		setClipboard( jest.fn().mockResolvedValue( undefined ) );
+		render( <ShortcodeCopy { ...target } compact /> );
+		await act( async () => {
+			fireEvent.click( screen.getByRole( 'button' ) );
+		} );
+		expect( screen.getByText( 'Copied' ) ).toBeInTheDocument();
+		expect( screen.getByText( code ) ).toBeInTheDocument();
+		act( () => {
+			jest.advanceTimersByTime( 2000 );
+		} );
+		expect( screen.getByText( 'Copy shortcode' ) ).toBeInTheDocument();
+		expect( screen.getByRole( 'status' ) ).toBeEmptyDOMElement();
+		expect( screen.queryByRole( 'heading' ) ).toBeNull();
+	} finally {
+		jest.useRealTimers();
+	}
 } );

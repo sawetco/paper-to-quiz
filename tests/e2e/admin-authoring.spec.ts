@@ -74,6 +74,8 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 	);
 
 	await page.goto( '/wp-login.php' );
+	// Wait for Core’s deferred focus before filling either field.
+	await expect( page.locator( '#user_login' ) ).toBeFocused();
 	await page.getByLabel( 'Username or Email Address' ).fill( 'admin' );
 	await page
 		.getByLabel( 'Password', { exact: true } )
@@ -95,9 +97,10 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 		page.getByRole( 'heading', { name: 'PTQ E2E Synthetic Fixture' } )
 	).toBeVisible();
 	await expect(
-		page.getByRole( 'button', { name: 'Check', exact: true } )
+		page.getByRole( 'button', { name: 'Save and review', exact: true } )
 	).toHaveCount( 0 );
-	await page.getByRole( 'button', { name: 'Save and continue' } ).click();
+	await page.getByRole( 'tab', { name: 'Questions & points' } ).click();
+	await page.getByRole( 'button', { name: 'Save and edit PDF' } ).click();
 	await page.getByRole( 'button', { name: 'Select questions' } ).click();
 
 	await expect(
@@ -145,7 +148,7 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 	expect( savedQuestionIds ).toHaveLength( 2 );
 	expect( new Set( savedQuestionIds ).size ).toBe( 2 );
 	expect( orderPuts ).toEqual( [ savedQuestionIds ] );
-	const thumbnail = page.getByRole( 'img', { name: '1. soru' } );
+	const thumbnail = page.getByRole( 'img', { name: 'Question 1' } );
 	await expect( thumbnail ).toBeVisible( { timeout: saveTimeout } );
 	await expect
 		.poll( () =>
@@ -241,11 +244,23 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 			changedIndicators.map( ( indicator ) => unfocused[ indicator ] )
 		);
 	await page.keyboard.press( 'Tab' );
+	const disclosure = page
+		.locator( '.ptq-answer-row__description summary' )
+		.first();
+	await expect( disclosure ).toBeFocused();
+	await expect(
+		page.locator( '.ptq-answer-row textarea:visible' )
+	).toHaveCount( 0 );
+	await disclosure.press( 'Enter' );
+	await page.keyboard.press( 'Tab' );
 	const description = page.getByRole( 'textbox', {
 		name: 'Image description for question 1 (optional)',
 	} );
 	await expect( description ).toBeFocused();
+	await expect( description ).toHaveAttribute( 'placeholder', 'Question 1' );
 	await page.keyboard.type( 'A row of three dots.' );
+	await disclosure.press( 'Enter' );
+	await expect( description ).toBeHidden();
 	await answersA.nth( 1 ).check();
 
 	const savedDescription = page.waitForResponse(
@@ -263,7 +278,8 @@ test( 'loads settings and saves a PDF crop and keyboard-selected answer', async 
 	).toBeVisible( { timeout: saveTimeout } );
 
 	await page.reload();
-	await page.getByRole( 'button', { name: 'Save and continue' } ).click();
+	await page.getByRole( 'tab', { name: 'Questions & points' } ).click();
+	await page.getByRole( 'button', { name: 'Save and edit PDF' } ).click();
 	await page.getByRole( 'button', { name: 'Select questions' } ).click();
 	await expect( stage ).toBeVisible( { timeout: 60_000 } );
 	await expect(

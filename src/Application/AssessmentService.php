@@ -444,7 +444,7 @@ final class AssessmentService {
 				}
 				$payload = $this->normalize_payload_for_type($payload, $type);
 				$data    = $this->revision_payload($payload);
-				unset($data['assessment_id'], $data['revision_no'], $data['lifecycle'], $data['created_at']);
+				unset($data['assessment_id'], $data['revision_no'], $data['lifecycle'], $data['created_at'], $data['retention_days']);
 
 				$revision_write = $this->db->write(
 					'revision_save',
@@ -940,13 +940,108 @@ final class AssessmentService {
 		return true;
 	}
 
+	public function edit_impact(array $record): string {
+		return $this->edit_review($record)['impact'];
+	}
+
+	/** Compare the saved working copy to the publication, not to the last save. */
+	public function edit_review(array $record): array {
+		$published = null;
+		$impact = 'first';
+		$now = current_time('mysql', true);
+		if (! empty($record['assessment']['published_revision_id'])) {
+			$impact = 'unchanged';
+			if ('published' !== $record['revision']['lifecycle']) {
+				$published = $this->get((int) $record['assessment']['id'], true);
+				if (! $published || (int) $published['revision']['id'] !== (int) $record['assessment']['published_revision_id']) {
+					throw new \RuntimeException('Missing publication.');
+				}
+				$impact = EditImpact::compare($published, $record, $now);
+			}
+		}
+		return array(
+			'impact' => $impact,
+			'token' => EditImpact::token($record, $published),
+			'changes' => $published ? EditImpact::changes($published, $record) : array(),
+			'published' => $published['revision'] ?? null,
+			'server_time' => $now,
+		);
+	}
+
+	private function review_changed(): \WP_Error {
+		return new \WP_Error('paper_to_quiz_review_changed', __('Changes have been made since your review. Reload and check again.', 'paper-to-quiz'), array('status' => 409));
+	}
+
+	/** Under the assessment lock, retire only an unattempted draft with another owner for every asset. */
+	private function finish_working_copy(array $record, string $impact): void {
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Locked working copy and reference counts require transactional reads and writes.
+		$wpdb = $this->db->wpdb();
+		$draft = $record['revision'];
+		$id = (int) $draft['id'];
+		$published = (int) $record['assessment']['published_revision_id'];
+		$count = $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE revision_id = %d', $this->db->table('attempts'), $id));
+		if (null === $count || 0 !== (int) $count || 'published' !== $record['assessment']['status']) {
+			throw new \RuntimeException('Unsafe working copy.');
+		}
+		if (in_array($impact, array('details', 'release'), true)) {
+			$changes = array('title' => $draft['title'], 'description' => $draft['description']);
+			if ('release' === $impact) {
+				$changes['results_release_at_utc'] = $draft['results_release_at_utc'];
+			}
+			if (1 !== $wpdb->update($this->db->table('revisions'), $changes, array('id' => $published, 'assessment_id' => $draft['assessment_id'], 'lifecycle' => 'published'))) {
+				throw new \RuntimeException('Correction failed.');
+			}
+		}
+		$references = array($draft['source_asset_id']);
+		foreach ($record['questions'] as $question) {
+			$references[] = $question['main_asset_id'];
+			$references[] = $question['thumb_asset_id'];
+		}
+		// Never invoke a final-file delete in a rollbackable transaction.
+		foreach (array_count_values(array_map('intval', $references)) as $asset => $copies) {
+			if ($asset && 1 !== $wpdb->query($wpdb->prepare('UPDATE %i SET ref_count = ref_count - %d WHERE id = %d AND ref_count > %d', $this->db->table('assets'), $copies, $asset, $copies))) {
+				throw new \RuntimeException('Shared file reference update failed.');
+			}
+		}
+		if (count($record['questions']) !== $wpdb->delete($this->db->table('questions'), array('revision_id' => $id))
+			|| 1 !== $wpdb->delete($this->db->table('revisions'), array('id' => $id, 'lifecycle' => 'draft'))
+			|| 1 !== $wpdb->update($this->db->table('assessments'), array('current_draft_revision_id' => null, 'updated_at' => current_time('mysql', true)), array('id' => $draft['assessment_id'], 'published_revision_id' => $published, 'current_draft_revision_id' => $id, 'status' => 'published'))) {
+			throw new \RuntimeException('Working copy cleanup failed.');
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
+	}
+
 	public function publish(int $assessment_id): array|\WP_Error {
+		return $this->publish_reviewed($assessment_id, '');
+	}
+
+	public function publish_reviewed(int $assessment_id, string $expected_impact, string $review_token = '', string $mode = ''): array|\WP_Error {
 		try {
 			$this->db->begin();
 			$record = $this->lock_current_draft($assessment_id);
 			if (is_wp_error($record)) {
 				$this->db->rollback();
 				return $record;
+			}
+
+			$review = $this->edit_review($record);
+			$impact = $review['impact'];
+			$allowed_mode = 'new_group' === $impact ? 'new_group' : 'current';
+			if (($expected_impact && $impact !== $expected_impact)
+				|| ('' !== $mode && ($mode !== $allowed_mode || '' === $review_token || 'first' === $impact))
+				|| ('' !== $review_token && ! hash_equals($review['token'], $review_token))
+				|| ! in_array($record['assessment']['status'], array('draft', 'published'), true)) {
+				$this->db->rollback();
+				return $this->review_changed();
+			}
+			if ('invalid_release' === $impact) {
+				$this->db->rollback();
+				return new \WP_Error('paper_to_quiz_invalid_release', __('Only a pending release can be rescheduled. Choose a future time at or after the exam ends.', 'paper-to-quiz'), array('status' => 422));
+			}
+			if (in_array($impact, array('details', 'release', 'unchanged'), true)) {
+				$this->finish_working_copy($record, $impact);
+				$this->db->commit();
+				return $this->get($assessment_id, true) ?: array();
 			}
 
 			$errors = $this->validate_publish($record);
@@ -1004,6 +1099,69 @@ final class AssessmentService {
 		/** @var int $revision_id */
 		do_action('paper_to_quiz_assessment_published', $assessment_id, $revision_id); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Public API required by the plugin contract.
 		return $this->get($assessment_id, true) ?: array();
+	}
+
+	/** Turn the reviewed changes into an independent draft. No publication hook or attempt moves. */
+	public function separate_draft(int $assessment_id, int $user_id, string $token): array|\WP_Error {
+		try {
+			$this->db->begin();
+			$record = $this->lock_current_draft($assessment_id);
+			if (is_wp_error($record)) {
+				$this->db->rollback();
+				return $record;
+			}
+			$review = $this->edit_review($record);
+			if ('published' !== $record['assessment']['status'] || ! $review['published']
+				|| ! in_array($review['impact'], array('details', 'release', 'new_group'), true)
+				|| ! hash_equals($review['token'], $token)) {
+				$this->db->rollback();
+				return $this->review_changed();
+			}
+			$wpdb = $this->db->wpdb();
+			$now = current_time('mysql', true);
+			$inserted = $this->db->write(
+				'assessment_separate_draft',
+				fn (): int|false => $this->db->wpdb()->insert($this->db->table('assessments'), array(
+					'type' => $record['assessment']['type'],
+					'status' => 'draft',
+					'created_by' => $user_id,
+					'updated_by' => $user_id,
+					'created_at' => $now,
+					'updated_at' => $now,
+				))
+			);
+			$new_id = (int) $wpdb->insert_id;
+			if (1 !== $inserted || $new_id < 1) {
+				throw new \RuntimeException('Draft insert failed.');
+			}
+			$new_revision = $this->copy_revision($record, $new_id, 1);
+			$updated = $this->db->write(
+				'separate_draft_pointer',
+				fn (): int|false => $this->db->wpdb()->update(
+					$this->db->table('assessments'),
+					array('current_draft_revision_id' => $new_revision),
+					array('id' => $new_id, 'status' => 'draft')
+				)
+			);
+			if (1 !== $updated) {
+				throw new \RuntimeException('Draft pointer update failed.');
+			}
+			$this->finish_working_copy($record, 'separate');
+			$copy = $this->get($new_id);
+			if (! $copy || count($copy['questions']) !== count($record['questions'])) {
+				throw new \RuntimeException('Draft copy incomplete.');
+			}
+			$this->db->commit();
+			return $copy;
+		} catch (\Throwable $error) {
+			$this->db->rollback();
+			return OperationalErrorReporter::report(
+				'paper_to_quiz_separate_failed',
+				$error,
+				__('The separate draft could not be saved. Review the original and try again.', 'paper-to-quiz'),
+				500
+			);
+		}
 	}
 
 	public function duplicate(int $assessment_id, int $user_id): array|\WP_Error {
@@ -1184,58 +1342,7 @@ final class AssessmentService {
 				throw new \RuntimeException(__('The published revision changed. Refresh the page and try again.', 'paper-to-quiz'));
 			}
 
-			$data = array();
-			foreach (self::REVISION_COLUMNS as $column) {
-				if (array_key_exists($column, $source)) {
-					$data[$column] = $source[$column];
-				}
-			}
-			$data['revision_no']  = (int) $source['revision_no'] + 1;
-			$data['lifecycle']    = 'draft';
-			$data['created_at']   = current_time('mysql', true);
-			$data['published_at'] = null;
-			unset($data['id'], $data['options'], $data['participant_fields']);
-			if (false === $this->db->wpdb()->insert($this->db->table('revisions'), $data)) {
-				throw new \RuntimeException(__('The draft revision could not be created.', 'paper-to-quiz'));
-			}
-			$new_revision_id = (int) $this->db->wpdb()->insert_id;
-			$this->retain_asset_or_throw((int) $source['source_asset_id']);
-
-			$question_columns = array(
-				'client_key',
-				'ordinal',
-				'source_page',
-				'crop_x',
-				'crop_y',
-				'crop_width',
-				'crop_height',
-				'source_rotation',
-				'main_asset_id',
-				'thumb_asset_id',
-				'subject_id',
-				'alt_text',
-				'correct_option',
-				'points',
-				'created_at',
-				'updated_at',
-			);
-			foreach ($record['questions'] as $question) {
-				$copy = array('revision_id' => $new_revision_id);
-				foreach ($question_columns as $column) {
-					if (array_key_exists($column, $question)) {
-						$copy[$column] = $question[$column];
-					}
-				}
-				if (empty($copy['client_key'])) {
-					$copy['client_key'] = wp_generate_uuid4();
-				}
-				if (false === $this->db->wpdb()->insert($this->db->table('questions'), $copy)) {
-					throw new \RuntimeException(__('Published questions could not be copied to the draft.', 'paper-to-quiz'));
-				}
-				$this->retain_asset_or_throw((int) $question['main_asset_id']);
-				$this->retain_asset_or_throw((int) $question['thumb_asset_id']);
-			}
-
+			$new_revision_id = $this->copy_revision($record, $assessment_id, (int) $source['revision_no'] + 1);
 			if (1 !== $this->db->wpdb()->update(
 				$this->db->table('assessments'),
 				array('current_draft_revision_id' => $new_revision_id, 'status' => 'published'),
@@ -1256,6 +1363,65 @@ final class AssessmentService {
 				500
 			);
 		}
+	}
+
+	/** Caller holds the assessment lock and the transaction. */
+	private function copy_revision(array $record, int $assessment_id, int $number): int {
+		$source = $record['revision'];
+		$data = array();
+		foreach (self::REVISION_COLUMNS as $column) {
+			if (array_key_exists($column, $source)) {
+				$data[$column] = $source[$column];
+			}
+		}
+		$data['assessment_id'] = $assessment_id;
+		$data['revision_no'] = $number;
+		$data['lifecycle']    = 'draft';
+		$data['created_at']   = current_time('mysql', true);
+		$data['published_at'] = null;
+		unset($data['id'], $data['options'], $data['participant_fields']);
+		if (false === $this->db->wpdb()->insert($this->db->table('revisions'), $data)) {
+			throw new \RuntimeException('Draft revision insert failed.');
+		}
+		$new_revision_id = (int) $this->db->wpdb()->insert_id;
+		$this->retain_asset_or_throw((int) $source['source_asset_id']);
+
+		$question_columns = array(
+			'client_key',
+			'ordinal',
+			'source_page',
+			'crop_x',
+			'crop_y',
+			'crop_width',
+			'crop_height',
+			'source_rotation',
+			'main_asset_id',
+			'thumb_asset_id',
+			'subject_id',
+			'alt_text',
+			'correct_option',
+			'points',
+			'created_at',
+			'updated_at',
+		);
+		foreach ($record['questions'] as $question) {
+			$copy = array('revision_id' => $new_revision_id);
+			foreach ($question_columns as $column) {
+				if (array_key_exists($column, $question)) {
+					$copy[$column] = $question[$column];
+				}
+			}
+			if (empty($copy['client_key'])) {
+				$copy['client_key'] = wp_generate_uuid4();
+			}
+			if (false === $this->db->wpdb()->insert($this->db->table('questions'), $copy)) {
+				throw new \RuntimeException('Draft question insert failed.');
+			}
+			$this->retain_asset_or_throw((int) $question['main_asset_id']);
+			$this->retain_asset_or_throw((int) $question['thumb_asset_id']);
+		}
+
+		return $new_revision_id;
 	}
 
 	private function retain_asset_or_throw(int $asset_id): void {

@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Paper to Quiz
  * Plugin URI:  https://github.com/sawetco/paper-to-quiz
- * Description: Convert PDF exams and worksheets into secure, image-based WordPress quizzes.
- * Version:     1.6.0
+ * Description: Turn PDF worksheets into practice tests and timed exams. Select questions, set answers and share the activity on a page or post.
+ * Version:     2.0.0
  * Requires at least: 6.8
  * Requires PHP: 8.1
  * Author:      Samet Dönmez
@@ -20,7 +20,7 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-define('PAPER_TO_QUIZ_VERSION', '1.6.0');
+define('PAPER_TO_QUIZ_VERSION', '2.0.0');
 define('PAPER_TO_QUIZ_DB_VERSION', '1.3.0');
 define('PAPER_TO_QUIZ_FILE', __FILE__);
 define('PAPER_TO_QUIZ_DIR', plugin_dir_path(__FILE__));

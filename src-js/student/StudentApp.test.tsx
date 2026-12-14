@@ -108,7 +108,6 @@ function createAttempt( overrides: Record< string, unknown > = {} ) {
 		server_time: '2026-08-31T09:00:00.000Z',
 		title: 'Practice test',
 		class_name: undefined,
-		class_color: undefined,
 		options: [ 'A', 'B', 'C' ],
 		feedback_timing: 'after_submit',
 		questions: [
@@ -201,17 +200,14 @@ function configureDefaultApi() {
 }
 
 function renderStudentApp( restRoot = '/wp-json/paper-to-quiz/v1/' ) {
-	const mountElement = document.createElement( 'div' );
-	document.body.appendChild( mountElement );
 	const view = render(
 		<StudentApp
 			assessmentId={ ASSESSMENT_ID }
 			restRoot={ restRoot }
 			nonce="test-nonce"
-			mountElement={ mountElement }
 		/>
 	);
-	return { ...view, mountElement };
+	return view;
 }
 
 async function startAttempt() {
@@ -283,6 +279,30 @@ afterEach( () => {
 	document.body.innerHTML = '';
 } );
 
+it.each( [ 'open', 'ended' ] )(
+	'shows the list disclosure only before joining (%s)',
+	async ( state ) => {
+		apiMock.mockResolvedValueOnce(
+			createBootstrap( {
+				type: 'exam',
+				ranking_list_enabled: true,
+				schedule: { ...createBootstrap().schedule, state },
+			} )
+		);
+		const view = renderStudentApp();
+		await screen.findByRole( 'heading', { name: 'Practice test' } );
+		expect(
+			screen.queryAllByText( /Your first name, other name initials/ )
+		).toHaveLength( state === 'open' ? 1 : 0 );
+		expect( screen.queryAllByText( 'The exam has ended.' ) ).toHaveLength(
+			state === 'ended' ? 1 : 0
+		);
+		expect( screen.queryAllByRole( 'button' ) ).toHaveLength(
+			state === 'open' ? 1 : 0
+		);
+		view.unmount();
+	}
+);
 it( 'starts with participant fields only, without device metadata', async () => {
 	const view = renderStudentApp();
 	await startAttempt();

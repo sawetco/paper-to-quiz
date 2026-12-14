@@ -1,0 +1,492 @@
+Start setup	Kuruluma başla
+Skip setup	Kurulumu atla
+Classes	Sınıflar
+Subjects	Dersler
+Grade 6	6. sınıf
+Mathematics	Matematik
+English	İngilizce
+Science	Fen bilimleri
+Other class	Başka bir sınıf
+Other subject	Başka bir ders
+Create selected	Seçtiklerimi oluştur
+Skip this step	Bu adımı atla
+Back	Geri
+Next	İleri
+Setup complete	Kurulum tamamlandı
+Start creating an exam	Sınav oluşturmaya başla
+Replay tutorial	Eğitimi tekrar göster
+End tutorial	Eğitimi bitir
+Quick sums	Dört işlem
+Each student has 20 minutes. The closing time can shorten that limit.	Her öğrenciye 20 dakika veriyoruz. Sınavın bitiş saati bu süreyi kısaltabilir.
+Before saving, add a class and a subject.	Kaydetmeden önce bir sınıf ve ders ekleyin.
+Edit assessment	Etkinliği düzenle
+Basic information	Genel bilgiler
+Questions and scoring	Sorular ve puanlama
+Schedule and results	Zamanlama ve sonuçlar
+Edit answer key	Cevap anahtarını düzenle
+Save and edit PDF	Kaydet ve PDF’yi düzenle
+What changes when you publish?	Yayımladığınızda ne değişir?
+The title and description can change without splitting scores or rankings.	Başlık ve açıklama değişirse mevcut puanlar ve sıralama korunur.
+The new release time applies to completed and ongoing attempts. Scores, ranking and the closing time stay the same.	Yeni açıklama saati, sınavı bitiren ve hâlâ çözen öğrenciler için geçerlidir. Puanlar, sıralama ve sınavın bitiş saati korunur.
+Changing questions, scoring or participation rules starts a separate group for new attempts. Existing attempts keep their questions and scores. Duplicate the activity instead to keep the current list available.	Soru, puanlama veya katılım koşullarındaki değişiklikler yeni denemeler için ayrı bir grup oluşturur. Eski denemelerin soruları ve puanları korunur. Mevcut listeye erişimi korumak için etkinliği çoğaltın.
+Nothing changed. Applying will close the draft without creating a new group.	Değişiklik yok. Uyguladığınızda taslak kapanır ve yeni grup oluşmaz.
+Removing the release time changes when new students see results. Earlier scheduled results will not open early.	Saati kaldırmak yeni katılımcıların sonuçları ne zaman göreceğini değiştirir. Önceki sonuçlar erken açılmaz.
+Changing the start, end or duration affects new attempts. Existing deadlines stay in place.	Başlangıç, bitiş veya süre değişiklikleri yeni denemeleri etkiler. Başlamış denemelerin teslim süresi korunur.
+Check result visibility carefully. The current display policy also applies to previous results.	Sonuçların görünürlüğünü kontrol edin. Güncel gösterim kuralları önceki sonuçları da etkiler.
+Only a pending release can be rescheduled. Choose a future time at or after the exam ends.	Yalnızca henüz açıklanmamış sonuçların saati değiştirilebilir. Sınavın bitişinden önce olmayan bir gelecek saati seçin.
+We could not compare these changes. Reload before publishing.	Değişiklikler karşılaştırılamadı. Yayımlamadan önce sayfayı yenileyin.
+Publish for new participants	Yeni katılımcılar için yayımla
+Apply changes	Değişiklikleri uygula
+For ranked exams, this summary counts only eligible participants in the current ranking. The table below also includes other attempts.	Sıralamalı sınavlarda özet yalnızca güncel sıralamaya girebilen katılımcıları içerir. Alttaki tabloda diğer denemeler de yer alır.
+Results will be available on %s. This page will refresh automatically.	Sonuçlar %s tarihinde açıklanacak. Sayfa kendiliğinden yenilenecek.
+Scores are not displayed for this activity.	Bu etkinlikte puanlar gösterilmiyor.
+Add to a page or post	Sayfaya veya yazıya ekle
+Copy shortcode	Kısa kodu kopyala
+New %s	Yeni %s
+Exam	Sınav
+Test	Test
+%s title *	%s başlığı *
+%s title	%s başlığı
+Class *	Sınıf *
+Subjects *	Dersler *
+Description	Açıklama
+Select	Seçin
+Application settings	Uygulama ayarları
+Answer options	Cevap seçenekleri
+Total points	Toplam puan
+Exam schedule	Sınav takvimi
+Result release	Sonuçların açıklanması
+Start *	Başlangıç *
+End *	Bitiş *
+Open setup guide	Kurulum rehberini aç
+Back to list	Listeye dön
+Check	Kontrol et
+Results	Sonuçlar
+Publish exam	Sınavı yayımla
+Publish test	Testi yayımla
+Answer key	Cevap anahtarı
+Correct answer	Doğru cevap
+PDF upload	PDF yükleme
+Select questions	Soruları seç
+Review and publish	Kontrol et ve yayımla
+Points	Puan
+Your answers were saved	Cevaplarınız kaydedildi
+Access	Katılım
+Public	Herkese açık
+Duration (minutes)	Süre (dakika)
+Leave blank for no time limit.	Süre sınırı yoksa boş bırakın.
+Results and participation settings	Sonuç ve katılım ayarları
+Show correct answers	Doğru cevapları göster
+Show in results	Sonuçta göster
+Summary	Özet
+On the result release date	Sonuçlar açıklandığında
+Correct answers will be available on the result release date. Clear that date to choose a different option.	Doğru cevaplar sonuçlarla birlikte açılır. Başka bir seçenek için açıklama tarihini temizleyin.
+Enable ranking	Sıralamayı etkinleştir
+Participants who submit on time are included in the ranking. Guest rankings count submissions, not verified individuals.	Zamanında teslim edenler sıralamaya girer. Ziyaretçilerde her teslim ayrı sayılır.
+Show participant list	Katılımcı listesini göster
+After results are released, everyone can see masked names, scores, and durations.	Sonuçlar açıklandığında herkes kısaltılmış adları, puanları ve süreleri görebilir.
+After results are released, signed-in members can see masked names, scores, and durations.	Sonuçlar açıklandığında oturum açan üyeler kısaltılmış adları, puanları ve süreleri görebilir.
+Information requested from participants	Katılımcıdan istenen bilgiler
+First name	Ad
+Last name	Soyad
+Class and section	Sınıf ve şube
+School name	Okul adı
+Email	E-posta
+Phone	Telefon
+Required	Zorunlu
+Allow repeat attempts	Tekrar katılıma izin ver
+Allow retakes	Tekrar katılıma izin ver
+Save and continue	Kaydet ve devam et
+Draft saved.	Taslak kaydedildi.
+Distribute points evenly	Puanları eşit dağıt
+Image description for question %d (optional)	%d. sorunun görsel açıklaması (isteğe bağlı)
+Describe the question, options and visual details for students. Omit the answer key.	Soruyu, seçenekleri ve görseli anlatın. Doğru cevabı belirtmeyin.
+All correct answers match the available options	Tüm doğru cevaplar seçeneklerle uyumlu
+All question images are ready	Tüm soru görselleri hazır
+All questions have a valid subject	Tüm soruların dersi seçildi
+Points total is correct	Toplam puan doğru
+Class and subject selected	Sınıf ve ders seçildi
+PDF uploaded	PDF yüklendi
+At least one question selected	En az bir soru seçildi
+Exam dates are valid	Sınav tarihleri uygun
+Publishing checks	Yayın kontrolleri
+Review the information and preparation status before publishing.	Yayımlamadan önce bilgileri ve kontrolleri gözden geçirin.
+%s summary	%s özeti
+Edit %s	%s düzenle
+Edit	Düzenle
+Search records	Kayıtlarda ara
+Search exams	Sınavlarda ara
+Search tests	Testlerde ara
+Search results	Sonuçlarda ara
+Add new	Yeni ekle
+Exams	Sınavlar
+Tests	Testler
+All (%d)	Tümü (%d)
+Published	Yayımlandı
+Draft	Taslak
+Trash	Çöp kutusu
+Open an existing page or post, or create a new one.	Mevcut bir sayfa veya yazıyı açın ya da yenisini oluşturun.
+Add a Shortcode block and paste the code above.	Kısa kod bloğu ekleyin ve yukarıdaki kodu yapıştırın.
+Publish or update the page or post, then send its link to your students.	Sayfayı veya yazıyı yayımlayın ya da güncelleyin. Bağlantısını öğrencilerinize gönderin.
+All posts	Tüm yazılar
+All pages	Tüm sayfalar
+Published in Paper to Quiz. No page or post is changed automatically.	Paper to Quiz içinde yayımlandı. Hiçbir sayfa veya yazı otomatik olarak değiştirilmedi.
+Copy shortcode for %s	%s için kısa kodu kopyala
+Subject summary	Ders özeti
+Questions	Sorular
+Information	Bilgiler
+Start exam	Sınava başla
+Start test	Teste başla
+Finish test	Testi bitir
+Finish exam	Sınavı bitir
+Finish	Bitir
+Answered	Cevaplandı
+Confirm and finish	Onayla ve bitir
+Answer form	Cevap formu
+Question %d image	%d. sorunun görseli
+Previous	Önceki
+Time remaining	Kalan süre
+Review later	Sonra incele
+Answers received. Your result is being prepared.	Cevaplarınız alındı. Sonucunuz hazırlanıyor.
+Score	Puan
+Correct	Doğru
+Wrong	Yanlış
+Blank	Boş
+Overall ranking	Genel sıralama
+Participant ranking	Katılımcı sıralaması
+Duration	Süre
+Participant	Katılımcı
+All exams and tests	Tüm sınav ve testler
+Review your answers	Cevaplarınızı inceleyin
+Show question image	Soru görselini göster
+Use your own worksheets	Kendi çalışma kâğıtlarınızı kullanın
+Frame questions on a PDF, add image descriptions and set answers and points.	PDF’de soruları çerçeveleyin, görselleri açıklayın, doğru yanıtları ve puanları belirleyin.
+Practice or assess	Alıştırma veya sınav hazırlayın
+Offer repeatable tests or schedule a timed exam for guests or members.	Tekrarlanabilir testler sunun ya da misafirler ve üyeler için süreli sınavlar planlayın.
+Follow progress	Gelişimi takip edin
+Review scores by subject, schedule results and choose whether to show a ranking.	Ders bazında puanları inceleyin, sonuç saatini ayarlayın ve sıralamayı kimlerin görebileceğini belirleyin.
+Create interactive assessments from your PDFs. Add them to a WordPress page or post with a shortcode and share the link.	PDF’lerinizi etkileşimli sınavlara dönüştürün. Kısa kodu bir WordPress sayfasına veya yazısına ekleyin ve bağlantıyı öğrencilerinizle paylaşın.
+Bring your worksheets to life	Çalışma kâğıtlarınız artık etkileşimli
+Which classes do you teach?	Hangi sınıflara giriyorsunuz?
+Which subjects do you teach?	Hangi dersleri veriyorsunuz?
+Use at most 100 characters per name.	Her ad için en fazla 100 karakter kullanın.
+Please try again.	Lütfen tekrar deneyin.
+Setup progress	Kurulum ilerlemesi
+Select suggestions or enter your own names. You can change these later.	Önerileri işaretleyin veya kendi adlarınızı ekleyin. Bunları daha sonra düzenleyebilirsiniz.
+Try again	Tekrar dene
+Other classes	Diğer sınıflar
+Other subjects	Diğer dersler
+Enter as many names as you like, separated by commas or new lines. All entered names will be included.	Virgülle veya yeni satırla ayırarak istediğiniz kadar ad yazın. Yazdığınız adların tümü eklenecek.
+Start your first exam or follow a guided example. The tutorial will not save or publish anything.	İlk sınavınızı hazırlayın veya bir örnek üzerinden adım adım öğrenin. Eğitim sırasında hiçbir şey kaydedilmez veya yayımlanmaz.
+Saving…	Kaydediliyor…
+Create selected (%d)	Seçtiklerimi oluştur (%d)
+Teach me to create an exam	Sınav oluşturmayı öğret
+Choose a recognizable title. Here we use a short arithmetic exercise.	Öğrencilerin tanıyacağı bir başlık yazın. Bu örnekte kısa bir işlem alıştırması hazırlıyoruz.
+Select the class this activity is for.	Etkinliği hazırladığınız sınıfı seçin.
+Select one or more subjects. Each question belongs to one of them.	Bir veya daha fazla ders seçin. Her soruyu bu derslerden biriyle eşleştireceksiniz.
+Give students a short instruction before they start.	Öğrencilerin başlamadan önce okuyacağı kısa bir yönerge ekleyin.
+Match the answer choices to the PDF. Our questions use A through D.	Şık sayısını PDF ile eşleştirin. Örneğimizde A’dan D’ye dört şık var.
+Set the total score. We will split 100 points between three questions.	Toplam puanı belirleyin. 100 puanı üç soruya dağıtacağız.
+Allow guests to join by link or require a WordPress account.	Bağlantıya sahip misafirlere izin verin veya WordPress hesabıyla giriş isteyin.
+Students can start at 09:00 in your device’s time zone.	Öğrenciler cihazınızın saatine göre 09.00’da başlayabilir.
+Submissions close at 10:00, even for students who start late.	Geç başlayanlar için de teslim süresi 10.00’da biter.
+Hold results until 10:30 so nobody sees their score during the exam.	Sınav sırasında kimsenin puanını görmemesi için sonuçları 10.30’a kadar bekletin.
+Choose when to reveal correct answers. A scheduled release takes priority.	Doğru yanıtların ne zaman gösterileceğini seçin. Açıklama saati belirlendiğinde bu saat geçerli olur.
+Choose how much students can see, from a hidden result to a question breakdown.	Sonucu gizleyebilir, yalnız puanı veya soru ayrıntılarını gösterebilirsiniz.
+Keep one attempt for this scheduled exam. Repeat attempts disable ranking.	Bu planlı sınavda tek deneme hakkı bırakın. Tekrarı açarsanız sıralama kapanır.
+Enable ranking to show eligible students their position.	Uygun öğrencilerin kendi sırasını görmesi için sıralamayı açın.
+A public list also shows masked names, scores and times. Enable it only if appropriate.	Herkese açık listede maskelenmiş adlar, puanlar ve süreler de görünür. Yalnızca uygunsa açın.
+Ask for a first name. Mark it required only if everyone must provide it.	Ad bilgisini isteyin. Yalnızca herkesin doldurması gerekiyorsa zorunlu tutun.
+A surname helps distinguish students with the same first name.	Soyadı, aynı adı taşıyan öğrencileri ayırt etmeye yardımcı olur.
+Ask for the school only when students come from different schools.	Farklı okullardan katılım varsa okul adını isteyebilirsiniz.
+Use class and section to tell groups such as 6A and 6B apart.	6A ve 6B gibi grupları ayırmak için sınıf ve şube isteyebilirsiniz.
+Only request an email address if needed. We leave it off here.	E-posta adresini yalnızca gerekliyse isteyin. Örnekte kapalı bırakıyoruz.
+Leave phone numbers off unless you need to contact participants by phone.	Telefonla iletişim gerekmiyorsa bu alanı kapalı bırakın.
+Choose your PDF. Here is a sample page with three questions.	PDF dosyanızı seçin. İşte üç soruluk örnek bir sayfa.
+Draw a separate frame around each question and its choices. Leave the answer key outside.	Her soruyu şıklarıyla birlikte ayrı bir çerçeveye alın. Cevap anahtarını dışarıda bırakın.
+Check the subject for each selection. All three here are mathematics questions.	Her seçimin dersini kontrol edin. Burada üçü de matematik sorusu.
+Mark the correct option for each question. The answers are B, C and A.	Her sorunun doğru şıkkını işaretleyin. Yanıtlarımız sırasıyla B, C ve A.
+Assign 30, 30 and 40 points. They add up to the 100 points set earlier.	Sorulara 30, 30 ve 40 puan verin. Böylece başta belirlediğiniz 100 puana ulaşırsınız.
+Describe the question and choices for screen readers without revealing the answer.	Ekran okuyucular için soruyu ve şıkları doğru yanıtı vermeden açıklayın.
+Review the questions, points and settings before publishing.	Yayımlamadan önce soruları, puanları ve ayarları kontrol edin.
+Publishing gives you a shortcode to add to a page or post. This example stays private and is discarded when you finish.	Yayımladığınızda sayfaya veya yazıya ekleyebileceğiniz bir kısa kod alırsınız. Bu örnek yayımlanmaz ve eğitimi bitirdiğinizde silinir.
+Grade %d	%d. sınıf
+Practice only · %1$d/%2$d	Örnek uygulama · %1$d/%2$d
+Solve the three problems. Choose one answer for each.	Üç soruyu çözün. Her soru için bir şık seçin.
+Paper to Quiz does not record browser, device or IP information.	Paper to Quiz tarayıcı, cihaz veya IP bilgisi kaydetmez.
+The exam has ended.	Sınav sona erdi.
+Your first name, other name initials, score, and duration will be visible to everyone in the participant list after results are released.	Sonuçlar açıklandığında adınız, diğer adlarınızın ve soyadınızın baş harfleri, puanınız ve süreniz katılımcı listesinde herkese görünecek.
+Your first name, other name initials, score, and duration will be visible to signed-in members in the participant list after results are released.	Sonuçlar açıklandığında adınız, diğer adlarınızın ve soyadınızın baş harfleri, puanınız ve süreniz katılımcı listesinde oturum açan üyelere görünecek.
+To give each question the same weight, choose Distribute points evenly instead.	Her sorunun ağırlığı aynı olsun istiyorsanız Puanları eşit dağıt seçeneğini kullanın.
+Open the preview to check that each question and all its options are readable.	Tüm soruların ve şıkların rahatça okunabildiğini kontrol etmek için önizlemeyi açın.
+Preview questions	Soruları önizle
+Total: %1$s / %2$s	Toplam %1$s / %2$s
+Participant information	Katılımcı bilgileri
+No additional participant information is available.	Katılımcıya ait ek bilgi yok.
+Record details	Kayıt ayrıntıları
+Record ID	Kayıt numarası
+Participant type	Katılımcı türü
+View details	Ayrıntıları gör
+Guest	Misafir
+Member	Üye
+Back to results	Sonuçlara dön
+Total duration	Toplam süre
+Submission deadline	Son teslim zamanı
+Submission date	Teslim tarihi
+Started	Başlangıç
+Submitted	Teslim
+Completed	Tamamlandı
+Answers	Yanıtlar
+School	Okul
+Subject	Ders
+Question	Soru
+Image	Görsel
+PDF page	PDF sayfası
+Given answer	Verilen yanıt
+Result	Sonuç
+Flagged	İşaretli
+Yes	Evet
+No	Hayır
+Participant and exam information	Katılımcı ve sınav bilgileri
+Subject results	Ders sonuçları
+Success	Başarı
+Test result document	Test sonuç belgesi
+Exam result document	Sınav sonuç belgesi
+Result summary	Sonuç özeti
+Some names may already be saved. You can retry without creating duplicates.	Bazı adlar kaydedilmiş olabilir. Yeniden denerseniz aynı kayıtlar tekrar oluşturulmaz.
+%d min	%d dk
+%s will replace the current PDF. How should the selected questions be handled?	%s mevcut PDF’nin yerini alacak. Seçtiğiniz sorulara ne olsun?
+A PDF is already uploaded. Selecting a new PDF will replace the current source.	Bir PDF zaten yüklü. Yeni dosya seçerseniz mevcut PDF değişir.
+After completing the exam	Sınav tamamlandığında
+After each answer	Her yanıttan sonra
+Allow participants to retake this exam?	Katılımcılar sınava yeniden girebilsin mi?
+Any edits made since the last save will be discarded.	Son kayıttan sonra yaptığınız değişiklikler silinecek.
+At the end of the test	Testin sonunda
+Choose a title, class and subjects. Students see the description before they begin.	Başlık, sınıf ve dersleri seçin. Öğrenciler başlamadan önce açıklamayı görür.
+Choose what students see after submitting their answers.	Öğrencilerin teslimden sonra neleri göreceğini belirleyin.
+Choose who can join and when. Times use your device’s time zone.	Kimlerin ne zaman katılabileceğini belirleyin. Saatler cihazınızın saat dilimine göredir.
+Class	Sınıf
+Close preview	Önizlemeyi kapat
+Correct-answer timing matches the result release date	Doğru yanıtların gösterim zamanı sonuç tarihiyle uyumlu
+Creation steps	Oluşturma adımları
+Do not show correct answers	Doğru yanıtları gösterme
+Editing the title or description keeps previous test scores.	Başlık veya açıklama değiştiğinde önceki test puanları korunur.
+Enter a %s name.	%s adını girin.
+Enter the exam end date.	Sınavın bitiş tarihini girin.
+Enter the exam start date.	Sınavın başlangıç tarihini girin.
+Exam overview	Sınav özeti
+Exam saved and published.	Sınav kaydedildi ve yayımlandı.
+Exam schedule is disabled	Sınav takvimi devre dışı
+Hide result	Sonucu gizle
+Keep selections and regenerate images	Seçimleri koru ve görselleri yenile
+Leave screen	Ekrandan ayrıl
+Leave this screen?	Bu ekrandan ayrılmak istiyor musunuz?
+Loading question editor…	Soru düzenleyicisi yükleniyor…
+Match the choices to your PDF and set the total score.	Şıkları PDF’nizle eşleştirin ve toplam puanı ayarlayın.
+Membership required	Üyelik gerekli
+New attempts will use the updated test. Existing attempts keep their questions and scores.	Güncel test yalnızca yeni denemelerde kullanılır. Başlamış denemelerin soruları ve puanları korunur.
+Next question	Sonraki soru
+Next, choose your PDF and select each question. Saving a draft does not publish it.	Sonraki adımda PDF’nizi yükleyip soruları seçeceksiniz. Taslağınız yayımlanmaz.
+No image	Görsel yok
+No time limit	Süre sınırı yok
+Only ask for the details you need. Mark a field as required if everyone must fill it in.	Yalnızca ihtiyacınız olan bilgileri isteyin. Herkesin doldurması gereken alanları zorunlu tutun.
+Opening the PDF or the answer key saves these settings as a draft. You can review the changes before publishing.	PDF veya cevap anahtarını açtığınızda ayarlarınız taslağa kaydedilir. Yayımlamadan önce değişiklikleri inceleyebilirsiniz.
+Participants will be able to start this exam again after completing it.	Katılımcılar sınavı bitirdikten sonra yeniden başlayabilecek.
+Previous question	Önceki soru
+Publishing…	Yayımlanıyor…
+Question %1$d of %2$d	Soru %1$d / %2$d
+Question count	Soru sayısı
+Ranking is disabled	Sıralama devre dışı
+Repeatable exams cannot use ranking.	Tekrarlanabilir sınavlarda sıralama kullanılamaz.
+Replace PDF?	PDF değiştirilsin mi?
+Replace and clear questions	PDF’yi değiştir ve soruları temizle
+Result release date is consistent	Sonuç açıklama tarihi uygun
+Review your questions and settings before publishing.	Yayımlamadan önce soruları ve ayarları gözden geçirin.
+Save and review	Kaydet ve kontrol et
+Save answer key	Cevap anahtarını kaydet
+Score only	Yalnız puan
+Select a PDF	PDF seç
+Select a PDF file. You can upload up to %d MB.	En fazla %d MB boyutunda bir PDF yükleyebilirsiniz.
+Select a PDF or drop it here	PDF seçin veya buraya bırakın
+Select a class.	Bir sınıf seçin.
+Select at least one subject.	En az bir ders seçin.
+Select from Media Library	Ortam kütüphanesinden seç
+Selected PDF	Seçilen PDF
+Showing correct answers immediately may give other participants an advantage.	Doğru yanıtların hemen gösterilmesi diğer katılımcılara avantaj sağlayabilir.
+Subject not specified	Ders belirtilmedi
+Test overview	Test özeti
+Test saved and published.	Test kaydedildi ve yayımlandı.
+The Media Library could not be opened. Please try again.	Ortam kütüphanesi açılamadı. Tekrar deneyin.
+The PDF could not be selected.	PDF seçilemedi.
+The PDF could not be uploaded.	PDF yüklenemedi.
+The answer key could not be saved.	Cevap anahtarı kaydedilemedi.
+The current exam dates, result release date, and ranking setting will be cleared.	Mevcut sınav tarihleri, sonuç açıklama saati ve sıralama ayarı temizlenecek.
+The exam end date must be after the start date.	Bitiş zamanı başlangıçtan sonra olmalıdır.
+The image could not be loaded. Refresh the page and try again.	Görsel yüklenemedi. Sayfayı yenileyip tekrar deneyin.
+The points total does not match the target.	Puanların toplamı belirlediğiniz puanla eşleşmiyor.
+The record could not be saved.	Kayıt yapılamadı.
+The schedule and ranking are unavailable while participants can retake this exam. Any time limit restarts with each attempt.	Tekrar hakkı açıkken takvim ve sıralama kullanılamaz. Süre her denemede yeniden başlar.
+Total points must be at least 1.	Toplam puan en az 1 olmalıdır.
+Unsaved changes	Kaydedilmemiş değişiklikler
+Unsaved changes will be lost. Leave this screen?	Kaydedilmeyen değişiklikler kaybolacak. Ayrılmak istiyor musunuz?
+Uploading PDF…	PDF yükleniyor…
+Use this PDF	Bu PDF’yi kullan
+With answers	Yanıtlarla birlikte
+or	veya
+Schedule	Zamanlama
+General	Genel
+Questions & points	Sorular ve puanlar
+Participants	Katılımcılar
+Copied	Kopyalandı
+Shortcode copied to the clipboard.	Kısa kod panoya kopyalandı.
+Shortcode for %s	%s için kısa kod
+Automatic copy failed. Select the shortcode and use Copy on your device, or press Ctrl+C or ⌘C.	Kısa kodu seçip cihazınızdaki Kopyala komutunu veya Ctrl+C ya da ⌘C tuşlarını kullanın.
+Send the shortcode and these steps to a site editor.	Kısa kodu ve bu adımları site editörüne gönderin.
+%d saved question	%d kayıtlı soru
+%d saved questions	%d kayıtlı soru
+%d minute	%d dakika
+%d minutes	%d dakika
+Name	Ad
+Add a new %s	Yeni %s ekle
+Count	Adet
+Created	Oluşturulma
+Shortcode	Kısa kod
+Status	Durum
+All	Tümü
+Enter the class name that will appear when creating exams and tests.	Sınav veya test hazırlarken kullanacağınız sınıf adını yazın.
+Enter the subject name that will appear when creating exams and tests.	Sınav veya test hazırlarken kullanacağınız ders adını yazın.
+Unpublished changes	Yayımlanmamış değişiklikler
+Archived	Arşivlenenler
+Add %s	%s ekle
+Archive	Arşivle
+Search	Ara
+Apply	Uygula
+Bulk actions	Toplu işlemler
+Search %s	%s ara
+Move to Trash	Çöp kutusuna taşı
+Restore	Geri yükle
+Filter	Filtrele
+All classes	Tüm sınıflar
+All subjects	Tüm dersler
+All statuses	Tüm durumlar
+No items found.	Kayıt bulunamadı.
+No extra fields selected	Ek bilgi istenmiyor
+Update %s	%s güncelle
+Duplicate	Çoğalt
+Duplicating…	Çoğaltılıyor…
+Unpublished changes are present	Yayımlanmamış değişiklikler var
+Archived (%d)	Arşiv (%d)
+Enter the %s name that will appear when creating exams and tests.	Sınav veya test hazırlarken kullanacağınız %s adını yazın.
+Select a bulk action	Toplu işlem seçin
+%s item	%s kayıt
+%d item	%d kayıt
+%s items	%s kayıt
+%d items	%d kayıt
+Participation	Katılım
+Date	Tarih
+Move to trash	Çöpe taşı
+Search classes	Sınıflarda ara
+Search subjects	Derslerde ara
+Trash (%d)	Çöp kutusu (%d)
+%d hr	%d sa
+%d sec	%d sn
+Sort by %s	%s ölçütüne göre sırala
+Class name	Sınıf adı
+Subject name	Ders adı
+Question %d	Soru %d
+Students see a submission receipt only. Scores, answers and rankings stay hidden.	Öğrenci yalnızca teslim onayını görür. Puan, yanıtlar ve sıralama gizli kalır.
+Students see their score and percentage, without answer counts, question details or ranking.	Puan ve başarı yüzdesi görünür. Doğru ve yanlış sayıları, soru ayrıntıları ve sıralama gösterilmez.
+Shows the score, percentage, correct, wrong and blank counts, plus subject totals. Individual answers stay hidden.	Puan, başarı yüzdesi, doğru, yanlış ve boş sayıları ile ders toplamları görünür. Tek tek yanıtlar gösterilmez.
+Includes the summary and each submitted answer. Correct answers, marking and points earned per question stay hidden.	Özete ek olarak öğrencinin verdiği yanıtlar görünür. Cevap anahtarı, doğru ve yanlış işaretleri ve soru başına alınan puanlar gizlidir.
+Includes the summary, each submitted answer, the correct option and points earned per question.	Özete ek olarak her soruda öğrencinin yanıtı, doğru seçenek ve aldığı puan görünür.
+The release date controls when results open. Only “With answers” can show the answer key in the result.	Sonuçlar belirlediğiniz saatte açılır. Cevap anahtarını sonuçta göstermek için “Yanıtlarla birlikte” seçeneğini kullanın.
+Choose “Summary” or “With answers” to allow a participant list.	Katılımcı listesini açmak için “Özet” veya “Yanıtlarla birlikte” seçin.
+Screen readers use this text. Describe the question and choices without giving the answer. If blank, the image is named “%s”.	Ekran okuyucular bu metni seslendirir. Doğru cevabı vermeden soruyu ve seçenekleri anlatın. Boş bırakırsanız “%s” kullanılır.
+Hide result confirms submission. Score only adds points and a percentage. Summary adds correct, wrong and blank counts. With answers adds each response. The answer key follows your feedback setting.	“Sonucu gizle” yalnız teslimi onaylar. “Yalnız puan” puanı ve yüzdeyi, “Özet” ayrıca doğru, yanlış ve boş sayılarını gösterir. “Yanıtlarla birlikte” her yanıtı ekler. Doğru cevapları gösterme ayarı ayrıca geçerlidir.
+Open the optional image description to describe the question for screen readers. Leave it blank to use the question number. Never include the correct answer.	Görsel açıklamasını açarak ekran okuyucular için soruyu anlatabilirsiniz. Boş bırakırsanız soru numarası kullanılır. Doğru cevabı yazmayın.
+Title	Başlık
+Source PDF	Kaynak PDF
+Question content or order	Soru içeriği veya sırası
+Image descriptions	Görsel açıklamaları
+Question points	Soru puanları
+Answer feedback	Doğru cevapların gösterimi
+Result details	Sonuç ayrıntıları
+Retakes	Tekrar katılım
+Ranking	Sıralama
+Participant list	Katılımcı listesi
+Start time	Başlangıç saati
+End time	Bitiş saati
+No scheduled time	Saat belirlenmedi
+The comparison is unavailable. Reload before publishing.	Değişiklikler karşılaştırılamadı. Yayımlamadan önce sayfayı yenileyin.
+Only a pending release can be moved. Choose a future time at or after the end of the exam.	Yalnızca henüz açıklanmamış sonuçların saati değiştirilebilir. Sınav bitiminden önce olmayan ileri bir saat seçin.
+No changes to the published activity. Scores and rankings stay as they are.	Yayımdaki içerikle aynı. Mevcut sonuçlar korunur.
+Students who finished and those still working will see results at the new time. Scores and rankings stay together.	Bitiren ve hâlâ çözen öğrenciler için yeni saat geçerli olur. Puanlar korunur, sıralama bölünmez.
+The exam stays closed. Students cannot submit again.	Sınav kapalı kalır. Yeniden teslim yapılamaz.
+The exam end time and individual deadlines stay the same.	Sınav bitişi ve öğrencilerin teslim süreleri değişmez.
+This updates the existing exam. Scores, rankings and deadlines stay the same.	Mevcut sınav güncellenir. Puanlar, sıralama ve teslim süreleri değişmez.
+This updates the existing test. Previous answers and scores stay the same.	Mevcut test güncellenir. Önceki yanıtlar ve puanlar korunur.
+New participants will be ranked separately. They cannot be added to the previous ranking.	Yeni katılımcılar eski sıralamaya eklenmez. Yeni girişler için ayrı bir sonuç grubu oluşur.
+New attempts use the new version. Earlier scores stay in their original group.	Yeni denemelerde yeni sürüm kullanılır. Eski puanlar kendi grubunda kalır.
+Students already working keep their questions, scoring and deadlines. Previous scores are not recalculated.	Başlayan öğrencilerin soruları, puanlaması ve teslim süreleri korunur. Eski puanlar yeniden hesaplanmaz.
+The current shortcode will stop showing the old participant list.	Mevcut kısa kod artık önceki katılımcı listesini göstermez.
+Earlier releases cannot be brought forward by a new version. A later release can delay earlier results.	Yeni sürüm, eski sonuçları planlanandan erken açmaz. Daha geç bir saat eski sonuçları da geciktirebilir.
+The new display settings also apply when past students reopen their results.	Önceki katılımcılar sonuçlarını yeniden açtığında yeni gösterim kuralları geçerli olur.
+The new access rule also applies to the current link.	Mevcut bağlantıya erişim de yeni katılım kuralına göre değişir.
+What happens on this link?	Bu bağlantıda ne değişir?
+Other settings	Diğer ayarlar
+Keep this shortcode and the existing result group.	Kısa kod ve sonuç grubu değişmez.
+Keep the shortcode. New attempts form a separate result group.	Kısa kod aynı kalır. Yeni denemeler ayrı bir sonuç grubunda toplanır.
+Keep the shortcode. Future attempts use the changed test.	Kısa kod aynı kalır. Sonraki denemelerde güncel test açılır.
+This exam has ended. Set a future end time or save a separate draft.	Sınav bitmiş. Yeni sürümü yayımlamak için bitişi ileri alın veya ayrı taslak kaydedin.
+This reopens the current link for new attempts, subject to the new schedule. Previous scores stay separate.	Mevcut bağlantı yeni takvime göre tekrar katılıma açılır. Eski puanlar ayrı kalır.
+How do you want to save these changes?	Değişiklikleri nasıl kaydetmek istersiniz?
+Publish a new version	Yeni sürüm olarak yayımla
+Update the current version	Mevcut sürümü güncelle
+Save as a separate draft	Ayrı taslak olarak kaydet
+Leave the live version and its results untouched. Keep the PDF, questions and edits in a new draft with its own shortcode.	Yayımdaki içerik ve sonuçlar değişmez. PDF, sorular ve düzenlemeler kendi kısa kodu olan yeni bir taslağa aktarılır.
+Close without changes	Değişiklik yapmadan kapat
+Saving draft…	Taslak kaydediliyor…
+No changes were made.	Değişiklik yapılmadı.
+The changes will be saved in a new draft. The original link, results and participant list stay as they are. Students will not see the draft until you publish and share it.	Değişiklikler yeni bir taslağa kaydedilir. Mevcut bağlantı, sonuçlar ve katılımcı listesi aynı kalır. Taslağı yayımlayıp paylaşana kadar öğrenciler göremez.
+The scheduled time changes for everyone in this group. Results will remain hidden while “Hide results” is selected.	Bu grubun açıklama saati herkes için değişir. “Sonucu gizle” seçiliyken sonuçlar görünmez.
+What will be copied?	Neler kopyalanır?
+New students no longer have a scheduled release. Earlier submissions remain subject to the original release time.	Yeni katılımcılar için planlı açıklama saati kalkar. Önceki teslimler ilk belirlenen saatten önce açıklanmaz.
+New attempts will not be ranked.	Yeni denemeler sıralamaya girmez.
+Restore the published schedule and duration	Yayımdaki takvime ve süreye dön
+Restore start time	Başlangıç saatini geri al
+Restore end time	Bitiş saatini geri al
+Restore duration	Süreyi geri al
+Published value	Yayımdaki değer
+New value	Yeni değer
+The separate draft could not be saved. Review the original and try again.	Ayrı taslak kaydedilemedi. Mevcut kaydı kontrol edip yeniden deneyin.
+Turn PDF worksheets into practice tests and timed exams. Select questions, set answers and share the activity on a page or post.	PDF çalışma kâğıtlarını alıştırma testlerine ve süreli sınavlara dönüştürün. Soruları seçin, yanıtları belirleyin ve etkinliği bir sayfada veya yazıda paylaşın.
+Changes have been made since your review. Reload and check again.	İncelemenizden sonra değişiklik yapıldı. Sayfayı yenileyip yeniden kontrol edin.
+Your site cannot receive question images. Ask your host to allow both the question image and its preview in one upload.	Siteniz soru görsellerini alamıyor. Barındırma sağlayıcınızdan soru görselinin ve önizlemesinin birlikte yüklenmesine izin vermesini isteyin.
+Your site is running low on memory. If uploads fail, ask your host to increase the memory available to WordPress.	Sitenizin belleği azalıyor. Yükleme başarısız olursa barındırma sağlayıcınızdan WordPress’e ayrılan belleği artırmasını isteyin.
+Your progress could not be saved. Please try again.	İlerlemeniz kaydedilemedi. Lütfen yeniden deneyin.
+Settings could not be saved. Please try again.	Ayarlar kaydedilemedi. Lütfen yeniden deneyin.
+The question image is too large for this site. Select a smaller area or ask your host to allow larger images.	Soru görseli bu site için çok büyük. Daha küçük bir alan seçin veya barındırma sağlayıcınızdan daha büyük görsellere izin vermesini isteyin.
+Your site rejected part of the PDF. Try a smaller PDF or ask your host to allow larger requests.	Siteniz PDF’nin bir bölümünü kabul etmedi. Daha küçük bir PDF deneyin veya barındırma sağlayıcınızdan yükleme sınırını artırmasını isteyin.
+Language arts	Dil ve anlatım
+Social studies	Sosyal bilgiler
+History	Tarih
+Geography	Coğrafya
+Biology	Biyoloji
+Chemistry	Kimya
+Physics	Fizik
+Computer science	Bilgisayar bilimi
+Art	Görsel sanatlar
+Music	Müzik
+Need help getting started?	Başlarken yardıma mı ihtiyacınız var?
+Assessment preferences	Sınav ve test tercihleri
+When deleting the plugin	Eklentiyi silerken
+No login needed	Giriş yapmanız gerekmez
+The timer starts when you begin. Your answers are submitted when time runs out.	Süre, sınava başladığınızda işler. Süre dolduğunda yanıtlarınız otomatik olarak teslim edilir.
+You can move between questions and mark any you want to review before finishing.	Sorular arasında geçiş yapabilir, bitirmeden önce gözden geçirmek istediklerinizi işaretleyebilirsiniz.
+Retry submission	Teslimi yeniden dene
+%1$d of %2$d answered	%2$d sorudan %1$d tanesi yanıtlandı
+%d blank	%d boş
+Go to question %d	%d. soruya git
+Your answers are locked. Retrying sends the same answers.	Yanıtlarınız kilitlendi. Yeniden denediğinizde aynı yanıtlar gönderilir.
+Hide question image	Soru görselini gizle
+%s%%	%%%s

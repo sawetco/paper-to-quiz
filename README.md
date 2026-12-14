@@ -13,6 +13,23 @@ the questions directly from the PDF and publish them as an online test or exam.
 It does not use OCR. Formulas, tables, diagrams, and answer choices stay exactly
 as they appear in the original document.
 
+## Getting started and editing
+
+Open Exams for optional setup. Pick only the classes and subjects you need.
+Enter additional names on separate lines or separate them with commas.
+Use **Teach me to create an exam** for a practice run or **Replay tutorial** while creating a test
+or exam. The example is never saved. Publish your own work, then use
+**Add to a page or post** to copy the shortcode into a WordPress Shortcode
+block. Publish or update that page and send students its link.
+
+Editing a published activity shows the impact before you apply changes.
+Titles, descriptions and corrections to a pending release time preserve
+scores and rankings. Changing questions or points starts a separate group.
+Review the changed fields before publishing a new version at the same link.
+Choose **Save as a separate draft** to keep the original link and participant
+list intact. The new draft includes the PDF, questions and edits. Publish and
+share it separately when ready.
+
 ## What can you do with it?
 
 - Create a question by selecting any area on a PDF page.
@@ -39,7 +56,7 @@ the migration never exposes keys or participant data.
 2. Select the questions directly on the PDF pages.
 3. Set the correct answers, subjects, and scores.
 4. Complete the settings and publish the test or exam in Paper to Quiz.
-5. Copy the shortcode from **Add to a page or post**. You can reopen this panel from the test or exam list.
+5. Copy the shortcode from **Add to a page or post** after first publication. Later, use **Copy shortcode** in the test or exam list.
 6. Open an existing WordPress page or post, or create one. Add a **Shortcode** block and paste the code.
 7. Publish or update the page or post and send its link to your students. Paper to Quiz does not edit the content automatically.
 

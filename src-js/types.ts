@@ -1,5 +1,11 @@
 export type GuideStep =
-	'welcome' | 'catalog' | 'ready' | 'skipped' | 'completed';
+	| 'welcome'
+	| 'catalog'
+	| 'classes'
+	| 'subjects'
+	| 'ready'
+	| 'skipped'
+	| 'completed';
 export type AccessMode = 'guest_allowed' | 'login_required';
 export type AssessmentType = 'exam' | 'test';
 export type FeedbackTiming =
@@ -79,6 +85,20 @@ export interface Revision {
 }
 
 export interface AssessmentRecord {
+	review?: {
+		token: string;
+		published: Revision | null;
+		changes: string[];
+		server_time: string;
+	};
+	impact?:
+		| 'unchanged'
+		| 'details'
+		| 'release'
+		| 'invalid_release'
+		| 'new_group'
+		| 'first'
+		| 'unavailable';
 	assessment: {
 		id: string;
 		type: AssessmentType;
@@ -140,6 +160,7 @@ declare global {
 			assessmentId?: number;
 			pluginUrl: string;
 			contentLists?: { pages: string | null; posts: string | null };
+			adminLocale?: string;
 			guide?: GuideStep | null;
 			focusGuide?: boolean;
 			offerTour?: boolean;

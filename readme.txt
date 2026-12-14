@@ -4,103 +4,103 @@ Tags: quiz, exam, pdf, education, test
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.6.0
+Stable tag: 2.0.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Turn PDF exams and worksheets into image-based quizzes without retyping questions.
+Turn PDF worksheets into practice tests or timed exams. Select questions on the page, share a link and see how each class did.
 
 == Description ==
 
-Paper to Quiz helps you publish questions from existing PDF documents as online
-tests and exams in WordPress.
+Already have a worksheet, a past exam or a set of practice problems? Open the PDF in Paper to Quiz and draw a box around each question. The diagram, fractions and answer choices stay together, just as they appear on the page.
 
-Upload a PDF, draw around each question, choose the correct answer and points,
-then add the assessment to a page or post with a shortcode. Because each question
-is kept as an image, diagrams, formulas and page layout remain intact.
+= A quick practice test or a scheduled exam? =
 
-With Paper to Quiz you can:
+* Use a test for practice. Anyone with the page link can try it as often as they like.
+* Use an exam to set a start time, a deadline or a time limit. Invite guests or ask students to sign in.
+* Choose what students see after they submit. You can show a score, a summary or a question-by-question review, or keep results private.
 
-* Create tests and scheduled exams from PDF files.
-* Organize assessments by class and subject.
-* Choose which participant information to request.
-* Set answer choices, correct answers, points and time limits.
-* Allow guests or require a WordPress account for exams.
-* Show results immediately or at a date you choose.
-* Review scores and subject-based results in WordPress.
-* Send result emails through your WordPress email setup.
-* Keep source PDFs and question images in private, encrypted storage.
+= From worksheet to first attempt =
 
-Paper to Quiz works on your own WordPress site. It does not require an external
-account and does not send usage data to the developer.
+1. Choose a class and one or more subjects. The optional setup guide helps you create them.
+2. Upload your PDF, select the questions and mark the correct choices. Give each question a value or divide the points evenly.
+3. Preview the questions and publish the test or exam. Copy its shortcode into a WordPress page or post, then share the page link.
+
+Students can answer on a phone or computer, mark questions to revisit and check for blanks before submitting. Timed exams also show the time remaining.
+
+= Review results and make corrections =
+
+See individual scores and compare performance by subject. For eligible exams, you can turn on a ranking and choose separately whether to display the participant list.
+
+Before you apply edits, Paper to Quiz explains who will be affected. Moving a pending results announcement keeps the ranking together. If you change questions or scoring, new attempts use a separate version. You can also keep the original link as it is and save your changes as a separate draft.
+
+= Your site and your students =
+
+Paper to Quiz works on your WordPress site without an external account. It does not send usage data to the developer. Source PDFs and question images are stored privately and encrypted. Optional result emails use your site's email service.
 
 == Installation ==
 
-1. Install Paper to Quiz from WordPress or upload the plugin ZIP.
-2. Activate the plugin.
-3. Open Paper to Quiz in the WordPress administration menu.
-4. Add your classes and subjects.
-5. Create a test or exam, upload a PDF and follow the steps on screen.
-6. Publish the assessment in Paper to Quiz and copy the shortcode from **Add to a page or post**.
-7. Open an existing page or post, or create one. Add a **Shortcode** block and paste the code.
-8. Publish or update the page or post and send students its link. The plugin does not edit pages or posts automatically.
-
-Deactivation keeps your assessments and results. Permanent cleanup happens only
-if you enable it in Paper to Quiz settings before deleting the plugin.
+1. Install and activate Paper to Quiz in WordPress.
+2. Open Paper to Quiz in the dashboard. Follow the optional guide or skip it.
+3. Create a test or exam. You can replay the tutorial from the editor at any time.
+4. Publish the activity and copy its shortcode.
+5. Add a Shortcode block to a new or existing page or post. Paste the code, publish or update the page and send students its link.
 
 == Frequently Asked Questions ==
 
-= Do I need to rewrite questions from my PDF? =
+= Do I need to type the questions again? =
 
-No. You select each question directly on the PDF page. Paper to Quiz turns the
-selected area into a clear question image.
+No. Select each question and its choices on the PDF. You choose the correct answer yourself. You can add a description for students who use a screen reader.
 
-= What is the difference between a test and an exam? =
+= Where do I find the link for students? =
 
-Tests are open and repeatable. Exams can have a schedule, time limit, membership
-requirement, participation limit and a chosen result release time.
-
-= Are source PDF files public? =
-
-No. Source PDFs and question images are stored privately and encrypted. Students
-receive only the question image needed for their current assessment.
+Use the address of the page or post that contains the shortcode. Publishing a test does not create or change a WordPress page. You can copy the shortcode again from the list of tests or exams.
 
 = Can students continue after refreshing the page? =
 
-Yes. Unsubmitted answer choices are kept in the same browser for up to seven days.
+Students can usually resume in the same browser on the same device if local storage is available. The exam clock keeps running. Students should wait for submission confirmation before closing the page.
 
-= Does the plugin send data to the developer? =
+= Can I change when results appear after an exam ends? =
 
-No. Paper to Quiz does not include telemetry and does not send site or participant
-data to the developer. Result emails use the email service configured in WordPress.
+Yes. If a scheduled release is still pending, you can move it to another future time. Changing only that time keeps the exam closed and preserves its scores and ranking.
+
+= What happens to my work when I update? =
+
+Existing tests, exams, shortcodes and results stay in place. You can open the setup guide whenever you need it. Deactivating the plugin keeps your data. Permanent cleanup on deletion is an optional setting.
+
+== Screenshots ==
+
+1. Choose your classes during the optional first setup.
+2. Select a question and its answer choices directly on a PDF.
+3. Mark correct answers, set points and add optional image descriptions.
+4. Preview the questions and check the assessment before publishing.
+5. Answer a question, flag it for later and track progress on a phone.
+6. Check unanswered questions before submitting a timed exam.
+7. Review scores and see how students did in each subject.
+8. Compare the original and new release times before applying a change.
 
 == Privacy ==
 
-Depending on the choices made by the site administrator, an assessment may store
-participant details, answers, score and duration. Paper to Quiz uses IP addresses
-to derive temporary rate-limit keys. It does not save IP addresses or browser
-information in attempt records. Exams that require membership link results to the
-participant's WordPress account. Paper to Quiz supports the WordPress personal
-data export and erasure tools. Administrators can choose how long participant
-identity and contact data is kept before automatic anonymization; anonymous
-scores and statistics remain available.
+Choose which participant details to request. Paper to Quiz can store answers, scores and time spent. Members' results can be linked to their WordPress accounts. IP addresses are used to limit repeated requests. Attempts do not store IP addresses or browser details.
 
-If the administrator separately enables a participant list, masked names, scores,
-and durations become visible after the exam and result release time. Public exam
-lists are visible to everyone; membership-required lists use the exam's access
-checks. Only the displayed masked name and its search form are stored unencrypted.
-Original identity fields remain encrypted, and anonymization removes list entries.
+If you enable the participant list, eligible viewers can see shortened names, scores and times after the exam ends and results are released. Anyone can see the list for a public exam. A members-only exam requires access. Original identity details are encrypted. The displayed name and its searchable form are stored separately.
+
+You can set how long to keep personal details. Anonymization removes identifying information and participant list entries while retaining anonymous results. The WordPress personal data export and erasure tools are supported.
 
 == Development ==
 
-Human-readable source code and build instructions are included with the plugin.
-The current development source is available at
-https://github.com/sawetco/paper-to-quiz.
+Source code and build instructions are included with the plugin and available at https://github.com/sawetco/paper-to-quiz.
 
 == Changelog ==
 
+= 2.0.0 =
+* Set up classes and subjects with an optional guide and learn the editor with a practice tour.
+* See how edits affect students, correct a pending release time or save a separate draft.
+* Help students follow their progress, review answers and submit on small screens.
+* Copy a shortcode after publishing and follow the steps to add it to a page or post.
+
 = 1.6.0 =
-* Tested maintenance and dependency updates. See the GitHub release notes for details.
+* Added optional teacher-written descriptions for question images.
 
 = 1.5.4 =
 * Tested maintenance and dependency updates. See the GitHub release notes for details.

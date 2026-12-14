@@ -37,7 +37,7 @@ test( 'four question images expose authored names and preserve the numbered fall
 		'Count the dots at left, center and right. A: 2, B: 3, C: 4, D: 5.',
 		'Order the lengths: red 4 cm, blue 2 cm. Which is longer? A: red, B: blue, C: equal, D: unknown.',
 		'Choose x where 2 < x < 4. A: 1, B: 2, C: 4, D: 3.',
-		'Question 4 image',
+		'Question 4',
 	];
 	const session = await page.context().newCDPSession( page );
 	for ( const [ i, name ] of names.entries() ) {
@@ -46,13 +46,20 @@ test( 'four question images expose authored names and preserve the numbered fall
 		await expect(
 			root.getByRole( 'img', { name, exact: true } )
 		).toBeVisible();
-		const tree = await session.send( 'Accessibility.getFullAXTree' );
-		const images = tree.nodes.filter(
-			( node ) => ! node.ignored && node.role?.value === 'image'
-		);
-		expect( images.some( ( image ) => image.name?.value === name ) ).toBe(
-			true
-		);
+		// Chromium can expose the new DOM image before its accessibility tree updates.
+		await expect
+			.poll( async () => {
+				const tree = await session.send(
+					'Accessibility.getFullAXTree'
+				);
+				return tree.nodes.some(
+					( node ) =>
+						! node.ignored &&
+						node.role?.value === 'image' &&
+						node.name?.value === name
+				);
+			} )
+			.toBe( true );
 		const answer = root
 			.locator( '.ptq-answer-buttons' )
 			.getByRole( 'button', { name: 'ABCD'[ i ], exact: true } );

@@ -29,9 +29,7 @@ final class Shortcode {
 		if ($record['revision']['access_mode'] === 'login_required' && (! is_user_logged_in() || ! current_user_can('read'))) {
 			$this->enqueue();
 			$current_url = get_permalink() ?: home_url('/');
-			$class_color = sanitize_hex_color((string) ($record['revision']['class_color'] ?? ''));
-			$style       = $class_color ? ' style="--ptq-primary:' . esc_attr($class_color) . '"' : '';
-			$output      = '<section class="ptq-login-required"' . $style . ' aria-labelledby="ptq-login-title-' . $assessment_id . '">';
+			$output      = '<section class="ptq-login-required" aria-labelledby="ptq-login-title-' . $assessment_id . '">';
 			$output     .= '<h2 id="ptq-login-title-' . $assessment_id . '">' . esc_html($record['revision']['title']) . '</h2>';
 			$output     .= '<p>' . esc_html__('You must log in to your account to participate.', 'paper-to-quiz') . '</p>';
 			$output     .= '<p><a class="ptq-button ptq-button--primary" href="' . esc_url(wp_login_url($current_url)) . '">' . esc_html__('Log in', 'paper-to-quiz') . '</a>';

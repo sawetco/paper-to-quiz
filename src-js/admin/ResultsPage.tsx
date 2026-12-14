@@ -364,6 +364,12 @@ export function ResultsPage() {
 								<h2>
 									{ __( 'Subject summary', 'paper-to-quiz' ) }
 								</h2>
+								<p>
+									{ __(
+										'For ranked exams, this summary counts only eligible participants in the current ranking. The table below also includes other attempts.',
+										'paper-to-quiz'
+									) }
+								</p>
 								{ response.subject_analytics.map( ( row ) => (
 									<div key={ row.subject_id }>
 										<strong>{ row.subject_name }</strong>
@@ -850,6 +856,14 @@ export function ResultDetail( {
 						<p>
 							{ __(
 								'No additional participant information is available.',
+								'paper-to-quiz'
+							) }
+						</p>
+					) }
+					{ ! diagnosticEntries.length && (
+						<p className="description">
+							{ __(
+								'Paper to Quiz does not record browser, device or IP information.',
 								'paper-to-quiz'
 							) }
 						</p>
