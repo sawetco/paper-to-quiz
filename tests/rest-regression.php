@@ -277,13 +277,84 @@ try {
 	$settings_data = paper_to_quiz_rest_data($settings_response);
 	paper_to_quiz_rest_assert(array_key_exists('purge_on_uninstall', $settings_data), 'Settings did not expose the uninstall cleanup option.');
 	paper_to_quiz_rest_assert(true === ($settings_data['storage_writable'] ?? false), 'Private file storage was not prepared for the active plugin.');
+	$settings_route = '/paper-to-quiz/v1/admin/settings';
+	$guide_route = '/paper-to-quiz/v1/admin/onboarding';
+	$settings_before = get_option('paper_to_quiz_settings');
+	$guide_before = get_option('paper_to_quiz_onboarding', null);
+	try {
+		$stored = array_replace($settings_before, array(
+			'crop_dpi' => 240, 'max_image_edge' => 3200, 'page_warning' => 150,
+			'purge_on_uninstall' => true, 'network_grace' => 0, 'legacy_hint' => 'preserved',
+		));
+		update_option('paper_to_quiz_settings', $stored, false);
+		$change = array('retention_days' => 180);
+		foreach (array('change', 'repeat') as $action) {
+			$response = paper_to_quiz_rest_request('PUT', $settings_route, $change, 1);
+			paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($response), 'Partial settings save failed: ' . $action);
+			paper_to_quiz_rest_assert(array_replace($stored, $change) === get_option('paper_to_quiz_settings'), 'An omitted preference changed.');
+		}
+		$response = paper_to_quiz_rest_request('PUT', $settings_route, array('purge_on_uninstall' => false, 'network_grace' => 0, 'crop_dpi' => 260), 1);
+		$updated = paper_to_quiz_rest_data($response);
+		paper_to_quiz_rest_assert(false === $updated['purge_on_uninstall'] && 0 === $updated['network_grace'] && 260 === $updated['crop_dpi'], 'Legacy settings or falsy values were lost.');
+		$reject = static fn ($next, $previous) => $previous;
+		add_filter('pre_update_option_paper_to_quiz_settings', $reject, 10, 2);
+		try {
+			$failed = paper_to_quiz_rest_request('PUT', $settings_route, array('retention_days' => 200), 1);
+			paper_to_quiz_rest_assert(503 === paper_to_quiz_rest_status($failed), 'Unpersisted settings reported success.');
+		} finally {
+			remove_filter('pre_update_option_paper_to_quiz_settings', $reject);
+		}
+		foreach (array('catalog', 'classes', 'subjects', 'ready', 'skipped', 'completed') as $step) {
+			$response = paper_to_quiz_rest_request('PUT', $guide_route, array('step' => $step), 1);
+			paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($response) && get_option('paper_to_quiz_onboarding') === $step, 'Setup progress was not saved.');
+		}
+		paper_to_quiz_rest_assert(400 === paper_to_quiz_rest_status(paper_to_quiz_rest_request('PUT', $guide_route, array('step' => 'bad'), 1)), 'Unknown guide step accepted.');
+		add_filter('pre_update_option_paper_to_quiz_onboarding', $reject, 10, 2);
+		try {
+			$failed = paper_to_quiz_rest_request('PUT', $guide_route, array('step' => 'welcome'), 1);
+			paper_to_quiz_rest_assert(503 === paper_to_quiz_rest_status($failed), 'Unpersisted setup reported success.');
+		} finally {
+			remove_filter('pre_update_option_paper_to_quiz_onboarding', $reject);
+		}
+		$minimal = array('crop_dpi' => 240, 'network_grace' => 0, 'legacy_hint' => 'keep');
+		update_option('paper_to_quiz_settings', $minimal, false);
+		$response = paper_to_quiz_rest_request('PUT', $settings_route, array('retention_days' => 180, 'legacy_hint' => 'replace'), 1);
+		paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($response) && $minimal + $change === get_option('paper_to_quiz_settings'), 'A partial record was expanded or an unknown property overwritten.');
+		$report['partial_settings_and_setup'] = 'passed';
+	} finally {
+		update_option('paper_to_quiz_settings', $settings_before, false);
+		if (null === $guide_before) {
+			delete_option('paper_to_quiz_onboarding');
+		} else {
+			update_option('paper_to_quiz_onboarding', $guide_before, false);
+		}
+	}
+
 	$manager_password = wp_generate_password(32);
 	$manager = wp_insert_user(array('user_login' => 'paper_to_quiz_reg_' . strtolower(wp_generate_password(8, false, false)), 'user_pass' => $manager_password, 'role' => 'subscriber'));
 	paper_to_quiz_rest_assert(! is_wp_error($manager), 'Synthetic manager could not be created.');
+	$denied = paper_to_quiz_rest_request('PUT', $guide_route, array('step' => 'ready'), (int) $manager);
+	paper_to_quiz_rest_assert(in_array(paper_to_quiz_rest_status($denied), array(401, 403), true), 'Subscriber changed setup progress.');
 	$manager = (int) $manager;
+	$tour_route = '/paper-to-quiz/v1/admin/editor-tour/';
+	$tour_data = array('state' => 'skipped', 'user_id' => 1);
+	$denied = paper_to_quiz_rest_request('PUT', $tour_route . 'test', $tour_data, $manager);
+	paper_to_quiz_rest_assert(403 === paper_to_quiz_rest_status($denied), 'Subscriber changed editor tips.');
 	$user = new WP_User($manager);
 	$user->add_cap('paper_to_quiz_manage_assessments');
+	$tour_key = \PaperToQuiz\Infrastructure\Settings::tour_key('test');
+	$other_key = \PaperToQuiz\Infrastructure\Settings::tour_key('exam');
+	$admin_before = get_user_meta(1, $tour_key, true);
+	$tour = paper_to_quiz_rest_request('PUT', $tour_route . 'test', $tour_data, $manager);
+	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($tour) && 'skipped' === get_user_meta($manager, $tour_key, true), 'Editor could not dismiss test tips.');
+	paper_to_quiz_rest_assert($admin_before === get_user_meta(1, $tour_key, true) && '' === get_user_meta($manager, $other_key, true), 'Tour state crossed users or types.');
+	$tour = paper_to_quiz_rest_request('PUT', $tour_route . 'exam', array('state' => 'completed'), $manager);
+	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($tour) && 'completed' === get_user_meta($manager, $other_key, true) && 'skipped' === get_user_meta($manager, $tour_key, true), 'Exam completion changed test tips.');
+	paper_to_quiz_rest_assert(400 === paper_to_quiz_rest_status(paper_to_quiz_rest_request('PUT', $tour_route . 'exam', array('state' => 'invalid'), $manager)), 'Invalid editor tip state accepted.');
+	$report['editor_tour_isolation'] = 'passed';
 	$user->add_cap('paper_to_quiz_publish_assessments');
+	$denied = paper_to_quiz_rest_request('PUT', $guide_route, array('step' => 'ready'), $manager);
+	paper_to_quiz_rest_assert(403 === paper_to_quiz_rest_status($denied), 'Author without settings capability changed setup progress.');
 	$class_name = $suffix . ' 3. Sınıf % Başarı';
 	$subject_name = $suffix . ' Türkçe % Başarı';
 	$class_response = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/admin/classes', array('name' => $class_name, 'color' => '#123456'), $manager);
@@ -291,6 +362,8 @@ try {
 	$class_data = $class_response->get_data();
 	$class = (int) ($class_data['id'] ?? 0);
 	paper_to_quiz_rest_assert($class > 0 && '#123456' === ($class_data['color'] ?? ''), 'Class color was not persisted.');
+	$renamed = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/admin/classes', array('name' => $class_name, 'id' => $class), $manager);
+	paper_to_quiz_rest_assert('#123456' === (paper_to_quiz_rest_data($renamed)['color'] ?? ''), 'Omitting the retired color field reset a legacy preference.');
 	$duplicate = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/admin/classes', array('name' => $class_name, 'color' => '#123456'), $manager);
 	paper_to_quiz_rest_assert(409 === paper_to_quiz_rest_status($duplicate), 'Duplicate class did not return 409.');
 
@@ -511,7 +584,31 @@ try {
 	paper_to_quiz_rest_assert(0 === (int) $wpdb->get_var($wpdb->prepare('SELECT source_asset_id FROM ' . $db->table('revisions') . ' WHERE id=%d', $workflow_revision)), 'Whole-file hash mismatch attached a source asset.');
 	paper_to_quiz_rest_assert($hash_files_before === paper_to_quiz_rest_storage_files($storage), 'Whole-file hash mismatch left a combined file behind.');
 
-	$complete_session = $begin_upload($suffix . '-source.pdf');
+	// A WordPress single-file limit constrains image presets, not the total of raw PUTs.
+	$small_media = static fn () => MB_IN_BYTES;
+	$preferences = array('max_pdf_mb' => 1, 'crop_dpi' => 240);
+	$fixture_options = static function () use (&$preferences) {
+		return $preferences;
+	};
+	add_filter('upload_size_limit', $small_media);
+	add_filter('pre_option_paper_to_quiz_settings', $fixture_options);
+	try {
+		$explicit_limit = paper_to_quiz_rest_request(
+			'POST',
+			'/paper-to-quiz/v1/admin/uploads',
+			array('name' => 'capped.pdf', 'size' => $source_size, 'chunk_count' => $chunk_count),
+			$manager
+		);
+		paper_to_quiz_rest_assert(413 === paper_to_quiz_rest_status($explicit_limit), 'An explicit PDF limit was ignored.');
+		unset($preferences['max_pdf_mb']);
+		$effective = paper_to_quiz_rest_data(paper_to_quiz_rest_request('GET', $settings_route, array(), 1));
+		paper_to_quiz_rest_assert(MB_IN_BYTES === $effective['max_upload_bytes'] && 240 === $effective['crop_dpi'], 'Small media fixture changed an explicit crop preference.');
+		$complete_session = $begin_upload($suffix . '-source.pdf');
+		$report['chunked_pdf_above_media_limit'] = 'passed';
+	} finally {
+		remove_filter('pre_option_paper_to_quiz_settings', $fixture_options);
+		remove_filter('upload_size_limit', $small_media);
+	}
 	foreach ($chunks as $index => $chunk) {
 		$send_chunk($complete_session, $index, $chunk);
 	}
@@ -627,6 +724,14 @@ try {
 	paper_to_quiz_rest_assert(is_array($published_row) && 'published' === $published_row['status'] && (int) $published_row['published_revision_id'] === $workflow_revision && empty($published_row['current_draft_revision_id']), 'Workflow publish did not update assessment lifecycle pointers.');
 	paper_to_quiz_rest_assert(is_array($published_revision_row) && 'published' === $published_revision_row['lifecycle'] && ! empty($published_revision_row['published_at']), 'Workflow publish did not publish the revision lifecycle.');
 	paper_to_quiz_rest_assert((int) ($published_data['revision']['id'] ?? 0) === $workflow_revision && 'published' === ($published_data['revision']['lifecycle'] ?? ''), 'Workflow publish response omitted the published revision.');
+	$review_path = '/paper-to-quiz/v1/admin/assessments/' . $workflow_assessment . '/separate-draft';
+	$review_key = $published_data['review']['token'] ?? '';
+	paper_to_quiz_rest_assert(1 === preg_match('/^[a-f0-9]{64}$/', $review_key), 'Missing administrative review token.');
+	$review_request = array('review_token' => $review_key);
+	$denied_copy = paper_to_quiz_rest_request('POST', $review_path, $review_request);
+	paper_to_quiz_rest_assert(in_array(paper_to_quiz_rest_status($denied_copy), array(401, 403), true), 'Guests must not copy a reviewed draft.');
+	paper_to_quiz_rest_assert(400 === paper_to_quiz_rest_status(paper_to_quiz_rest_request('POST', $review_path, array(), $manager)), 'Copy accepted a missing review token.');
+	paper_to_quiz_rest_assert(409 === paper_to_quiz_rest_status(paper_to_quiz_rest_request('POST', $review_path, $review_request, $manager)), 'An already published revision cannot be copied as a working draft.');
 	$immutable_delete = paper_to_quiz_rest_request('DELETE', '/paper-to-quiz/v1/admin/questions/' . $workflow_question, array(), $manager);
 	paper_to_quiz_rest_assert(409 === paper_to_quiz_rest_status($immutable_delete), 'Published question DELETE did not preserve immutable revision state.');
 
@@ -637,6 +742,9 @@ try {
 	$workflow_start = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/assessments/' . $workflow_assessment . '/attempts', array('participant' => array(), 'client' => array()));
 	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($workflow_start) || 201 === paper_to_quiz_rest_status($workflow_start), 'Published workflow attempt start failed.');
 	$workflow_start_data = paper_to_quiz_rest_data($workflow_start);
+	foreach (array($workflow_bootstrap_data, $workflow_start_data) as $student_data) {
+		paper_to_quiz_rest_assert(! isset($student_data['review']) && ! isset($student_data['impact']) && ! str_contains(wp_json_encode($student_data), $review_key), 'A student response disclosed admin review data.');
+	}
 	$workflow_public_id = (string) ($workflow_start_data['public_id'] ?? '');
 	paper_to_quiz_rest_assert(wp_is_uuid($workflow_public_id), 'Published workflow attempt did not return a public ID.');
 	$workflow_attempt = (int) $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . $db->table('attempts') . ' WHERE public_id=%s', $workflow_public_id));
@@ -686,7 +794,11 @@ try {
 	$draft_after_two = (int) $wpdb->get_var($wpdb->prepare('SELECT current_draft_revision_id FROM ' . $db->table('assessments') . ' WHERE id=%d', $assessment_public));
 	paper_to_quiz_rest_assert($draft_after_one > 0 && $draft_after_one === $draft_after_two, 'Repeated PUT did not retain one draft revision.');
 
-	$start = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/assessments/' . $assessment_public . '/attempts', array('participant' => array(), 'client' => array()));
+	// Older clients sent optional device hints. They must never become participant fields.
+	$start = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/assessments/' . $assessment_public . '/attempts', array(
+		'participant' => array(),
+		'client'      => array('platform' => 'Sample platform', 'language' => 'en', 'timezone' => 'UTC'),
+	));
 	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($start) || 201 === paper_to_quiz_rest_status($start), 'Public attempt start failed.');
 	$start_data = $start->get_data();
 	$public_id = (string) ($start_data['public_id'] ?? '');
@@ -701,6 +813,14 @@ try {
 	$submit_two = paper_to_quiz_rest_request('POST', '/paper-to-quiz/v1/attempts/' . $public_id . '/submit', $submit_params);
 	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($submit_one) && 200 === paper_to_quiz_rest_status($submit_two), 'Idempotent submit failed.');
 	paper_to_quiz_rest_assert(1 === (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . $db->table('attempts') . ' WHERE submission_id=%s', $submission)), 'Submission created more than one attempt.');
+
+	$encrypted = $wpdb->get_var($wpdb->prepare('SELECT participant_data FROM ' . $db->table('attempts') . ' WHERE id=%d', $attempt));
+	$participant = (new PaperToQuiz\Infrastructure\Crypto())->decrypt_array_strict($encrypted);
+	paper_to_quiz_rest_assert(! array_intersect(array_keys($participant), array('client', '_diagnostics', 'platform', 'language', 'timezone', 'ip_address', 'user_agent', 'browser')), 'Client hints were stored on the attempt.');
+	$detail = paper_to_quiz_rest_request('GET', '/paper-to-quiz/v1/admin/results/' . $attempt, array(), 1);
+	$detail_data = paper_to_quiz_rest_data($detail);
+	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($detail) && isset($detail_data['participant']) && ! isset($detail_data['diagnostics']) && ! isset($detail_data['participant']['_diagnostics']), 'Unexpected diagnostic fields in completed admin result.');
+	$report['attempt_device_privacy'] = 'passed';
 
 	/*
 	 * Different-id concurrent submit characterization (plan 012).

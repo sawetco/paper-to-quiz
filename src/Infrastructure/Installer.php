@@ -20,6 +20,9 @@ final class Installer {
 		$storage = new EncryptedStorage();
 		$storage->ensure_base_directory();
 		self::initialize_encryption_migration(! $existing_install, $storage);
+		if (! $existing_install) {
+			add_option(Settings::GUIDE_OPTION, 'welcome', '', false);
+		}
 	}
 
 	public static function ensure_schedules(): void {

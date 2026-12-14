@@ -1748,6 +1748,11 @@ final class AttemptService {
 		$revision = $policy_record['revision'] ?? $content_revision;
 		$visible  = $revision['result_visibility'];
 		$release  = $revision['results_release_at_utc'] ? strtotime((string) $revision['results_release_at_utc'] . ' UTC') : null;
+		// A later publication must not bring a previous group's scheduled disclosure forward.
+		if (! empty($content_revision['results_release_at_utc']) && $content_revision['results_release_at_utc'] > ($revision['results_release_at_utc'] ?? '')) {
+			$revision['results_release_at_utc'] = $content_revision['results_release_at_utc'];
+			$release = strtotime((string) $revision['results_release_at_utc'] . ' UTC');
+		}
 		$release_pending = $release && time() < $release;
 		if ($release_pending) {
 			$visible = 'hidden';

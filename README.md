@@ -13,6 +13,23 @@ the questions directly from the PDF and publish them as an online test or exam.
 It does not use OCR. Formulas, tables, diagrams, and answer choices stay exactly
 as they appear in the original document.
 
+## Getting started and editing
+
+Open Exams for optional setup. Pick only the classes and subjects you need.
+Enter additional names on separate lines or separate them with commas.
+Use **Teach me to create an exam** for a practice run or **Replay tutorial** while creating a test
+or exam. The example is never saved. Publish your own work, then use
+**Add to a page or post** to copy the shortcode into a WordPress Shortcode
+block. Publish or update that page and send students its link.
+
+Editing a published activity shows the impact before you apply changes.
+Titles, descriptions and corrections to a pending release time preserve
+scores and rankings. Changing questions or points starts a separate group.
+Review the changed fields before publishing a new version at the same link.
+Choose **Save as a separate draft** to keep the original link and participant
+list intact. The new draft includes the PDF, questions and edits. Publish and
+share it separately when ready.
+
 ## What can you do with it?
 
 - Create a question by selecting any area on a PDF page.
@@ -21,7 +38,7 @@ as they appear in the original document.
 - Add dates, membership requirements, and attempt limits to exams.
 - View per-subject scores, result documents, and rankings.
 - Send results through the WordPress email system.
-- Publish an assessment on any page with the generated shortcode.
+- Embed an assessment in a WordPress page or post with its shortcode.
 
 Source PDFs and question images are encrypted in private storage. The student
 screen is isolated from WordPress theme styles, so it keeps its intended layout.
@@ -38,8 +55,10 @@ the migration never exposes keys or participant data.
 1. Upload an exam or worksheet PDF.
 2. Select the questions directly on the PDF pages.
 3. Set the correct answers, subjects, and scores.
-4. Complete the test or exam settings.
-5. Add the generated shortcode to a WordPress page.
+4. Complete the settings and publish the test or exam in Paper to Quiz.
+5. Copy the shortcode from **Add to a page or post** after first publication. Later, use **Copy shortcode** in the test or exam list.
+6. Open an existing WordPress page or post, or create one. Add a **Shortcode** block and paste the code.
+7. Publish or update the page or post and send its link to your students. Paper to Quiz does not edit the content automatically.
 
 ## Test or exam?
 
@@ -147,9 +166,10 @@ recipient-delivery guarantee.
 
 ## Security and privacy
 
-Depending on the exam settings, attempts may contain participant details,
-answers, duration, scores, IP addresses, and basic browser information. The
-WordPress personal-data export and erasure tools are supported.
+Attempts can contain enabled participant fields, answers, duration and scores.
+Paper to Quiz uses IP addresses to derive temporary rate-limit keys. It does
+not save IP addresses or browser information in attempt records. WordPress
+personal-data export and erasure tools are supported.
 
 If you find a security issue, please report it privately by following
 [SECURITY.md](SECURITY.md). Do not add real user data, database backups, PDFs,

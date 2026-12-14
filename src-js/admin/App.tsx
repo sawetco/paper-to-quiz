@@ -20,6 +20,8 @@ import { assessmentStatusLabels } from './labels';
 import { ListPagination } from './ListPagination';
 import { ClassesPage, SubjectsPage } from './TermsPage';
 import { ResultsPage } from './ResultsPage';
+import { SharePanel, ShortcodeCopy, type ShareTarget } from './Shortcode';
+import { SetupGuide } from './SetupGuide';
 import { SettingsPage } from './SettingsPage';
 import { BusyLabel, LoadingRegion } from './BusyLabel';
 
@@ -172,21 +174,6 @@ function subjectListLabel( subjects: string[] ): string {
 	return remaining > 0 ? `${ visible } +${ remaining }` : visible;
 }
 
-async function copyText( value: string ): Promise< void > {
-	if ( navigator.clipboard?.writeText ) {
-		await navigator.clipboard.writeText( value );
-		return;
-	}
-	const input = document.createElement( 'textarea' );
-	input.value = value;
-	input.style.position = 'fixed';
-	input.style.opacity = '0';
-	document.body.appendChild( input );
-	input.select();
-	document.execCommand( 'copy' );
-	input.remove();
-}
-
 export function App() {
 	const config = window.paperToQuizAdmin;
 	const isAssessmentPage = [
@@ -199,6 +186,35 @@ export function App() {
 			? config.assessmentId || 'new'
 			: null
 	);
+	const [ share, setShare ] = useState< ShareTarget | null >( null );
+	useEffect( () => {
+		if ( editing ) {
+			setShare( null );
+		}
+	}, [ editing ] );
+	const [ guideClosed, setGuideClosed ] = useState( false );
+	const listHeading = useRef< HTMLHeadingElement >( null );
+	const reopened =
+		new URLSearchParams( location.search ).get( 'setup' ) === '1';
+	const guideStep =
+		reopened &&
+		( config.guide === 'skipped' ||
+			config.guide === 'completed' ||
+			config.guide === 'ready' )
+			? 'welcome'
+			: config.guide;
+	const focusedGuide =
+		( config.focusGuide || reopened ) &&
+		config.page === 'paper-to-quiz-exams' &&
+		! guideClosed &&
+		guideStep &&
+		guideStep !== 'skipped' &&
+		guideStep !== 'completed';
+	useEffect( () => {
+		if ( guideClosed ) {
+			listHeading.current?.focus();
+		}
+	}, [ guideClosed ] );
 	const [ initialWizardStep, setInitialWizardStep ] = useState( 0 );
 	const [ list, setList ] = useState( emptyResponse );
 	const [ selected, setSelected ] = useState< number[] >( [] );
@@ -272,7 +288,8 @@ export function App() {
 			! [ 'paper-to-quiz-exams', 'paper-to-quiz-tests' ].includes(
 				config.page
 			) ||
-			editing
+			editing ||
+			focusedGuide
 		) {
 			return;
 		}
@@ -307,7 +324,17 @@ export function App() {
 		} finally {
 			setLoading( false );
 		}
-	}, [ editing, type, config.page, page, search, status, orderby, order ] );
+	}, [
+		editing,
+		focusedGuide,
+		type,
+		config.page,
+		page,
+		search,
+		status,
+		orderby,
+		order,
+	] );
 
 	useEffect( () => {
 		void loadList();
@@ -316,6 +343,22 @@ export function App() {
 	useEffect( () => {
 		void loadPrerequisites();
 	}, [ loadPrerequisites ] );
+
+	function closeEditor() {
+		const url = new URL( location.href );
+		if (
+			url.searchParams.get( 'action' ) === 'new' ||
+			url.searchParams.has( 'assessment' )
+		) {
+			url.hash = '';
+			url.searchParams.delete( 'assessment' );
+			url.searchParams.delete( 'from' );
+			url.searchParams.delete( 'action' );
+			window.history.replaceState( null, '', url );
+		}
+		setEditing( null );
+		setInitialWizardStep( 0 );
+	}
 
 	if ( config.page === 'paper-to-quiz-classes' ) {
 		return <ClassesPage />;
@@ -332,7 +375,10 @@ export function App() {
 	if (
 		editing === 'new' &&
 		! prerequisites.loading &&
-		( ! canCreate || prerequisites.error )
+		( ( ! canCreate &&
+			new URLSearchParams( location.search ).get( 'from' ) !==
+				'setup' ) ||
+			prerequisites.error )
 	) {
 		return (
 			<CreationPrerequisiteGate
@@ -340,7 +386,7 @@ export function App() {
 				hasClasses={ prerequisites.hasClasses }
 				hasSubjects={ prerequisites.hasSubjects }
 				error={ prerequisites.error }
-				onBack={ () => setEditing( null ) }
+				onBack={ closeEditor }
 			/>
 		);
 	}
@@ -357,14 +403,18 @@ export function App() {
 					assessmentId={ editing === 'new' ? undefined : editing }
 					initialType={ type }
 					initialStep={ initialWizardStep }
-					onClose={ () => {
-						setEditing( null );
-						setInitialWizardStep( 0 );
-					} }
-					onComplete={ ( successMessage ) => {
-						setEditing( null );
-						setInitialWizardStep( 0 );
-						setMessage( successMessage );
+					onClose={ closeEditor }
+					onComplete={ ( successMessage, published ) => {
+						closeEditor();
+						if ( published.assessment.status === 'draft' ) {
+							setMessage( '' );
+							setShare( {
+								id: Number( published.assessment.id ),
+								title: published.revision.title,
+							} );
+						} else {
+							setMessage( successMessage );
+						}
 					} }
 				/>
 			</Suspense>
@@ -577,6 +627,9 @@ export function App() {
 				method: 'POST',
 				json: { action, ids },
 			} );
+			if ( share && ids.includes( share.id ) && response.changed ) {
+				setShare( null );
+			}
 			if ( response.errors?.length ) {
 				setError( response.errors.join( '\n' ) );
 			}
@@ -710,9 +763,32 @@ export function App() {
 		</div>
 	);
 
+	if ( focusedGuide ) {
+		return (
+			<div className="ptq-setup-page">
+				<SetupGuide
+					initial={ guideStep }
+					loading={ prerequisites.loading }
+					loadError={ prerequisites.error }
+					refresh={ loadPrerequisites }
+					onClose={ () => {
+						setGuideClosed( true );
+						const url = new URL( location.href );
+						url.searchParams.delete( 'setup' );
+						window.history.replaceState( null, '', url );
+					} }
+				/>
+			</div>
+		);
+	}
+
 	return (
 		<div className="ptq-page ptq-list-page">
-			<h1 className="wp-heading-inline">
+			<h1
+				className="wp-heading-inline"
+				ref={ listHeading }
+				tabIndex={ -1 }
+			>
 				{ type === 'exam'
 					? __( 'Exams', 'paper-to-quiz' )
 					: __( 'Tests', 'paper-to-quiz' ) }
@@ -726,6 +802,18 @@ export function App() {
 				{ __( 'Add new', 'paper-to-quiz' ) }
 			</button>
 			<hr className="wp-header-end" />
+			{ share && (
+				<SharePanel
+					key={ share.id }
+					target={ share }
+					contentLists={ config.contentLists }
+					onClose={ () => {
+						setShare( null );
+						listHeading.current?.focus();
+					} }
+				/>
+			) }
+
 			{ error && (
 				<Notice status="error" onRemove={ () => setError( '' ) }>
 					{ error }
@@ -933,7 +1021,6 @@ export function App() {
 						) }
 						{ list.items.map( ( item ) => {
 							const id = Number( item.id );
-							const shortcode = `[paper_to_quiz id="${ item.id }"]`;
 							return (
 								<tr key={ item.id }>
 									<th className="check-column">
@@ -960,13 +1047,7 @@ export function App() {
 											}
 										/>
 									</th>
-									<td
-										className="column-primary column-title"
-										data-colname={ __(
-											'Name',
-											'paper-to-quiz'
-										) }
-									>
+									<td className="column-primary column-title">
 										<strong>
 											<button
 												type="button"
@@ -1222,31 +1303,11 @@ export function App() {
 											'paper-to-quiz'
 										) }
 									>
-										<button
-											type="button"
-											className="ptq-shortcode-copy"
-											title={ __(
-												'Copy shortcode',
-												'paper-to-quiz'
-											) }
-											onClick={ async () => {
-												await copyText( shortcode );
-												setMessage(
-													__(
-														'Shortcode copied to the clipboard.',
-														'paper-to-quiz'
-													)
-												);
-											} }
-										>
-											<code>{ shortcode }</code>
-											<span className="screen-reader-text">
-												{ __(
-													'Copy',
-													'paper-to-quiz'
-												) }
-											</span>
-										</button>
+										<ShortcodeCopy
+											id={ id }
+											title={ item.title }
+											compact
+										/>
 									</td>
 								</tr>
 							);

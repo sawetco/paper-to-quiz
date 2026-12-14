@@ -77,6 +77,10 @@ guards to braces 3.0.3 and width/precision bounds to sprintf-js 1.0.3.
 it prints raw npm counts because registry audit still flags the original versions.
 The security regression runs hostile inputs in a bounded subprocess. Do not skip
 install scripts. These development helpers stay outside the plugin ZIP.
+Only SVGO 3.3.5 uses the css-what 8.1.0 override through css-select 5.
+The supported Node 24 and 26 lines can require this ESM parser. Check selector
+inlining and the build when updating it. Remove the override once upstream
+resolves the parser advisories without it.
 The ZIP builder uses npm-packlist 3's synchronous file walker. Its version-checked
 postinstall adapter preserves both walkers with glob 14 and keeps archive paths
 slash-separated on Windows. Recheck the packaged file list when changing either.
@@ -130,6 +134,16 @@ of the archive.
 GitHub Releases and WordPress.org are the versioned distribution channels. The
 release planner prepares an App-authored version PR from product changes on
 `main`. Conventional `feat:` commit subjects select a minor release.
+For an owner-approved major version, use preparePaperRelease with the explicit
+version in the reviewed product PR. Keep the published tag and distribution
+steps in the existing Release workflow. The planner sees the version advance
+on main and dispatches the same verified workflow without a second bump.
+Write reviewed product notes under the first `= Unreleased =` heading in the
+`readme.txt` changelog. The planner replaces this heading with the calculated
+version and keeps the notes. Without it, maintenance releases use the existing
+default text. Run `node --test .github/automation/release-plan.check.cjs` when
+changing the release planner. Keep directory screenshots in the separate
+WordPress.org assets delivery, in the order of the numbered captions.
 Required source, package, compatibility and security gates must pass
 before automatic merge and publication. `release.yml` downloads the tested ZIP,
 creates a draft GitHub release, attests the archive, publishes the same files to
@@ -211,7 +225,7 @@ npm run test:integration:wp68
 npm run test:e2e:wp68
 ```
 
-The readme `Tested up to` field uses the major/minor series (`7.1`); exact
+The readme `Tested up to` field uses the major/minor series (`7.2`); exact
 patch versions belong in the compatibility runner and changelog.
 The default pair runs on WordPress 7.1.3; the `:wp68` pair proves the minimum
 supported WordPress 6.8.8/PHP 8.1 baseline. Each command uses an isolated
@@ -221,7 +235,7 @@ clean-install regression scripts; E2E creates a guarded synthetic assessment
 and exercises authoring, member/guest submissions, release/access gates, and the
 mobile ranking list.
 The guarded `tests/release-upgrade.php` fixture verifies actual ZIP clean installs
-and upgrades from 1.1.6 in an unmapped disposable wp-env; never replace a mapped
+and upgrades from 1.1.6 and 1.6.0 (PTQ_BASELINE_VERSION) in an unmapped disposable wp-env; never replace a mapped
 source plugin with an older ZIP. The migration branch additionally
 runs its MySQL prefix migration regression.
 With the disposable WordPress 7.1 environment running on port 8888, set
@@ -247,10 +261,71 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
 
 ## Product invariants
 
-- Published revisions are immutable; edits use a separate working revision.
+- Only fresh activation seeds the non-autoloaded, site-wide
+  paper_to_quiz_onboarding option. A missing option on upgrade keeps the
+  Exams list unchanged. Settings can reopen the optional guide. PUT
+  /admin/onboarding saves welcome, classes, subjects, skipped or completed
+  with the REST nonce and both manage_settings and manage_assessments plugin
+  capabilities. Legacy catalog and ready states are still accepted. Resume
+  catalog at classes and treat ready as finished. The client batches selected
+  and custom names by ten per list. Only advance after the last batch.
+  Replays reuse active terms by type and slug. Localized suggestions follow
+  the WordPress admin locale and are never automatically created.
+  Full-screen setup opens automatically only on a fresh, empty Exams screen.
+  The optional tour renders inert examples in a native dialog. Never pass
+  example records to REST, the uploader, browser storage or publishing.
+  Keep the older /admin/editor-tour/{test|exam} preference endpoint compatible.
+  Keep the mark at src-js/admin/mark.svg. The other artwork stays out of the ZIP.
+- On first publication, show “Add to a page or post” and the shortcode.
+  In lists keep the shortcode and its copy action together, including on mobile.
+  Explain the Shortcode block for new or existing content on first publication.
+  Only link to the WordPress lists authorized by edit_pages
+  and edit_posts respectively. Never create or update content automatically.
+  Confirm copy only on success and provide selectable text when copy fails.
+- New assessments use the stepper. Existing assessments group settings into
+  keyboard-navigable sections, preserving deep links and draft values. Only
+  display an impact guaranteed by the server. Keep tutorial highlighting
+  independent of the target control's own styles. Honor reduced motion.
+- Class colors are no longer authoring controls or student theme overrides.
+  Keep legacy REST color values when a class edit omits the field.
+- PUT /admin/settings accepts existing full JSON bodies and changed fields.
+  Under a per-site lock merge only explicitly supplied, recognized properties.
+  Keep omitted and legacy values, including zero and false. Verify persistence
+  before reporting success. The UI never resends hidden crop, image or page
+  preferences. Keep the PDF total independent of WordPress's media limit.
+  The browser sends raw 2 MiB PUTs and storage streams 1 MiB blocks. A 413
+  on a chunk stops retries. Keep the explicit PDF limit in force on both
+  import paths. Estimate memory pressure per request. Only browser-rendered
+  crops use the media limit as a quality hint, with a 16 MP default ceiling.
+  The PNG and thumbnail are submitted together as multipart files.
+
+- Edits always use a separate working revision. Questions, grading, eligibility
+  and participation terms in a published revision remain immutable. The admin
+  response includes impact, changed field names, published values, server UTC
+  and a review token. Publish with the reviewed expected_impact and review_token.
+  For edits use publication_mode=current for safe in-place updates or new_group
+  for material changes after explicit selection. Recompute under the assessment
+  lock even for older callers that omit the new fields. Reject stale reviews.
+  POST /admin/assessments/{id}/separate-draft requires the review_token. Copy
+  reviewed settings, questions and file references into an independent unpublished
+  draft before retiring the working copy in the same transaction. Leave the
+  original publication, attempts, grades and public link intact.
+  Only identical content with title,
+  description or a future-to-future scheduled release correction can retain
+  the published ID. Keep closed windows closed. Discard only the verified
+  unattempted draft and decrement its shared file counts transactionally.
+  Never move earlier attempts. A newer publication cannot reveal an earlier
+  group's scheduled results before that group's own release.
+  In a disposable local WP only, run PAPER_TO_QUIZ_ALLOW_E2E=1 wp eval-file
+  wp-content/plugins/paper-to-quiz/tests/edit-impact-regression.php to recreate
+  synthetic E2E fixtures and verify the change matrix. Reseed the standard
+  browser fixtures after this test.
 - Existing assessments with a source PDF and saved questions can save their
   information and jump directly to publishing checks without opening the PDF
   editor or rewriting the question and answer key data.
+- Optional image descriptions start collapsed in the real answer key editor.
+  If empty, use the localized question number as alternative text at display
+  time. Never persist a generated number as a teacher-written description.
 - The answer-key editor confirms before leaving an explicitly edited key, and
   the PDF editor resumes an interrupted save using successful crop responses
   scoped to the current revision.
@@ -277,6 +352,10 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   ranking read limit is 120 requests per assessment/IP/minute.
 - Preserve schema 1.1.0 in rollback fixes; never downgrade nullable guest rows
   to the old mandatory-user ranking schema.
+- The student client sends participant fields only when starting an attempt.
+  Accept the optional client object from older callers but never persist device
+  diagnostics or IP addresses in attempts. Keep legacy _diagnostics private.
+  Omit the empty device panel when no supported diagnostics are returned.
 - Selecting an answer does not write to the server; submission is atomic and idempotent.
 - A timed attempt submits the last current answer and flag snapshot and uses the
   same frozen snapshot and submission ID when retrying. Browser storage is best
@@ -296,6 +375,9 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   Legacy synchronous callers and test submissions keep their existing contract.
   Ensure WP-Cron runs at least once per minute on sites with few visits. Drain
   the submission queue before rolling back to a release without a worker.
+- Student progress is derived from local answers. Show submission failures in
+  the open finish dialog and reuse the frozen snapshot on retry. Show the
+  permitted score summary first and gate review badges on answer key visibility.
 - Result review displays answer text immediately and fetches a protected
   question image only when the student opens that question's image control.
   Personalized student JSON is private and non-cacheable. Hidden answer keys

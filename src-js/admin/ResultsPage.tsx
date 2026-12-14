@@ -364,6 +364,12 @@ export function ResultsPage() {
 								<h2>
 									{ __( 'Subject summary', 'paper-to-quiz' ) }
 								</h2>
+								<p>
+									{ __(
+										'For ranked exams, this summary counts only eligible participants in the current ranking. The table below also includes other attempts.',
+										'paper-to-quiz'
+									) }
+								</p>
 								{ response.subject_analytics.map( ( row ) => (
 									<div key={ row.subject_id }>
 										<strong>{ row.subject_name }</strong>
@@ -709,13 +715,10 @@ export function ResultDetail( {
 } ) {
 	const participantEntries = Object.entries( detail.participant ?? {} );
 	const diagnosticEntries = Object.entries( detail.diagnostics ?? {} ).filter(
-		( [ key ] ) =>
-			! [
-				'screen',
-				'viewport',
-				'pixel_ratio',
-				'touch_supported',
-			].includes( key )
+		( [ key, value ] ) =>
+			Object.prototype.hasOwnProperty.call( diagnosticLabels, key ) &&
+			value !== null &&
+			String( value ).trim() !== ''
 	);
 	const typeLabel =
 		detail.type === 'exam'
@@ -838,6 +841,7 @@ export function ResultDetail( {
 			<div className="ptq-result-detail-grid">
 				<DetailPanel
 					title={ __( 'Participant information', 'paper-to-quiz' ) }
+					wide={ diagnosticEntries.length === 0 }
 				>
 					{ participantEntries.length ? (
 						<DetailList
@@ -856,31 +860,32 @@ export function ResultDetail( {
 							) }
 						</p>
 					) }
-				</DetailPanel>
-				<DetailPanel
-					title={ __(
-						'Device and connection information',
-						'paper-to-quiz'
-					) }
-				>
-					{ diagnosticEntries.length ? (
-						<DetailList
-							rows={ diagnosticEntries.map(
-								( [ key, value ] ) => [
-									diagnosticLabels[ key ] || key,
-									value,
-								]
-							) }
-						/>
-					) : (
-						<p>
+					{ ! diagnosticEntries.length && (
+						<p className="description">
 							{ __(
-								'No device or connection information was recorded for this participation.',
+								'Paper to Quiz does not record browser, device or IP information.',
 								'paper-to-quiz'
 							) }
 						</p>
 					) }
 				</DetailPanel>
+				{ diagnosticEntries.length > 0 && (
+					<DetailPanel
+						title={ __(
+							'Device and connection information',
+							'paper-to-quiz'
+						) }
+					>
+						<DetailList
+							rows={ diagnosticEntries.map(
+								( [ key, value ] ) => [
+									diagnosticLabels[ key ],
+									value,
+								]
+							) }
+						/>
+					</DetailPanel>
+				) }
 				<DetailPanel
 					title={ __( 'Record details', 'paper-to-quiz' ) }
 					wide

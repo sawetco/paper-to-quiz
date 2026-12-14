@@ -34,3 +34,27 @@ test("the real next-version snapshot passes the existing full metadata validator
   assert(files["readme.txt"].includes(`Stable tag: ${next}`));
   assert.equal(fs.readFileSync(path.join(root, "paper-to-quiz.php"), "utf8"), source);
 });
+
+test("a reviewed major version retains pending notes without a second release entry", () => {
+  const root = path.resolve(__dirname, "../..");
+  const stage = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "ptq-reviewed-notes-"));
+  try {
+    const current = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version;
+    const major = Number(current.split(".")[0]) + 1;
+    const next = major + ".0.0";
+    for (const name of ["package.json", "package-lock.json", "paper-to-quiz.php", "languages/paper-to-quiz.pot", "third-party-licenses.txt"]) {
+      fs.mkdirSync(path.dirname(path.join(stage, name)), { recursive: true });
+      fs.copyFileSync(path.join(root, name), path.join(stage, name));
+    }
+    const original = fs.readFileSync(path.join(root, "readme.txt"), "utf8");
+    const notes = "* Review scores by subject.\n* Keep existing rankings.";
+    const pending = original.replace(/== Changelog ==\s*(?:= Unreleased =[\s\S]*?(?=\n= \d))?/, "== Changelog ==\n\n= Unreleased =\n" + notes + "\n\n");
+    fs.writeFileSync(path.join(stage, "readme.txt"), pending);
+    const readme = preparePaperRelease(current, next, stage)["readme.txt"];
+    assert(!readme.includes("= Unreleased ="));
+    assert(readme.includes("= " + next + " =\n" + notes));
+    assert.equal(readme.split("= " + next + " =").length, 2);
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
+});

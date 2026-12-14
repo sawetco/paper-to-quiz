@@ -31,7 +31,7 @@ $revision_row = array('revision_no' => 1, 'lifecycle' => 'published', 'title' =>
 
 if ($phase === 'seed') {
 	$baseline = getenv('PTQ_BASELINE_VERSION') ?: '1.1.6';
-	$baseline_schemas = array('1.1.6' => '1.0.0', '1.2.6' => '1.1.0', '1.3.0' => '1.2.0', '1.4.3' => '1.2.0');
+	$baseline_schemas = array('1.1.6' => '1.0.0', '1.2.6' => '1.1.0', '1.3.0' => '1.2.0', '1.4.3' => '1.2.0', '1.6.0' => '1.3.0');
 	paper_to_quiz_release_assert(PAPER_TO_QUIZ_VERSION === $baseline && PAPER_TO_QUIZ_DB_VERSION === ($baseline_schemas[$baseline] ?? null), 'The baseline ZIP was not installed.');
 	$terms = new TermService($db);
 	$class = $terms->save_class('PTQ ZIP retained class', null, '#123456');
@@ -54,10 +54,20 @@ if ($phase === 'seed') {
 		'started_at' => $now, 'submitted_at' => $now, 'last_activity_at' => $now, 'score' => 9000, 'duration_seconds' => 60,
 	)), 'The baseline attempt failed.');
 	$attempt = (int) $wpdb->insert_id;
+	if ('1.6.0' === $baseline) {
+		$settings = array_merge((array) get_option('paper_to_quiz_settings', array()), array(
+			'crop_dpi' => 240, 'max_image_edge' => 3200, 'page_warning' => 125, 'purge_on_uninstall' => true,
+		));
+		update_option('paper_to_quiz_settings', $settings);
+		paper_to_quiz_release_assert(get_option('paper_to_quiz_settings') === $settings, 'Cannot seed existing preferences.');
+	}
 	paper_to_quiz_release_assert(1 === $wpdb->insert($db->table('ranking_entries'), array('revision_id' => $revision, 'attempt_id' => $attempt, 'wp_user_id' => (int) $member, 'score' => 9000, 'duration_seconds' => 60, 'submitted_at' => $now)), 'The baseline ranking failed.');
 	paper_to_quiz_release_assert(1 === $wpdb->insert($db->table('questions'), array('revision_id' => $revision, 'client_key' => wp_generate_uuid4(), 'ordinal' => 1, 'source_page' => 1, 'crop_x' => 0, 'crop_y' => 0, 'crop_width' => 1, 'crop_height' => 1, 'correct_option' => 'A', 'points' => 9000, 'subject_id' => (int) $subject['id'], 'created_at' => $now, 'updated_at' => $now)), 'The baseline question failed.');
 	paper_to_quiz_release_assert(1 === $wpdb->insert($db->table('answers'), array('attempt_id' => $attempt, 'question_id' => (int) $wpdb->insert_id, 'selected_option' => 'A', 'is_correct' => 1, 'awarded_points' => 9000, 'answered_at' => $now)), 'The baseline answer failed.');
-	paper_to_quiz_release_assert(add_option($state_option, array('assessment' => $assessment, 'revision' => $revision, 'attempt' => $attempt, 'member' => (int) $member, 'class' => (int) $class['id'], 'subject' => (int) $subject['id']), '', false), 'The upgrade fixture state failed.');
+	if ('1.6.0' === $baseline) {
+		paper_to_quiz_release_assert(1 === $wpdb->update($db->table('questions'), array('alt_text' => 'How many sides does a square have?'), array('revision_id' => $revision)), 'Cannot seed question description.');
+	}
+	paper_to_quiz_release_assert(add_option($state_option, array('baseline' => $baseline, 'settings' => $settings ?? null, 'assessment' => $assessment, 'revision' => $revision, 'attempt' => $attempt, 'member' => (int) $member, 'class' => (int) $class['id'], 'subject' => (int) $subject['id']), '', false), 'The upgrade fixture state failed.');
 	echo "PTQ_RELEASE_BASELINE=ready\n";
 	return;
 }
@@ -72,6 +82,7 @@ $column = $wpdb->get_row($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $db->tab
 paper_to_quiz_release_assert($column['Null'] === 'YES', 'Guest ranking IDs are not nullable.');
 paper_to_quiz_release_assert(Installer::repair_schema(), 'Reapplying the new schema was not idempotent.');
 if ($phase === 'clean') {
+	paper_to_quiz_release_assert('welcome' === get_option('paper_to_quiz_onboarding'), 'The clean install did not offer setup.');
 	paper_to_quiz_release_assert(0 === (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . $db->table('attempts')), 'The clean ZIP install contains unexpected attempts.');
 	$flag = $wpdb->get_row($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $db->table('revisions'), 'ranking_list_enabled'), ARRAY_A);
 	paper_to_quiz_release_assert((string) $flag['Default'] === '0', 'List publication does not default to off.');
@@ -98,6 +109,13 @@ if ($phase === 'clean') {
 paper_to_quiz_release_assert($phase === 'verify', 'Unknown release verification phase.');
 $state = get_option($state_option);
 paper_to_quiz_release_assert(is_array($state), 'Baseline fixture state is missing.');
+paper_to_quiz_release_assert(! get_option('paper_to_quiz_onboarding'), 'An upgrade reopened fresh setup.');
+if ('1.6.0' === ($state['baseline'] ?? '')) {
+	paper_to_quiz_release_assert($state['settings'] === get_option('paper_to_quiz_settings'), 'Upgrade reset saved preferences.');
+	$alt = $wpdb->get_var($wpdb->prepare('SELECT alt_text FROM %i WHERE revision_id = %d', $db->table('questions'), $state['revision']));
+	paper_to_quiz_release_assert('How many sides does a square have?' === $alt, 'Upgrade lost the question description.');
+	echo "PTQ_RELEASE_RETAINED_PREFERENCES_AND_DESCRIPTION=passed\n";
+}
 $terms = new TermService($db);
 $classes = $terms->classes('active', 'PTQ ZIP retained class');
 $subjects = $terms->subjects('active', 'PTQ ZIP retained subject');

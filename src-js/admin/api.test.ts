@@ -214,6 +214,37 @@ describe( 'private catalog requests', () => {
 } );
 
 describe( 'uploadPdf incremental hashing', () => {
+	it( 'stops after a rejected chunk and explains the request limit', async () => {
+		fetchMock
+			.mockResolvedValueOnce( response( { id: 'upload-session' } ) )
+			.mockResolvedValueOnce( response( null, false, 413 ) );
+		await expect(
+			uploadPdf(
+				11,
+				createFile( fixtureBytes( CHUNK_SIZE + 1 ) ),
+				jest.fn()
+			)
+		).rejects.toThrow( /site rejected part of the PDF/ );
+		expect( callsFor( '/chunks/' ) ).toHaveLength( 1 );
+		expect( callsFor( '/complete' ) ).toHaveLength( 0 );
+	} );
+
+	it( 'distinguishes an oversized multipart image from a PDF policy error', async () => {
+		fetchMock.mockResolvedValueOnce( response( null, false, 413 ) );
+		await expect(
+			api( '/admin/revisions/42/questions', {
+				method: 'POST',
+				body: new FormData(),
+			} )
+		).rejects.toThrow( /question image is too large/ );
+		fetchMock.mockResolvedValueOnce(
+			response( { message: 'The PDF can be at most 1 MB.' }, false, 413 )
+		);
+		await expect(
+			uploadPdf( 11, createFile( fixtureBytes( 100 ) ), jest.fn() )
+		).rejects.toThrow( /at most 1 MB/ );
+	} );
+
 	it( 'streams exact chunk ranges and sends hashes without crypto.subtle', async () => {
 		const bytes = fixtureBytes( CHUNK_SIZE + 1 );
 		const file = createFile( bytes );

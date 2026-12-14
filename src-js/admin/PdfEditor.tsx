@@ -725,8 +725,9 @@ export function PdfEditor( {
 
 	return (
 		<div className="ptq-pdf-editor">
-			<div className="ptq-editor-toolbar">
+			<div className="ptq-editor-toolbar" data-ptq-spotlight="crop">
 				<Button
+					id="ptq-select-tool"
 					variant={ selectionTool ? 'primary' : 'secondary' }
 					onClick={ () => setSelectionTool( ! selectionTool ) }
 				>

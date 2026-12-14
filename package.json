@@ -1,6 +1,6 @@
 {
 	"name": "paper-to-quiz",
-	"version": "1.6.0",
+	"version": "2.0.0",
 	"private": true,
 	"description": "Convert PDF exams and worksheets into secure, image-based WordPress quizzes.",
 	"license": "GPL-2.0-or-later",
@@ -146,7 +146,10 @@
 		"minimatch@>=7.4.0 <11.0.10": "11.0.10",
 		"terser@^5.0.0": "5.51.3",
 		"ws@^7.0.0": "7.5.14",
-		"ws@^8.0.0": "8.23.0"
+		"ws@^8.0.0": "8.23.0",
+		"svgo@3.3.5": {
+			"css-what": "8.1.0"
+		}
 	},
 	"engines": {
 		"node": "^24.18.0 || 26.x"

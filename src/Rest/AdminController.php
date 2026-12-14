@@ -103,7 +103,25 @@ final class AdminController {
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array($this, 'publish_assessment'),
 				'permission_callback' => array($this, 'can_publish'),
-				'args'                => array('id' => $this->positive_integer_arg()),
+				'args' => array(
+					'id' => $this->positive_integer_arg(),
+					'publication_mode' => array('type' => 'string', 'enum' => array('current', 'new_group')),
+					'review_token' => array('type' => 'string', 'pattern' => '^[a-f0-9]{64}$'),
+					'expected_impact' => array('type' => 'string', 'enum' => array('first', 'details', 'release', 'unchanged', 'new_group', 'invalid_release')),
+				),
+			)
+		);
+		register_rest_route(
+			'paper-to-quiz/v1',
+			'/admin/assessments/(?P<id>\d+)/separate-draft',
+			array(
+				'methods' => \WP_REST_Server::CREATABLE,
+				'callback' => array($this, 'separate_draft'),
+				'permission_callback' => array($this, 'can_manage'),
+				'args' => array(
+					'id' => $this->positive_integer_arg(),
+					'review_token' => array('type' => 'string', 'required' => true, 'pattern' => '^[a-f0-9]{64}$'),
+				),
 			)
 		);
 		register_rest_route(
@@ -160,7 +178,6 @@ final class AdminController {
 						'id'    => $this->positive_integer_arg(false),
 						'color' => array(
 							'type'      => 'string',
-							'default'   => '',
 							'maxLength' => 7,
 							'pattern'   => '^$|^#[0-9A-Fa-f]{6}$',
 						),
@@ -382,6 +399,32 @@ final class AdminController {
 		);
 		register_rest_route(
 			'paper-to-quiz/v1',
+			'/admin/editor-tour/(?P<kind>test|exam)',
+			array(
+				'methods'             => 'PUT',
+				'callback'            => array($this, 'save_editor_tour'),
+				'permission_callback' => array($this, 'can_manage'),
+				'args'                => array(
+					'state' => array('type' => 'string', 'required' => true, 'enum' => array('skipped', 'completed')),
+				),
+			)
+		);
+		register_rest_route(
+			'paper-to-quiz/v1',
+			'/admin/onboarding',
+			array(
+				'methods'             => 'PUT',
+				'callback'            => array($this, 'save_onboarding'),
+				'permission_callback' => fn (): bool => $this->can_settings() && $this->can_manage(),
+				'args'                => array(
+					'step' => array('type' => 'string', 'required' => true, 'enum' => array('welcome', 'catalog', 'classes', 'subjects', 'ready', 'skipped', 'completed')),
+					'classes' => array('type' => 'array', 'maxItems' => 10, 'items' => array('type' => 'string', 'minLength' => 1, 'maxLength' => 100)),
+					'subjects' => array('type' => 'array', 'maxItems' => 10, 'items' => array('type' => 'string', 'minLength' => 1, 'maxLength' => 100)),
+				),
+			)
+		);
+		register_rest_route(
+			'paper-to-quiz/v1',
 			'/admin/settings',
 			array(
 				array(
@@ -468,7 +511,17 @@ final class AdminController {
 	}
 
 	public function publish_assessment(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
-		$result = $this->assessments->publish((int) $request['id']);
+		$result = $this->assessments->publish_reviewed(
+			(int) $request['id'],
+			(string) $request->get_param('expected_impact'),
+			(string) $request->get_param('review_token'),
+			(string) $request->get_param('publication_mode')
+		);
+		return is_wp_error($result) ? $result : rest_ensure_response($this->decorate_assessment($result));
+	}
+
+	public function separate_draft(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
+		$result = $this->assessments->separate_draft((int) $request['id'], get_current_user_id(), (string) $request->get_param('review_token'));
 		return is_wp_error($result) ? $result : rest_ensure_response($this->decorate_assessment($result));
 	}
 
@@ -567,7 +620,7 @@ final class AdminController {
 		$result = $this->terms->save_class(
 			(string) $request->get_param('name'),
 			$request->get_param('id') ? (int) $request->get_param('id') : null,
-			(string) $request->get_param('color')
+			$request->has_param('color') ? (string) $request->get_param('color') : null
 		);
 		return is_wp_error($result) ? $result : rest_ensure_response($result);
 	}
@@ -899,10 +952,65 @@ final class AdminController {
 		return rest_ensure_response($settings);
 	}
 
-	public function save_settings(\WP_REST_Request $request): \WP_REST_Response {
-		$settings = Settings::sanitize($request->get_json_params());
-		update_option(Settings::OPTION, $settings, false);
-		return rest_ensure_response($settings);
+	public function save_editor_tour(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
+		$user = get_current_user_id();
+		$key = Settings::tour_key($request->get_url_params()['kind']);
+		$state = (string) $request->get_param('state');
+		update_user_meta($user, $key, $state);
+		if (get_user_meta($user, $key, true) !== $state) {
+			return new \WP_Error('paper_to_quiz_tour_failed', __('Your progress could not be saved. Please try again.', 'paper-to-quiz'), array('status' => 503));
+		}
+		return rest_ensure_response(array('state' => $state));
+	}
+
+	public function save_onboarding(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
+		$step = (string) $request->get_param('step');
+		if (in_array($step, array('classes', 'subjects', 'ready', 'completed'), true)) {
+			foreach (array('classes', 'subjects') as $group) {
+				foreach ((array) $request->get_param($group) as $name) {
+					$result = 'classes' === $group ? $this->terms->save_class($name) : $this->terms->save_subject($name);
+					// A lost response can replay any prefix of this selection. The unique type/slug index arbitrates races.
+					if (is_wp_error($result) && ('paper_to_quiz_term_exists' !== $result->get_error_code() || 'active' !== $result->get_error_data()['term_status'])) {
+						return $result;
+					}
+				}
+			}
+		}
+		update_option(Settings::GUIDE_OPTION, $step, false);
+		if (get_option(Settings::GUIDE_OPTION) !== $step) {
+			return new \WP_Error('paper_to_quiz_guide_failed', __('Your progress could not be saved. Please try again.', 'paper-to-quiz'), array('status' => 503));
+		}
+		return rest_ensure_response(array('step' => $step));
+	}
+
+	public function save_settings(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
+		$changes = array_intersect_key((array) $request->get_json_params(), $this->settings_args());
+		$failure = new \WP_Error('paper_to_quiz_settings_failed', __('Settings could not be saved. Please try again.', 'paper-to-quiz'), array('status' => 503));
+		try {
+			$lock = $this->db->acquire_lock('ptq-settings-' . md5(DB_NAME . ':' . $this->db->wpdb()->prefix), 'settings');
+			if (! $lock) {
+				return $failure;
+			}
+			// Refresh the non-autoloaded option after acquiring the site lock.
+			wp_cache_delete(Settings::OPTION, 'options');
+			$stored = get_option(Settings::OPTION, array());
+			$stored = is_array($stored) ? $stored : array();
+			$settings = Settings::sanitize(array_replace($stored, $changes));
+			$next = array_replace($stored, array_intersect_key($settings, $changes));
+			if ($next !== $stored) {
+				update_option(Settings::OPTION, $next, false);
+				if (get_option(Settings::OPTION) !== $next) {
+					return $failure;
+				}
+			}
+			return rest_ensure_response($settings);
+		} catch (\Throwable) {
+			return $failure;
+		} finally {
+			if (isset($lock)) {
+				$lock->release();
+			}
+		}
 	}
 
 	private function upload_session(string $id): array|\WP_Error {
@@ -921,6 +1029,9 @@ final class AdminController {
 	}
 
 	private function store_image(array $file, string $type): int|\WP_Error {
+		if (in_array($file['error'] ?? 0, array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE), true)) {
+			return new \WP_Error('paper_to_quiz_image_size', __('The question image is too large for this site. Select a smaller area or ask your host to allow larger images.', 'paper-to-quiz'), array('status' => 413));
+		}
 		if (! empty($file['error']) || empty($file['tmp_name']) || ! is_uploaded_file($file['tmp_name'])) {
 			return new \WP_Error('paper_to_quiz_image_upload', __('The question image could not be uploaded.', 'paper-to-quiz'), array('status' => 400));
 		}
@@ -936,6 +1047,14 @@ final class AdminController {
 	}
 
 	private function decorate_assessment(array $record): array {
+		try {
+			$review = $this->assessments->edit_review($record);
+			$record['impact'] = $review['impact'];
+			unset($review['impact']);
+			$record['review'] = $review;
+		} catch (\Throwable $error) {
+			$record['impact'] = 'unavailable';
+		}
 		if (! empty($record['assessment']['created_at'])) {
 			$record['assessment']['created_at_display'] = $this->format_site_date((string) $record['assessment']['created_at']);
 		}

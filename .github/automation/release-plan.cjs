@@ -72,7 +72,11 @@ function preparePaperRelease(current,next,root=process.cwd()){
  manifest.version=next;files['package.json']=JSON.stringify(manifest,null,'\t')+'\n';
  lock.version=next;lock.packages[''].version=next;files['package-lock.json']=JSON.stringify(lock,null,'\t')+'\n';
  files['paper-to-quiz.php']=updatePluginHeader(read('paper-to-quiz.php'),current,next).replace(`PAPER_TO_QUIZ_VERSION', '${current}'`,`PAPER_TO_QUIZ_VERSION', '${next}'`);
- files['readme.txt']=read('readme.txt').replace(`Stable tag: ${current}`,`Stable tag: ${next}`).replace('== Changelog ==',`== Changelog ==\n\n= ${next} =\n* Tested maintenance and dependency updates. See the GitHub release notes for details.`);
+ const readme=read('readme.txt').replace('Stable tag: '+current,'Stable tag: '+next);
+ const pending=/^(== Changelog ==\r?\n\s*)= Unreleased =\r?$/m;
+ files['readme.txt']=pending.test(readme)
+   ? readme.replace(pending, '$1= '+next+' =')
+   : readme.replace('== Changelog ==','== Changelog ==\n\n= '+next+' =\n* Tested maintenance and dependency updates. See the GitHub release notes for details.');
  files['languages/paper-to-quiz.pot']=read('languages/paper-to-quiz.pot').replace(`Project-Id-Version: Paper to Quiz ${current}`,`Project-Id-Version: Paper to Quiz ${next}`);
  // Validate the complete proposed snapshot BEFORE creating remote blobs or a PR.
  const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'ptq-release-metadata-'));

@@ -24,7 +24,11 @@ final class TermService {
 	}
 
 	public function save_class(string $name, ?int $id = null, ?string $color = null): array|\WP_Error {
-		$raw_color = trim((string) $color);
+		// Current editors omit this legacy preference. A rename must not reset it.
+		if (null === $color) {
+			return $this->save_term('class', $name, $id);
+		}
+		$raw_color = trim($color);
 		$color     = $raw_color === '' ? null : sanitize_hex_color($raw_color);
 		if ($raw_color !== '' && $color === null) {
 			return new \WP_Error(
