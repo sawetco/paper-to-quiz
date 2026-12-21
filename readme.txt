@@ -4,7 +4,7 @@ Tags: quiz, exam, pdf, education, test
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,9 @@ You can set how long to keep personal details. Anonymization removes identifying
 Source code and build instructions are included with the plugin and available at https://github.com/sawetco/paper-to-quiz.
 
 == Changelog ==
+
+= 2.0.1 =
+* Tested maintenance and dependency updates. See the GitHub release notes for details.
 
 = 2.0.0 =
 * Set up classes and subjects with an optional guide and learn the editor with a practice tour.
