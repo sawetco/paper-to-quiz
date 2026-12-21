@@ -3,7 +3,7 @@
  * Plugin Name: Paper to Quiz
  * Plugin URI:  https://github.com/sawetco/paper-to-quiz
  * Description: Turn PDF worksheets into practice tests and timed exams. Select questions, set answers and share the activity on a page or post.
- * Version:     2.0.0
+ * Version:     2.0.1
  * Requires at least: 6.8
  * Requires PHP: 8.1
  * Author:      Samet Dönmez
@@ -20,7 +20,7 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-define('PAPER_TO_QUIZ_VERSION', '2.0.0');
+define('PAPER_TO_QUIZ_VERSION', '2.0.1');
 define('PAPER_TO_QUIZ_DB_VERSION', '1.3.0');
 define('PAPER_TO_QUIZ_FILE', __FILE__);
 define('PAPER_TO_QUIZ_DIR', plugin_dir_path(__FILE__));
