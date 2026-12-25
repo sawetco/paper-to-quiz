@@ -361,9 +361,12 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   same frozen snapshot and submission ID when retrying. Browser storage is best
   effort. An IndexedDB failure must allow online submission and display a warning
   if the running attempt cannot be recovered from local storage.
-- After a failed opening request, reconnecting repeats the startup and restore
-  sequence once. Keep Start unavailable while checking the browser draft or
-  result receipt.
+- After a temporary bootstrap, draft or receipt lookup failure, reconnecting
+  or selecting Retry repeats the startup and restore sequence once. Keep Start
+  unavailable until the lookup finishes. A failed database read returns 503,
+  never an invalid-token response. Do not write back an unchanged draft on
+  restore: a different tab may already have saved newer answers. Retrying a
+  protected question image only refetches that image.
 - Exam clients request deferred submission through the existing submit route.
   HTTP 202 confirms the validated snapshot and server receipt time are durable.
   The per-site worker grades bounded batches, retains failed snapshots for

@@ -1295,11 +1295,16 @@ final class AttemptService {
 	private function authenticate(string $public_id, string $token): array|\WP_Error {
 		$attempt = $this->db->wpdb()->get_row(
 			$this->db->wpdb()->prepare(
-				'SELECT * FROM ' . $this->db->table('attempts') . ' WHERE public_id = %s',
+				'SELECT * FROM %i WHERE public_id = %s',
+				$this->db->table('attempts'),
 				$public_id
 			),
 			ARRAY_A
 		);
+		$read_error = $this->db->wpdb()->last_error;
+		if ($read_error !== '') {
+			return (new DatabaseException(DatabaseException::is_busy($read_error)))->rest_error();
+		}
 		if (! $attempt || ! hash_equals((string) $attempt['token_hash'], $this->token_hash($token))) {
 			return new \WP_Error('paper_to_quiz_invalid_attempt', __('Could not open the item. Please restart.', 'paper-to-quiz'), array('status' => 401));
 		}

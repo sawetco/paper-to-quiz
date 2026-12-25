@@ -486,7 +486,7 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 			if ( path.endsWith( '/submit' ) ) {
 				submitCount += 1;
 				return submitCount === 1
-					? Promise.reject( new Error( 'Network offline' ) )
+					? Promise.reject( new TypeError( 'Failed to fetch' ) )
 					: retry;
 			}
 			return Promise.reject(
@@ -510,7 +510,7 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 
 		expect(
 			await within( dialog ).findByRole( 'alert' )
-		).toHaveTextContent( 'Network offline' );
+		).toHaveTextContent( 'The submission could not be completed.' );
 		expect(
 			within( dialog ).getByRole( 'button', { name: 'Retry submission' } )
 		).toBeEnabled();
@@ -644,6 +644,99 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 				],
 			},
 		} );
+	} );
+
+	it( 'restores the saved question once after an interrupted attempt lookup without rewriting another tab’s answers', async () => {
+		readDraftMock.mockResolvedValue(
+			createDraft( {
+				active: 1,
+				answers: { [ QUESTION_TWO ]: { option: 'B', flagged: false } },
+			} )
+		);
+		apiMock
+			.mockResolvedValueOnce( createBootstrap() )
+			.mockRejectedValueOnce( new TypeError( 'Failed to fetch' ) );
+		const view = renderStudentApp();
+		expect( await screen.findByRole( 'alert' ) ).toHaveTextContent(
+			'The Test could not be opened.'
+		);
+		expect( screen.queryByText( 'Start test' ) ).not.toBeInTheDocument();
+		act( () => {
+			window.dispatchEvent( new Event( 'online' ) );
+			window.dispatchEvent( new Event( 'online' ) );
+		} );
+		fireEvent.click( await screen.findByText( 'Return to test' ) );
+		await screen.findByRole( 'heading', { name: 'Question 2' } );
+		const answers = screen.getByRole( 'group', {
+			name: 'Answer for question 2',
+		} );
+		expect( within( answers ).getByText( 'B' ) ).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+		expect( apiMock.mock.calls.map( ( call ) => call[ 1 ] ) ).toEqual( [
+			'/assessments/7/bootstrap',
+			'/attempts/attempt-public',
+			'/assessments/7/bootstrap',
+			'/attempts/attempt-public',
+		] );
+		expect( writeDraftMock ).not.toHaveBeenCalled();
+		fireEvent.click( screen.getByRole( 'button', { name: /Previous/ } ) );
+		await waitFor( () =>
+			expect( writeDraftMock ).toHaveBeenCalledTimes( 1 )
+		);
+		expect( writeDraftMock.mock.calls[ 0 ][ 0 ].active ).toBe( 0 );
+		view.unmount();
+	} );
+
+	it( 'keeps the receipt and offers a manual retry while a result lookup is unavailable', async () => {
+		readReceiptMock.mockResolvedValue( {
+			assessmentId: ASSESSMENT_ID,
+			publicId: PUBLIC_ID,
+			revisionId: REVISION_ID,
+			completedAt: 1,
+			expiresAt: Number.MAX_SAFE_INTEGER,
+		} );
+		apiMock
+			.mockResolvedValueOnce( createBootstrap() )
+			.mockRejectedValueOnce(
+				Object.assign( new ApiFailure( 'Unavailable', 503, null ), {
+					status: 503,
+				} )
+			);
+		const view = renderStudentApp();
+		const retry = await screen.findByRole( 'button', {
+			name: 'Try again',
+		} );
+		expect( screen.queryByText( 'Start test' ) ).not.toBeInTheDocument();
+		fireEvent.click( retry );
+		await screen.findByRole( 'heading', { name: 'Test result document' } );
+		expect( deleteReceiptMock ).not.toHaveBeenCalled();
+		expect( apiMock.mock.calls.map( ( call ) => call[ 1 ] ) ).toEqual( [
+			'/assessments/7/bootstrap',
+			'/attempts/attempt-public/result',
+			'/assessments/7/bootstrap',
+			'/attempts/attempt-public/result',
+		] );
+		view.unmount();
+	} );
+
+	it( 'retries just the failed image without restarting or writing another draft', async () => {
+		const fetchMock = jest.mocked( globalThis.fetch );
+		fetchMock.mockRejectedValueOnce( new Error( 'offline' ) );
+		const view = renderStudentApp();
+		await startAttempt();
+		const retry = await screen.findByRole( 'button', {
+			name: 'Try again',
+		} );
+		fetchMock.mockClear();
+		fireEvent.click( retry );
+		await screen.findByRole( 'img', { name: 'Question 1' } );
+		expect( fetchMock ).toHaveBeenCalledTimes( 1 );
+		expect( fetchMock.mock.calls[ 0 ][ 0 ] ).toBe( '/question-one.png' );
+		expect( writeDraftMock ).toHaveBeenCalledTimes( 1 );
+		expect( apiMock ).toHaveBeenCalledTimes( 2 );
+		view.unmount();
 	} );
 
 	it( 'auto-retries a pending finish draft after reload without starting a new attempt', async () => {
