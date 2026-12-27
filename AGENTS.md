@@ -74,13 +74,15 @@ the upstream WordPress packages adopt patched ranges. Do not use
 Until upstream publishes fixes, `postinstall` applies version-checked depth
 guards to braces 3.0.3 and width/precision bounds to sprintf-js 1.0.3.
 `npm run security:audit` verifies these guards and rejects every other advisory;
-it prints raw npm counts because registry audit still flags the original versions.
+it prints raw npm counts even when npm reports an already mitigated version.
 The security regression runs hostile inputs in a bounded subprocess. Do not skip
 install scripts. These development helpers stay outside the plugin ZIP.
-Only SVGO 3.3.5 uses the css-what 8.1.0 override through css-select 5.
-The supported Node 24 and 26 lines can require this ESM parser. Check selector
-inlining and the build when updating it. Remove the override once upstream
-resolves the parser advisories without it.
+Only SVGO 3.3.5 uses the css-what 8.1.0 and domutils 4.1.2 overrides
+through css-select 5. Jest's jsdom and its types use parse5 8.1.1 for
+their 7.x requests. Keep postcss-selector-parser at 7.1.8 or a reviewed
+patched version. Remove each override when upstream adopts a safe range.
+Check the CommonJS consumers with Node 24.18+ and 26 using
+`build-tools/security-patches.test.js` and verify the production build.
 The ZIP builder uses npm-packlist 3's synchronous file walker. Its version-checked
 postinstall adapter preserves both walkers with glob 14 and keeps archive paths
 slash-separated on Windows. Recheck the packaged file list when changing either.

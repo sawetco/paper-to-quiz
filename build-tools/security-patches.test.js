@@ -26,6 +26,39 @@ for(const format of ['%1000000000s','%.1000000000f','%.1000000000g']) assert.thr
 	expect(result.status).toBe(0);
 });
 
+// Exercise the installed CommonJS consumers with Node's own ESM loader.
+test("the patched parsers work in jsdom, SVGO and PostCSS", () => {
+	const result = spawnSync(
+		process.execPath,
+		[
+			"-e",
+			`
+const assert = require('node:assert/strict');
+const {createRequire} = require('node:module');
+const {JSDOM} = createRequire(require.resolve('jest-environment-jsdom'))('jsdom');
+const {window} = new JSDOM('<main></main>');
+const main = window.document.querySelector('main');
+main.innerHTML = '<p>Soru &amp; cevap</p>';
+assert.equal(main.firstChild.textContent, 'Soru & cevap');
+assert.equal(main.innerHTML, '<p>Soru &amp; cevap</p>');
+window.close();
+
+const {optimize} = require('svgo');
+const svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>g > path.ink {fill:#6541de}</style><g><path class="ink" d="M0 0H9V9H0Z"/></g></svg>';
+const {data} = optimize(svg, {plugins: ['inlineStyles']});
+assert.ok(data.includes('style="fill:#6541de"'), data);
+
+const selector = '.answer:is(.active,[aria-pressed="true"])';
+assert.equal(require('postcss-selector-parser')().processSync(selector), selector);
+`,
+		],
+		{ cwd: process.cwd(), timeout: 10000, encoding: "utf8" },
+	);
+	expect(result.error).toBeUndefined();
+	expect(result.stderr).toBe("");
+	expect(result.status).toBe(0);
+});
+
 test.each([
 	["@wordpress/env/package.json", "version"],
 	["@wordpress/env/lib/download-sources.js", "fingerprint"],
