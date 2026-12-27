@@ -36,6 +36,8 @@ module.exports = async ({github,context,core,appGithub}) => {
   };
   const dispatch = async (workflow,ref) => api.actions.createWorkflowDispatch({owner,repo,workflow_id:workflow,ref});
   const defaultBranch = (await api.repos.get({owner,repo})).data.default_branch;
+  const eligibleSource = pr => pr.state === 'open' && pr.draft === false &&
+    sameRepository(pr, fullName) && pr.base.ref === defaultBranch;
   const defaultHead = (await api.repos.getBranch({owner,repo,branch:defaultBranch})).data.commit.sha;
   const pulls = await github.paginate(api.pulls.list,{owner,repo,state:'open',base:defaultBranch,per_page:100});
   const title='Maintenance requires attention';
@@ -45,12 +47,13 @@ module.exports = async ({github,context,core,appGithub}) => {
   const candidates = [];
   for (const summary of pulls) {
     const pr = (await api.pulls.get({owner,repo,pull_number:summary.number})).data;
-    if (pr.draft || !sameRepository(pr,fullName)) continue;
+    if (!eligibleSource(pr)) continue;
     const release = ['github-actions[bot]',appLogin].includes(pr.user.login) && pr.head.ref === 'automation/release';
     const contributions = repo === 'sawetco' && ['github-actions[bot]',appLogin].includes(pr.user.login) && pr.head.ref === 'automation/contributions';
     if (pr.user.login !== 'dependabot[bot]' && !release && !contributions) continue;
     const files = await github.paginate(api.pulls.listFiles,{owner,repo,pull_number:pr.number,per_page:100});
-    if((release && !pr.labels.some(l=>l.name==='automation:release')) || (contributions && !pr.labels.some(l=>l.name==='automation:contributions')))continue;
+    const requiredLabel = release ? 'automation:release' : contributions ? 'automation:contributions' : null;
+    if (requiredLabel && !pr.labels?.some(l => l.name === requiredLabel)) continue;
     // Workflow changes replace executable code, including in privileged jobs.
     // Publisher versions and passing checks cannot authorize automatic merging.
     if (files.some(f => [f.filename, f.previous_filename].some(path => path?.startsWith('.github/workflows/')))) {
@@ -63,9 +66,9 @@ module.exports = async ({github,context,core,appGithub}) => {
     if(!changeBase){attention.push(`- [#${pr.number}](${pr.html_url}): cannot determine the reviewed change base.`);continue;}
     let safe = true;
     if (contributions) {
-      safe = files.length > 0 && files.every(f=>['data/github-contributions.json','.github/readme-stats.svg'].includes(f.filename)) && pr.labels.some(l=>l.name==='automation:contributions');
+      safe = files.length > 0 && files.every(f=>['data/github-contributions.json','.github/readme-stats.svg'].includes(f.filename));
     } else if (release) {
-      safe = files.length > 0 && files.every(f=>config.releaseFiles?.includes(f.filename)) && pr.labels.some(l=>l.name==='automation:release');
+      safe = files.length > 0 && files.every(f=>config.releaseFiles?.includes(f.filename));
       // Generated version PRs are owned by the trusted release planner; no arbitrary source paths are accepted.
       if (safe) {
         const compare = comparison;
@@ -88,7 +91,7 @@ module.exports = async ({github,context,core,appGithub}) => {
       if(!files.some(f=>/(package\.json|requirements.*\.(?:txt|in)|Cargo\.(toml|lock)|composer\.json)/.test(f.filename))) safe=false;
     }
     if (!safe) {attention.push(`- [#${pr.number}](${pr.html_url}): major update or a change outside the automatic dependency policy.`);continue;}
-    candidates.push({ pr, comparison, release, contributions });
+    candidates.push({ pr, comparison, release, contributions, requiredLabel });
   }
   // Observe every eligible head before mutating any branch. A running queue head
   // must not cause another PR to be rebased on the next completion event.
@@ -187,9 +190,15 @@ module.exports = async ({github,context,core,appGithub}) => {
       unresolved = true;
       continue;
     }
-    // Re-read immediately before merge: never merge a SHA other than the one we classified and tested.
+    // Labels and draft status can change without advancing either SHA.
     const fresh=(await api.pulls.get({owner,repo,pull_number:pr.number})).data;
-    if (fresh.head.sha !== pr.head.sha || fresh.base.sha !== pr.base.sha) { unresolved = true; continue; }
+    if (!eligibleSource(fresh) ||
+        fresh.head.sha !== pr.head.sha || fresh.base.sha !== pr.base.sha ||
+        fresh.head.ref !== pr.head.ref ||
+        (candidate.requiredLabel && !fresh.labels?.some(l => l.name === candidate.requiredLabel))) {
+      unresolved = true;
+      continue;
+    }
     try {
       const result=(await api.pulls.merge({owner,repo,pull_number:pr.number,sha:pr.head.sha,merge_method:'squash'})).data;
       if(!result.merged)throw new Error('Not merged');

@@ -518,4 +518,12 @@ The October 30 minimatch/glob backports are applied by postinstall and verified 
 
 The release planner derives distributable paths from the package files allowlist, including build settings, translations and shipped documentation. Keep the path regression aligned with distribution rules; internal workflow-only edits do not require a new plugin version.
 
-Maintenance may waive Release freshness only with exact-head published-baseline and distribution-path evidence; it must retain pending/failed publication attention and all required source-check gates. Run `node --test .github/automation/maintenance-*.check.cjs` for coordinator changes.
+Run privileged maintenance from trusted main on same-repository workflow
+completion, the daily schedule or manual dispatch. Never use pull_request_target
+or PR artifacts to run this coordinator. Late labels and draft transitions are
+picked up on the next trusted pass. Recheck open status, draft status, both
+repositories, refs and SHAs, and the required label before merging.
+Maintenance may waive Release freshness only with exact-head published-baseline
+and distribution-path evidence. Retain pending/failed publication attention and
+all required source-check gates. Run
+`node --test .github/automation/maintenance-*.check.cjs` for coordinator changes.

@@ -41,10 +41,10 @@ function fixture(runs, existing = []) {
     },
     async write() {},
   };
-  const execute = () =>
+  const execute = (event = {}) =>
     maintenance({
       github,
-      context: { repo: { owner: "sawetco", repo: "fixture" } },
+      context: { repo: { owner: "sawetco", repo: "fixture" }, ...event },
       core: { summary },
     });
   return { calls, execute, github, rest };
@@ -109,12 +109,13 @@ test("an outdated dependency PR is classified against its merge base before the 
     refs = [];
   const pr = {
     number: 8,
+    state: "open",
     draft: false,
     user: { login: "dependabot[bot]" },
     labels: [],
     html_url: "https://github.com/sawetco/fixture/pull/8",
     mergeable_state: "blocked",
-    base: { sha: "current-source", repo: { full_name: "sawetco/fixture" } },
+    base: { ref: "main", sha: "current-source", repo: { full_name: "sawetco/fixture" } },
     head: {
       sha: "dependency-head",
       ref: "dependabot/test",
@@ -179,7 +180,7 @@ test("an outdated dependency PR is classified against its merge base before the 
 const existingIssue={number:7,title:'Maintenance requires attention',body:'<!-- autonomous-maintenance:v1 --> existing unresolved issue'};
 function dependencyFixture({checks=[],statuses=[],age=72,action=false,from='v1.2.3',to='v1.2.4',title='Routine dependency update',existing=[existingIssue],runs=[]}={}) {
   const f=fixture(runs,existing);f.calls.merged=[];f.calls.dispatched=[];
-  const pr={number:8,title,updated_at:new Date(Date.now()-age*3600000).toISOString(),draft:false,user:{login:'dependabot[bot]'},labels:[],html_url:'https://github.com/sawetco/fixture/pull/8',mergeable:true,mergeable_state:'clean',base:{sha:'current-source',repo:{full_name:'sawetco/fixture'}},head:{sha:'dependency-head',ref:'dependabot/test',repo:{full_name:'sawetco/fixture'}}};
+  const pr={number:8,title,updated_at:new Date(Date.now()-age*3600000).toISOString(),state:'open',draft:false,user:{login:'dependabot[bot]'},labels:[],html_url:'https://github.com/sawetco/fixture/pull/8',mergeable:true,mergeable_state:'clean',base:{ref:'main',sha:'current-source',repo:{full_name:'sawetco/fixture'}},head:{sha:'dependency-head',ref:'dependabot/test',repo:{full_name:'sawetco/fixture'}}};
   f.rest.pulls.list=async()=>({data:[pr]});f.rest.pulls.get=async()=>({data:pr});
   f.rest.pulls.listFiles=async()=>({data:[{filename:action?'.github/workflows/ci.yml':'package.json',status:'modified'}]});
   f.rest.pulls.merge=async p=>{f.calls.merged.push(p);return {data:{merged:true}}};
@@ -193,6 +194,70 @@ function dependencyFixture({checks=[],statuses=[],age=72,action=false,from='v1.2
   return f;
 }
 const green=config.requiredChecks.map((name,id)=>({id,name,app:{slug:'github-actions'},status:'completed',conclusion:'success'}));
+async function releaseFixture() {
+  const f = dependencyFixture({checks: green, existing: []});
+  const pr = (await f.rest.pulls.get()).data;
+  pr.user.login = 'github-actions[bot]';
+  pr.head.ref = 'automation/release';
+  pr.labels = [{name: 'automation:release'}];
+  f.rest.repos.compareCommitsWithBasehead = async () => ({data: {
+    merge_base_commit: {sha: 'reviewed-base'}, behind_by: 0,
+    commits: [{author: pr.user, commit: {message: 'chore(release): 2.0.2'}}],
+  }});
+  return {f, pr};
+}
+for (const eventName of ['workflow_run', 'schedule', 'workflow_dispatch']) {
+  test(`${eventName} recovers a late release label using live checks and the reviewed SHA`, async () => {
+    const {f, pr} = await releaseFixture();
+    const event = {eventName, ref: 'refs/heads/main', payload: {
+      workflow_run: {head_sha: 'untrusted-event-sha', conclusion: 'success'},
+      pull_request: {labels: pr.labels}, inputs: {priority_pr: '8'},
+    }};
+    pr.labels = [];
+    await f.execute(event);
+    assert.equal(f.calls.merged.length, 0);
+    pr.labels = [{name: 'automation:release'}];
+    f.rest.checks.listForRef = async ({ref}) => {
+      assert.equal(ref, 'dependency-head');
+      return {data: green.slice(1)};
+    };
+    await f.execute(event);
+    assert.equal(f.calls.merged.length, 0);
+    assert.equal(f.calls.dispatched.length, 0);
+    f.rest.checks.listForRef = async () => ({data: green});
+    await f.execute(event);
+    assert.deepEqual(f.calls.merged.map(p => p.sha), ['dependency-head']);
+    assert.ok(f.calls.dispatched.some(p => p.workflow_id === 'release.yml' && p.ref === 'main'));
+  });
+}
+test('a PR retargeted after listing is not eligible even if the new base has the same SHA', async () => {
+  const {f, pr} = await releaseFixture();
+  pr.base.ref = 'feature';
+  await f.execute({eventName: 'workflow_run'});
+  assert.equal(f.calls.merged.length, 0);
+  assert.equal(f.calls.dispatched.length, 0);
+});
+for (const [change, mutate] of [
+  ['label removed', pr => { pr.labels = []; }],
+  ['closed', pr => { pr.state = 'closed'; }],
+  ['converted to draft', pr => { pr.draft = true; }],
+  ['head advanced', pr => { pr.head.sha = 'untested'; }],
+  ['base advanced', pr => { pr.base.sha = 'new-base'; }],
+  ['base retargeted at the same SHA', pr => { pr.base.ref = 'feature'; }],
+  ['head repository changed', pr => { pr.head.repo.full_name = 'fork/fixture'; }],
+]) {
+  test(`release check interrupted before merge: ${change}`, async () => {
+    const {f, pr} = await releaseFixture();
+    const fresh = structuredClone(pr);
+    mutate(fresh);
+    let reads = 0;
+    f.rest.pulls.get = async () => ({data: ++reads === 1 ? pr : fresh});
+    await f.execute({eventName: 'workflow_run'});
+    assert.equal(reads, 2);
+    assert.equal(f.calls.merged.length, 0);
+    assert.equal(f.calls.dispatched.length, 0);
+  });
+}
 test('compatible application dependency update still merges the tested SHA',async()=>{
   const f=dependencyFixture({checks:green});await f.execute();
   assert.equal(f.calls.merged.length,1);assert.equal(f.calls.merged[0].sha,'dependency-head');
