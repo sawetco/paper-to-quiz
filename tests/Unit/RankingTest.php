@@ -309,6 +309,22 @@ final class RankingTest extends TestCase {
 		$this->assertSame(1, $result['ranking']['rank']);
 		$this->assertSame(1, $result['subjects'][0]['ranking']['total']);
 		$this->assertSame(1, $result['subjects'][0]['ranking']['rank']);
+		$reads = 0;
+		$table = $this->db->table('assessments');
+		$count_reads = static function (string $query) use (&$reads, $table): string {
+			if (str_starts_with($query, 'SELECT ') && str_contains($query, ' FROM ' . $table . ' WHERE id = ')) {
+				++$reads;
+			}
+			return $query;
+		};
+		add_filter('query', $count_reads);
+		try {
+			$receipt = $this->attempts->result($started['public_id'], $started['token']);
+		} finally {
+			remove_filter('query', $count_reads);
+		}
+		$this->assertSame('exam', $receipt['document']['assessment_type']);
+		$this->assertSame(1, $reads, 'The result document should reuse the assessment read for visibility.');
 		$entry = $this->db->wpdb()->get_row($this->db->wpdb()->prepare('SELECT * FROM %i WHERE attempt_id = %d', $this->db->table('ranking_entries'), $attempt_id), ARRAY_A);
 		$this->assertNull($entry['wp_user_id']);
 		$this->assertSame('İpek M. Y.', $entry['public_label']);
@@ -358,6 +374,14 @@ final class RankingTest extends TestCase {
 			$this->db->wpdb()->update($this->db->table('attempts'), $changes, array('id' => $id));
 		}
 		$this->assertSame(4, $rankings->listing($revision_id, 1, 100, '')['participant_total']);
+		$filtered = $rankings->listing($revision_id, 2, 1, 'Ada');
+		$this->assertSame(4, $filtered['participant_total']);
+		$this->assertSame(2, $filtered['total']);
+		$this->assertSame(array(1), array_column($filtered['items'], 'rank'));
+		$this->assertSame(array(1, 1, 3, 4), array_column($rankings->listing($revision_id, 1, 20, 'y')['items'], 'rank'));
+		$this->assertSame(3, $rankings->listing($revision_id, 1, 20, 'OZGUR')['items'][0]['rank']);
+		$this->assertSame(0, $rankings->listing($revision_id, 1, 20, 'Excluded')['total']);
+		$this->assertSame(array(), $rankings->listing($revision_id, 3, 1, 'Ada')['items']);
 	}
 
 	public function test_identically_named_guests_and_automatic_submissions_remain_separate(): void {
@@ -431,10 +455,16 @@ final class RankingTest extends TestCase {
 		$rankings = new RankingService($this->db);
 		$queries = $this->db->wpdb()->num_queries;
 		$list = $rankings->listing($revision_id, 5, 100, 'Search');
-		$this->assertSame(3, $this->db->wpdb()->num_queries - $queries);
+		$this->assertSame(2, $this->db->wpdb()->num_queries - $queries);
 		$this->assertSame(500, $list['participant_total']);
 		$this->assertCount(100, $list['items']);
 		$this->assertSame(401, $list['items'][0]['rank']);
+		$queries = $this->db->wpdb()->num_queries;
+		$missing = $rankings->listing($revision_id, 1, 20, 'No match');
+		$this->assertSame(1, $this->db->wpdb()->num_queries - $queries);
+		$this->assertSame(500, $missing['participant_total']);
+		$this->assertSame(0, $missing['total']);
+		$this->assertSame(array(), $missing['items']);
 	}
 
 	public function test_public_list_rest_permissions_release_and_input_boundaries(): void {

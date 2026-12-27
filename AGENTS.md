@@ -352,6 +352,13 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   default 20), and search (up to 80 characters). Search sees only public labels;
   returned ranks remain global. Responses are private/no-store; the independent
   ranking read limit is 120 requests per assessment/IP/minute.
+  Count eligible participants and search matches together. On supported MySQL
+  and MariaDB versions, compute RANK() before filtering the masked names.
+  Only use the entry ID to order tied rows for pagination. Keep the correlated
+  rank calculation for older servers and the native SQLite translator.
+  Keep the typed search text, but ignore surrounding whitespace when deciding
+  whether to request a new page or reset pagination.
+  A result document reuses the assessment type from its visibility check.
 - Preserve schema 1.1.0 in rollback fixes; never downgrade nullable guest rows
   to the old mandatory-user ranking schema.
 - The student client sends participant fields only when starting an attempt.

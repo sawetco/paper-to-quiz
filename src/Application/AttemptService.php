@@ -1791,7 +1791,7 @@ final class AttemptService {
 			return $result;
 		}
 
-		$result['document']   = $this->result_document($attempt, $content_revision);
+		$result['document']   = $this->result_document($attempt, $content_revision, $policy_record['assessment']['type'] ?? null);
 		$result['score']      = (int) $attempt['score'];
 		$result['percentage'] = (float) $attempt['percentage'];
 		if (in_array($visible, array('summary', 'detailed'), true)) {
@@ -1827,7 +1827,7 @@ final class AttemptService {
 		return $result;
 	}
 
-	private function result_document(array $attempt, array $revision): array {
+	private function result_document(array $attempt, array $revision, ?string $assessment_type): array {
 		$participant = $this->crypto->decrypt_array($attempt['participant_data']);
 		$name = trim(
 			(string) ($participant['first_name'] ?? '') . ' ' .
@@ -1844,7 +1844,7 @@ final class AttemptService {
 		}
 
 		return array(
-			'assessment_type'  => (string) $this->db->wpdb()->get_var(
+			'assessment_type'  => $assessment_type ?? (string) $this->db->wpdb()->get_var(
 				$this->db->wpdb()->prepare(
 					'SELECT type FROM ' . $this->db->table('assessments') . ' WHERE id = %d',
 					(int) $attempt['assessment_id']
