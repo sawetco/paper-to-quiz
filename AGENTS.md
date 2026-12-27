@@ -522,7 +522,8 @@ Run privileged maintenance from trusted main on same-repository workflow
 completion, the daily schedule or manual dispatch. Never use pull_request_target
 or PR artifacts to run this coordinator. Late labels and draft transitions are
 picked up on the next trusted pass. Recheck open status, draft status, both
-repositories, refs and SHAs, and the required label before merging.
+repositories, refs and SHAs, and the required label immediately before
+updating a PR branch or merging it.
 Maintenance may waive Release freshness only with exact-head published-baseline
 and distribution-path evidence. Retain pending/failed publication attention and
 all required source-check gates. Run

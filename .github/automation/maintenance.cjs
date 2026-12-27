@@ -38,6 +38,14 @@ module.exports = async ({github,context,core,appGithub}) => {
   const defaultBranch = (await api.repos.get({owner,repo})).data.default_branch;
   const eligibleSource = pr => pr.state === 'open' && pr.draft === false &&
     sameRepository(pr, fullName) && pr.base.ref === defaultBranch;
+  // Labels, draft state and branch targets can change without advancing either SHA.
+  const stillEligible = async ({pr, requiredLabel}) => {
+    const {data: fresh} = await api.pulls.get({owner, repo, pull_number: pr.number});
+    return eligibleSource(fresh) &&
+      fresh.head.sha === pr.head.sha && fresh.base.sha === pr.base.sha &&
+      fresh.head.ref === pr.head.ref &&
+      (!requiredLabel || fresh.labels?.some(l => l.name === requiredLabel));
+  };
   const defaultHead = (await api.repos.getBranch({owner,repo,branch:defaultBranch})).data.commit.sha;
   const pulls = await github.paginate(api.pulls.list,{owner,repo,state:'open',base:defaultBranch,per_page:100});
   const title='Maintenance requires attention';
@@ -151,6 +159,7 @@ module.exports = async ({github,context,core,appGithub}) => {
       // candidate's own running work before ever rebasing it.
       if (headWaiting(candidate, config.requiredChecks)) break;
       if (plan.wait || updateAttempted) continue;
+      if (!(await stillEligible(candidate))) continue;
       // Consume even on API failure: an uncertain response must not cause a storm.
       updateAttempted = true;
       try {
@@ -190,12 +199,7 @@ module.exports = async ({github,context,core,appGithub}) => {
       unresolved = true;
       continue;
     }
-    // Labels and draft status can change without advancing either SHA.
-    const fresh=(await api.pulls.get({owner,repo,pull_number:pr.number})).data;
-    if (!eligibleSource(fresh) ||
-        fresh.head.sha !== pr.head.sha || fresh.base.sha !== pr.base.sha ||
-        fresh.head.ref !== pr.head.ref ||
-        (candidate.requiredLabel && !fresh.labels?.some(l => l.name === candidate.requiredLabel))) {
+    if (!(await stillEligible(candidate))) {
       unresolved = true;
       continue;
     }

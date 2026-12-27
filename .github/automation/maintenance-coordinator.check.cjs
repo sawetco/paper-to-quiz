@@ -41,9 +41,10 @@ function fixture(runs, existing = []) {
     },
     async write() {},
   };
-  const execute = (event = {}) =>
+  const execute = (event = {}, appGithub) =>
     maintenance({
       github,
+      appGithub,
       context: { repo: { owner: "sawetco", repo: "fixture" }, ...event },
       core: { summary },
     });
@@ -194,17 +195,19 @@ function dependencyFixture({checks=[],statuses=[],age=72,action=false,from='v1.2
   return f;
 }
 const green=config.requiredChecks.map((name,id)=>({id,name,app:{slug:'github-actions'},status:'completed',conclusion:'success'}));
-async function releaseFixture() {
+async function releaseFixture(behind = false) {
   const f = dependencyFixture({checks: green, existing: []});
   const pr = (await f.rest.pulls.get()).data;
   pr.user.login = 'github-actions[bot]';
   pr.head.ref = 'automation/release';
   pr.labels = [{name: 'automation:release'}];
   f.rest.repos.compareCommitsWithBasehead = async () => ({data: {
-    merge_base_commit: {sha: 'reviewed-base'}, behind_by: 0,
+    merge_base_commit: {sha: 'reviewed-base'}, behind_by: behind ? 1 : 0,
     commits: [{author: pr.user, commit: {message: 'chore(release): 2.0.2'}}],
   }});
-  return {f, pr};
+  const updates = [];
+  const appGithub = {rest: {pulls: {updateBranch: async p => updates.push(p)}}};
+  return {f, pr, appGithub, updates};
 }
 for (const eventName of ['workflow_run', 'schedule', 'workflow_dispatch']) {
   test(`${eventName} recovers a late release label using live checks and the reviewed SHA`, async () => {
@@ -237,6 +240,13 @@ test('a PR retargeted after listing is not eligible even if the new base has the
   assert.equal(f.calls.merged.length, 0);
   assert.equal(f.calls.dispatched.length, 0);
 });
+test('a still eligible release branch is updated once at the reviewed head', async () => {
+  const {f, pr, appGithub, updates} = await releaseFixture(true);
+  await f.execute({eventName: 'workflow_run'}, appGithub);
+  assert.deepEqual(updates.map(p => [p.pull_number, p.expected_head_sha]), [[pr.number, pr.head.sha]]);
+  assert.equal(f.calls.merged.length, 0);
+  assert.equal(f.calls.dispatched.length, 0);
+});
 for (const [change, mutate] of [
   ['label removed', pr => { pr.labels = []; }],
   ['closed', pr => { pr.state = 'closed'; }],
@@ -246,17 +256,20 @@ for (const [change, mutate] of [
   ['base retargeted at the same SHA', pr => { pr.base.ref = 'feature'; }],
   ['head repository changed', pr => { pr.head.repo.full_name = 'fork/fixture'; }],
 ]) {
-  test(`release check interrupted before merge: ${change}`, async () => {
-    const {f, pr} = await releaseFixture();
-    const fresh = structuredClone(pr);
-    mutate(fresh);
-    let reads = 0;
-    f.rest.pulls.get = async () => ({data: ++reads === 1 ? pr : fresh});
-    await f.execute({eventName: 'workflow_run'});
-    assert.equal(reads, 2);
-    assert.equal(f.calls.merged.length, 0);
-    assert.equal(f.calls.dispatched.length, 0);
-  });
+  for (const operation of ['merge', 'branch update']) {
+    test(`release check interrupted before ${operation}: ${change}`, async () => {
+      const {f, pr, appGithub, updates} = await releaseFixture(operation === 'branch update');
+      const fresh = structuredClone(pr);
+      mutate(fresh);
+      let reads = 0;
+      f.rest.pulls.get = async () => ({data: ++reads === 1 ? pr : fresh});
+      await f.execute({eventName: 'workflow_run'}, appGithub);
+      assert.equal(updates.length, 0);
+      assert.equal(f.calls.merged.length, 0);
+      assert.equal(f.calls.dispatched.length, 0);
+      assert.equal(reads, 2);
+    });
+  }
 }
 test('compatible application dependency update still merges the tested SHA',async()=>{
   const f=dependencyFixture({checks:green});await f.execute();
