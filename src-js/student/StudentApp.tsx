@@ -172,6 +172,17 @@ function BusyLabel( { children }: { children: string } ) {
 	);
 }
 
+class DraftChangedError extends Error {}
+
+function isDefinitiveFailure( caught: unknown ) {
+	return (
+		caught instanceof StudentApiError &&
+		caught.status >= 400 &&
+		caught.status < 500 &&
+		! [ 408, 425, 429 ].includes( caught.status )
+	);
+}
+
 export function StudentApp( {
 	assessmentId,
 	restRoot,
@@ -190,6 +201,9 @@ export function StudentApp( {
 	const [ answers, setAnswers ] = useState< AnswerState >( {} );
 	const [ active, setActive ] = useState( 0 );
 	const [ loading, setLoading ] = useState( true );
+	const [ retryOpening, setRetryOpening ] = useState< ( () => void ) | null >(
+		null
+	);
 	const [ starting, setStarting ] = useState( false );
 	const [ submitting, setSubmitting ] = useState( false );
 	const [ error, setError ] = useState( '' );
@@ -217,7 +231,8 @@ export function StudentApp( {
 	const scheduleRefreshPending = useRef( false );
 	const nextScheduleRefresh = useRef( 0 );
 	const content = contentCopy( bootstrap?.type );
-	const canRefreshBootstrap = ! loading && bootstrap !== null;
+	const canRefreshBootstrap =
+		! loading && ! retryOpening && bootstrap !== null;
 	const closeFinish = useCallback( () => {
 		if ( ! submitLock.current ) {
 			setFinishOpen( false );
@@ -261,8 +276,10 @@ export function StudentApp( {
 	}, [] );
 
 	useEffect( () => {
+		// A delayed restore in another tab must not write its old answers back.
 		if (
 			draftRef.current &&
+			draftRef.current.active !== active &&
 			! draftRef.current.finishRequested &&
 			attempt?.status === 'in_progress'
 		) {
@@ -272,8 +289,8 @@ export function StudentApp( {
 	}, [ active, attempt?.status, persistDraft ] );
 
 	const loadState = useCallback(
-		async ( draft: AttemptDraft, signal: AbortSignal ) => {
-			const publicId = draft.publicId;
+		async ( saved: AttemptDraft, signal: AbortSignal ) => {
+			const publicId = saved.publicId;
 			const state = await studentApi< Attempt >(
 				restRoot,
 				`/attempts/${ publicId }`,
@@ -283,6 +300,29 @@ export function StudentApp( {
 			);
 			if ( signal.aborted ) {
 				return;
+			}
+			let draft = saved;
+			if ( state.status === 'in_progress' && ! saved.finishRequested ) {
+				// Another tab can save an answer while the server checks the attempt.
+				const latest = await readDraft( assessmentId ).catch( () => {
+					if ( ! signal.aborted ) {
+						setStorageUnavailable( true );
+					}
+					return saved;
+				} );
+				if ( signal.aborted ) {
+					return;
+				}
+				if (
+					! latest ||
+					latest.publicId !== publicId ||
+					latest.revisionId !== saved.revisionId ||
+					latest.submissionId !== saved.submissionId
+				) {
+					// Restart the lookup before resuming a replacement attempt or receipt.
+					throw new DraftChangedError();
+				}
+				draft = latest;
 			}
 			setAttempt( state );
 			setToken( '' );
@@ -329,10 +369,18 @@ export function StudentApp( {
 	useEffect( () => {
 		const controller = new AbortController();
 		const { signal } = controller;
+		let opening = false;
 
 		async function initialize() {
+			if ( opening || signal.aborted ) {
+				return;
+			}
+			opening = true;
+			window.removeEventListener( 'online', initialize );
+			setRetryOpening( null );
 			setLoading( true );
 			setError( '' );
+			let assessmentType: Bootstrap[ 'type' ] | undefined;
 			try {
 				const meta = await studentApi< Bootstrap >(
 					restRoot,
@@ -340,18 +388,12 @@ export function StudentApp( {
 					nonce,
 					'',
 					{ signal }
-				).catch( ( caught ) => {
-					if ( ! signal.aborted ) {
-						window.addEventListener( 'online', initialize, {
-							once: true,
-						} );
-					}
-					throw caught;
-				} );
+				);
 				if ( signal.aborted ) {
 					return;
 				}
 				setBootstrap( meta );
+				assessmentType = meta.type;
 				const initial: Record< string, string > = {};
 				meta.participant_fields.forEach( ( field ) => {
 					initial[ field.key ] = String(
@@ -407,9 +449,29 @@ export function StudentApp( {
 				}
 			} catch ( caught ) {
 				if ( ! signal.aborted ) {
-					setError( ( caught as Error ).message );
+					setError(
+						assessmentType &&
+							( caught instanceof TypeError ||
+								caught instanceof DraftChangedError )
+							? sprintf(
+									/* translators: %s: Assessment type. */
+									__(
+										'The %s could not be opened.',
+										'paper-to-quiz'
+									),
+									contentCopy( assessmentType ).name
+								)
+							: ( caught as Error ).message
+					);
+					if ( ! isDefinitiveFailure( caught ) ) {
+						setRetryOpening( () => initialize );
+						window.addEventListener( 'online', initialize, {
+							once: true,
+						} );
+					}
 				}
 			} finally {
+				opening = false;
 				if ( ! signal.aborted ) {
 					setLoading( false );
 				}
@@ -957,18 +1019,16 @@ export function StudentApp( {
 
 	function recordSubmissionFailure( caught: unknown ) {
 		setError(
-			caught instanceof Error
+			caught instanceof Error &&
+				! ( caught instanceof TypeError ) &&
+				caught.name !== 'AbortError'
 				? caught.message
 				: __(
 						'The submission could not be completed.',
 						'paper-to-quiz'
 					)
 		);
-		const definitive =
-			caught instanceof StudentApiError &&
-			caught.status >= 400 &&
-			caught.status < 500 &&
-			! [ 408, 425, 429 ].includes( caught.status );
+		const definitive = isDefinitiveFailure( caught );
 		const failures = submissionRetry.current.failures + 1;
 		const delay = Math.min( 45_000, 1_000 * 2 ** Math.min( failures, 6 ) );
 		submissionRetry.current = {
@@ -1017,10 +1077,15 @@ export function StudentApp( {
 			</div>
 		);
 	}
-	if ( error && ! bootstrap ) {
+	if ( retryOpening || ( error && ! bootstrap ) ) {
 		return (
-			<div className="ptq-error" role="alert">
-				{ error }
+			<div className="ptq-error">
+				<span role="alert">{ error }</span>
+				{ retryOpening && (
+					<button type="button" onClick={ retryOpening }>
+						{ __( 'Try again', 'paper-to-quiz' ) }
+					</button>
+				) }
 			</div>
 		);
 	}
@@ -1984,17 +2049,22 @@ function QuestionImage( {
 		() => ( { credentials: 'same-origin' as const, headers } ),
 		[ headers ]
 	);
-	const { url, loading, error } = useAuthenticatedBlobUrl(
+	const { url, loading, error, retry } = useAuthenticatedBlobUrl(
 		question.imageUrl,
 		options
 	);
 	if ( error ) {
 		return (
 			<span className="ptq-image-error">
-				{ __(
-					'The image could not be loaded. Try again.',
-					'paper-to-quiz'
-				) }
+				<span role="status">
+					{ __(
+						'The image could not be loaded. Try again.',
+						'paper-to-quiz'
+					) }
+				</span>
+				<button type="button" className="ptq-primary" onClick={ retry }>
+					{ __( 'Try again', 'paper-to-quiz' ) }
+				</button>
 			</span>
 		);
 	}

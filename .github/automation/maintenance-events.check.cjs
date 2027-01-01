@@ -1,28 +1,56 @@
 'use strict';
-const {test}=require('node:test');
-const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const workflow=fs.readFileSync('.github/workflows/maintenance.yml','utf8');
-const expression=workflow.split('\n').find(l=>l.startsWith('    if: ')).slice(8);
-// Keep the static truth-table model bound to the exact shipped workflow expression.
-const expectedExpression="(github.event_name != 'pull_request_target' || github.event.pull_request.user.login == 'dependabot[bot]' || github.event.pull_request.user.login == 'github-actions[bot]' || github.event.pull_request.user.login == format('{0}[bot]', vars.MAINTENANCE_APP_SLUG)) && (github.event.action != 'labeled' || github.event.label.name == 'automation:release' || github.event.label.name == 'automation:contributions')";
-test('workflow guard matches the audited static model',()=>assert.equal(expression,expectedExpression));
-function guard(github,vars,format) {
-  return (github.event_name != 'pull_request_target' || github.event.pull_request.user.login == 'dependabot[bot]' || github.event.pull_request.user.login == 'github-actions[bot]' || github.event.pull_request.user.login == format('{0}[bot]', vars.MAINTENANCE_APP_SLUG)) && (github.event.action != 'labeled' || github.event.label.name == 'automation:release' || github.event.label.name == 'automation:contributions');
-}
-function allowed(event_name,action,login='dependabot[bot]',label='unrelated') {
-  return guard({event_name,event:{workflow_run:{name:'Quality',conclusion:'success'},action,label:{name:label},pull_request:{user:{login}}}},{MAINTENANCE_APP_SLUG:'maint'},(_,slug)=>`${slug}[bot]`);
-}
-for(const action of ['opened','synchronize','reopened','ready_for_review'])
-  test(`trusted ${action} retained`,()=>assert.equal(allowed('pull_request_target',action),true));
-test('unrelated label avoids runner, release/contributions labels retained',()=>{
-  assert.equal(allowed('pull_request_target','labeled'),false);
-  for(const label of ['automation:release','automation:contributions']) assert.equal(allowed('pull_request_target','labeled','maint[bot]',label),true);
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const config = require('./config.json');
+const workflow = fs.readFileSync('.github/workflows/maintenance.yml', 'utf8').replaceAll('\r\n', '\n');
+
+test('only monitored completions, daily recovery and operator dispatch trigger maintenance', () => {
+  const triggers = workflow.split('\non:\n')[1].split('\npermissions:')[0];
+  assert.deepEqual([...triggers.matchAll(/^  (\w+):/gm)].map(m => m[1]),
+    ['workflow_run', 'schedule', 'workflow_dispatch']);
+  const names = JSON.parse(triggers.match(/^    workflows: (\[.*\])$/m)[1]);
+  assert.deepEqual(names, [...config.workflowNames, ...config.monitoredWorkflows]);
+  assert.match(triggers, /^    types: \[completed\]$/m);
+  assert.match(triggers, /schedule:\n    - cron: "41 3 \* \* \*"/);
+  assert.match(triggers, /workflow_dispatch:\n    inputs:\n      priority_pr:/);
+  assert.doesNotMatch(workflow, /pull_request_target|github\.event\.pull_request/);
 });
-test('untrusted source cannot use a matching label',()=>assert.equal(allowed('pull_request_target','labeled','outsider','automation:release'),false));
-for(const event of ['workflow_run','schedule','workflow_dispatch'])
-  test(`${event} recovery/final gate retained`,()=>assert.equal(allowed(event,'completed'),true));
-test('privileged checkout remains default-branch-only and does not persist credentials',()=>{
-  assert.match(workflow,/ref: main/); assert.match(workflow,/persist-credentials: false/);
-  assert.doesNotMatch(workflow,/ref:.*head/);
+
+// Keep this truth table tied to the job condition without evaluating YAML as code.
+function allowed(github) {
+  return github.ref == 'refs/heads/main' &&
+    (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+    (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository));
+}
+test('maintenance job matches the reviewed event condition', () => {
+  const condition = workflow.match(/^  maintain:\n    if: >-\n((?:      .+\n)+)/m)[1];
+  const model = allowed.toString().match(/return ([^;]+);/)[1];
+  assert.equal(condition.trim().replace(/\s+/g, ' '), model.replace(/\s+/g, ' '));
+});
+const event = (event_name, repository = 'owner/project', ref = 'refs/heads/main') => ({
+  event_name, ref, repository: 'owner/project',
+  event: {workflow_run: {head_repository: {full_name: repository}}},
+});
+for (const name of ['workflow_run', 'schedule', 'workflow_dispatch']) {
+  test(`${name} retained on main only`, () => {
+    assert.equal(allowed(event(name)), true);
+    assert.equal(allowed(event(name, undefined, 'refs/heads/feature')), false);
+  });
+}
+test('fork runs, missing source repositories and PR payloads cannot start the privileged job', () => {
+  assert.equal(allowed(event('workflow_run', 'fork/project')), false);
+  assert.equal(allowed(event('workflow_run', '')), false);
+  assert.equal(allowed(event('pull_request_target')), false);
+  assert.equal(allowed(event('pull_request')), false);
+});
+test('the only checkout is trusted main and guardrails run before creating a repository-scoped token', () => {
+  assert.equal(workflow.match(/uses: actions\/checkout@/g).length, 1);
+  assert.match(workflow, /actions\/checkout@[a-f0-9]{40}.*\n        with:\n          ref: main\n          persist-credentials: false/);
+  assert.doesNotMatch(workflow, /download-artifact|head_sha|head_ref|git checkout/);
+  const checks = workflow.indexOf('run: node --test .github/automation/maintenance-*.check.cjs');
+  const token = workflow.indexOf('uses: actions/create-github-app-token@');
+  assert.ok(checks > 0 && token > checks);
+  assert.match(workflow, /repositories: \$\{\{ github\.event\.repository\.name \}\}/);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.MAINTENANCE_APP_PRIVATE_KEY']);
 });

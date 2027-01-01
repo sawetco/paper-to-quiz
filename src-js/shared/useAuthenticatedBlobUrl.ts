@@ -39,7 +39,8 @@ export function useAuthenticatedBlobUrl(
 	sourceUrl: string | null | undefined,
 	options: RequestOptions = emptyOptions,
 	headers?: HeadersInit
-): AuthenticatedBlobUrlState {
+): AuthenticatedBlobUrlState & { retry: () => void } {
+	const [ retryCount, setRetryCount ] = useState( 0 );
 	const [ state, setState ] = useState< AuthenticatedBlobUrlState >( {
 		url: '',
 		loading: Boolean( sourceUrl ),
@@ -137,7 +138,7 @@ export function useAuthenticatedBlobUrl(
 			controller.abort();
 			revokeObjectUrl();
 		};
-	}, [ sourceUrl, options, headers ] );
+	}, [ sourceUrl, options, headers, retryCount ] );
 
-	return state;
+	return { ...state, retry: () => setRetryCount( ( count ) => count + 1 ) };
 }

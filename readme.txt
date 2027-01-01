@@ -93,6 +93,11 @@ Source code and build instructions are included with the plugin and available at
 
 == Changelog ==
 
+= Unreleased =
+* Resume with answers saved in another tab while the exam was opening.
+* Retry a failed question image or result lookup without starting over.
+* Search the participant list faster while keeping each student's overall rank.
+
 = 2.0.1 =
 * Tested maintenance and dependency updates. See the GitHub release notes for details.
 

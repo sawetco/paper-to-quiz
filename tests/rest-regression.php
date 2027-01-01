@@ -814,6 +814,30 @@ try {
 	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($submit_one) && 200 === paper_to_quiz_rest_status($submit_two), 'Idempotent submit failed.');
 	paper_to_quiz_rest_assert(1 === (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . $db->table('attempts') . ' WHERE submission_id=%s', $submission)), 'Submission created more than one attempt.');
 
+	// A failed read must not invalidate the student's receipt or stop result polling.
+	$result_route = '/paper-to-quiz/v1/attempts/' . $public_id . '/result';
+	$attempt_lookup = $wpdb->prepare('SELECT * FROM %i WHERE public_id = %s', $db->table('attempts'), $public_id);
+	$fail_attempt_read = static fn (string $sql): string => $sql === $attempt_lookup
+		? 'SELECT * FROM paper_to_quiz_regression_missing_table'
+		: $sql;
+	$previous_suppression = $wpdb->suppress_errors(true);
+	add_filter('query', $fail_attempt_read);
+	try {
+		$failed_result = paper_to_quiz_rest_request('GET', $result_route, array('token' => $token));
+	} finally {
+		remove_filter('query', $fail_attempt_read);
+		$wpdb->suppress_errors($previous_suppression);
+	}
+	$failed_data = paper_to_quiz_rest_data($failed_result);
+	paper_to_quiz_rest_assert(503 === paper_to_quiz_rest_status($failed_result) && 'paper_to_quiz_database_unavailable' === ($failed_data['code'] ?? null), 'A failed attempt lookup did not return a temporary database error.');
+	$failed_json = wp_json_encode($failed_data);
+	paper_to_quiz_rest_assert(! str_contains($failed_json, 'paper_to_quiz_regression_missing_table') && ! str_contains($failed_json, $token) && ! str_contains($failed_json, $public_id), 'An attempt lookup error exposed internal details.');
+	$retried_result = paper_to_quiz_rest_request('GET', $result_route, array('token' => $token));
+	paper_to_quiz_rest_assert(200 === paper_to_quiz_rest_status($retried_result) && true === (paper_to_quiz_rest_data($retried_result)['submitted'] ?? false), 'The original receipt could not retrieve its result after a failed lookup.');
+	$invalid_result = paper_to_quiz_rest_request('GET', $result_route, array('token' => $token . 'x'));
+	paper_to_quiz_rest_assert(401 === paper_to_quiz_rest_status($invalid_result), 'An invalid attempt token did not return 401.');
+	$report['attempt_lookup_recovery'] = 'passed';
+
 	$encrypted = $wpdb->get_var($wpdb->prepare('SELECT participant_data FROM ' . $db->table('attempts') . ' WHERE id=%d', $attempt));
 	$participant = (new PaperToQuiz\Infrastructure\Crypto())->decrypt_array_strict($encrypted);
 	paper_to_quiz_rest_assert(! array_intersect(array_keys($participant), array('client', '_diagnostics', 'platform', 'language', 'timezone', 'ip_address', 'user_agent', 'browser')), 'Client hints were stored on the attempt.');
