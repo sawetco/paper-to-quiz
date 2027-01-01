@@ -4,7 +4,7 @@ Tags: quiz, exam, pdf, education, test
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,7 +93,7 @@ Source code and build instructions are included with the plugin and available at
 
 == Changelog ==
 
-= Unreleased =
+= 2.0.2 =
 * Resume with answers saved in another tab while the exam was opening.
 * Retry a failed question image or result lookup without starting over.
 * Search the participant list faster while keeping each student's overall rank.
