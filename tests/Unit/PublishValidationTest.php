@@ -191,7 +191,6 @@ final class PublishValidationTest extends TestCase {
 	/** @return string[] */
 	private function validate(AssessmentService $service, array $record): array {
 		$method = new \ReflectionMethod($service, 'validate_publish');
-		$method->setAccessible(true);
 		$result = $method->invoke($service, $record);
 		$this->assertIsArray($result);
 		return $result;

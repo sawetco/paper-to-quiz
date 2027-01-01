@@ -84,8 +84,13 @@ patched version. Remove each override when upstream adopts a safe range.
 Check the CommonJS consumers with Node 24.18+ and 26 using
 `build-tools/security-patches.test.js` and verify the production build.
 The ZIP builder uses npm-packlist 3's synchronous file walker. Its version-checked
-postinstall adapter preserves both walkers with glob 14 and keeps archive paths
+postinstall adapter preserves both walkers with glob 15 and keeps archive paths
 slash-separated on Windows. Recheck the packaged file list when changing either.
+The development overrides use glob 15.0.21 for the ignore fixes unavailable on
+14.x, minimatch 11.0.33 for modern consumers, and ws 7.5.16/8.23.4 on their
+respective major lines. Keep js-yaml 3.15.3 under wp-env and the 4.x fixes
+in the lockfile. Exercise both npm-packlist walkers and retain the independent
+minimatch 3 source checks when revisiting these overrides.
 wp-env 12.2.0 retains the byte-identical 12.0.0 git helpers and uses the
 simple-git 4 named export upstream. Its two git-source
 helpers are pinned by source fingerprints and the exact package version in the

@@ -26,6 +26,41 @@ for(const format of ['%1000000000s','%.1000000000f','%.1000000000g']) assert.thr
 	expect(result.status).toBe(0);
 });
 
+test("both ZIP walkers honor nested inclusions and exclusions", () => {
+	const result = spawnSync(
+		process.execPath,
+		[
+			"-e",
+			`
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const pack = require('npm-packlist');
+const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ptq-pack-'));
+async function check() {
+ const files = ['src-js', '!src-js/**/*.test.tsx', 'languages/*.pot'];
+ fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({name:'sample',version:'1.0.0',files}));
+ for (const file of ['src-js/student/App.tsx', 'src-js/student/App.test.tsx', 'languages/quiz.pot', 'languages/quiz.mo']) {
+  const target = path.join(root, file);
+  fs.mkdirSync(path.dirname(target), {recursive:true});
+  fs.writeFileSync(target, '');
+ }
+ const expected = ['languages/quiz.pot', 'package.json', 'src-js/student/App.tsx'];
+ assert.deepEqual(pack.sync({path:root}).sort(), expected);
+ assert.deepEqual((await pack({path:root})).sort(), expected);
+ process.stdout.write('checked');
+}
+check().finally(() => fs.rmSync(root, {recursive:true}));
+`,
+		],
+		{ cwd: process.cwd(), timeout: 10000, encoding: "utf8" },
+	);
+	expect(result.error).toBeUndefined();
+	expect(result.stderr).toBe("");
+	expect(result.stdout).toBe("checked");
+	expect(result.status).toBe(0);
+});
+
 // Exercise the installed CommonJS consumers with Node's own ESM loader.
 test("the patched parsers work in jsdom, SVGO and PostCSS", () => {
 	const result = spawnSync(

@@ -114,9 +114,7 @@ final class EncryptionMigrationTest extends TestCase {
 
 	public function test_v2_domain_separation_does_not_reuse_participant_key_for_files(): void {
 		$crypto_method = new \ReflectionMethod($this->crypto, 'v2_key');
-		$crypto_method->setAccessible(true);
 		$storage_method = new \ReflectionMethod($this->storage, 'derive_v2_key');
-		$storage_method->setAccessible(true);
 
 		$this->assertNotSame(
 			$crypto_method->invoke($this->crypto),
