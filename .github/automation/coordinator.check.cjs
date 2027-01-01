@@ -41,7 +41,7 @@ test('a resolved attention issue is closed without sending a repeated comment',a
 });
 test('an outdated dependency PR is classified against its merge base before the App updates it',async()=>{
  const f=fixture([]),refs=[];
- const pr={number:8,draft:false,user:{login:'dependabot[bot]'},labels:[],html_url:'https://github.com/sawetco/fixture/pull/8',mergeable_state:'blocked',base:{sha:'current-source',repo:{full_name:'sawetco/fixture'}},head:{sha:'dependency-head',ref:'dependabot/test',repo:{full_name:'sawetco/fixture'}}};
+ const pr={number:8,state:'open',draft:false,user:{login:'dependabot[bot]'},labels:[],html_url:'https://github.com/sawetco/fixture/pull/8',mergeable_state:'blocked',base:{ref:'main',sha:'current-source',repo:{full_name:'sawetco/fixture'}},head:{sha:'dependency-head',ref:'dependabot/test',repo:{full_name:'sawetco/fixture'}}};
  f.rest.pulls.list=async()=>({data:[pr]});f.rest.pulls.get=async()=>({data:pr});
  f.rest.pulls.listFiles=async()=>({data:[{filename:'package.json',status:'modified'}]});
  f.rest.repos.compareCommitsWithBasehead=async()=>({data:{merge_base_commit:{sha:'reviewed-base'},behind_by:1}});

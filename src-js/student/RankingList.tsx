@@ -25,7 +25,8 @@ export function RankingList( {
 	nonce: string;
 } ) {
 	const [ open, setOpen ] = useState( false );
-	const [ search, setSearch ] = useState( '' );
+	const [ searchInput, setSearchInput ] = useState( '' );
+	const search = searchInput.trim();
 	const [ page, setPage ] = useState( 1 );
 	const [ data, setData ] = useState< RankingPage | null >( null );
 	const [ busy, setBusy ] = useState( false );
@@ -104,10 +105,13 @@ export function RankingList( {
 								id={ `${ id }-search` }
 								type="search"
 								maxLength={ 80 }
-								value={ search }
+								value={ searchInput }
 								onChange={ ( event ) => {
-									setSearch( event.target.value );
-									setPage( 1 );
+									const value = event.target.value;
+									setSearchInput( value );
+									if ( value.trim() !== search ) {
+										setPage( 1 );
+									}
 								} }
 							/>
 						</label>

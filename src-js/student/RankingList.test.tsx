@@ -1,6 +1,12 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from '@testing-library/react';
 import { RankingList } from './RankingList';
 import { studentApi } from './api';
 
@@ -59,6 +65,39 @@ test( 'loads only when opened and retains global rank while searching and paging
 		)
 	);
 	expect( await screen.findByText( '23' ) ).toBeVisible();
+} );
+
+test( 'keeps the current ranking page when only surrounding spaces change', async () => {
+	jest.useFakeTimers();
+	const settle = async () => {
+		await act( async () => {
+			jest.advanceTimersByTime( 350 );
+		} );
+	};
+	try {
+		request.mockResolvedValue( page );
+		render( <RankingList assessmentId={ 7 } restRoot="/api/" nonce="" /> );
+		fireEvent.click( screen.getByRole( 'button', { name: 'Ranking' } ) );
+		const input = screen.getByRole( 'searchbox' );
+		fireEvent.change( input, { target: { value: 'ipek' } } );
+		await settle();
+		fireEvent.click( screen.getByRole( 'button', { name: 'Next' } ) );
+		await settle();
+		fireEvent.change( input, { target: { value: ' ipek ' } } );
+		await settle();
+		expect( input ).toHaveValue( ' ipek ' );
+		expect( request ).toHaveBeenCalledTimes( 2 );
+		expect( request.mock.calls[ 1 ][ 1 ] ).toBe(
+			'/assessments/7/ranking?page=2&search=ipek'
+		);
+		fireEvent.change( input, { target: { value: ' ipek m' } } );
+		await settle();
+		expect( request.mock.calls[ 2 ][ 1 ] ).toBe(
+			'/assessments/7/ranking?page=1&search=ipek+m'
+		);
+	} finally {
+		jest.useRealTimers();
+	}
 } );
 
 test( 'escapes public labels and handles an empty search', async () => {

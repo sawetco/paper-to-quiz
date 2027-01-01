@@ -1295,11 +1295,16 @@ final class AttemptService {
 	private function authenticate(string $public_id, string $token): array|\WP_Error {
 		$attempt = $this->db->wpdb()->get_row(
 			$this->db->wpdb()->prepare(
-				'SELECT * FROM ' . $this->db->table('attempts') . ' WHERE public_id = %s',
+				'SELECT * FROM %i WHERE public_id = %s',
+				$this->db->table('attempts'),
 				$public_id
 			),
 			ARRAY_A
 		);
+		$read_error = $this->db->wpdb()->last_error;
+		if ($read_error !== '') {
+			return (new DatabaseException(DatabaseException::is_busy($read_error)))->rest_error();
+		}
 		if (! $attempt || ! hash_equals((string) $attempt['token_hash'], $this->token_hash($token))) {
 			return new \WP_Error('paper_to_quiz_invalid_attempt', __('Could not open the item. Please restart.', 'paper-to-quiz'), array('status' => 401));
 		}
@@ -1786,7 +1791,7 @@ final class AttemptService {
 			return $result;
 		}
 
-		$result['document']   = $this->result_document($attempt, $content_revision);
+		$result['document']   = $this->result_document($attempt, $content_revision, $policy_record['assessment']['type'] ?? null);
 		$result['score']      = (int) $attempt['score'];
 		$result['percentage'] = (float) $attempt['percentage'];
 		if (in_array($visible, array('summary', 'detailed'), true)) {
@@ -1822,7 +1827,7 @@ final class AttemptService {
 		return $result;
 	}
 
-	private function result_document(array $attempt, array $revision): array {
+	private function result_document(array $attempt, array $revision, ?string $assessment_type): array {
 		$participant = $this->crypto->decrypt_array($attempt['participant_data']);
 		$name = trim(
 			(string) ($participant['first_name'] ?? '') . ' ' .
@@ -1839,7 +1844,7 @@ final class AttemptService {
 		}
 
 		return array(
-			'assessment_type'  => (string) $this->db->wpdb()->get_var(
+			'assessment_type'  => $assessment_type ?? (string) $this->db->wpdb()->get_var(
 				$this->db->wpdb()->prepare(
 					'SELECT type FROM ' . $this->db->table('assessments') . ' WHERE id = %d',
 					(int) $attempt['assessment_id']

@@ -6,7 +6,7 @@ const crypto = require("node:crypto");
 
 // Temporary, fail-closed mitigations until these packages publish fixes.
 const changes = [
-	// npm-packlist 3 exposes both walkers. glob 14 returns a Promise from
+	// npm-packlist 3 exposes both walkers. glob 15 returns a Promise from
 	// glob() and needs posix output for packlist's slash-separated file rules.
 	[
 		"npm-packlist/index.js",

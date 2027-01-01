@@ -586,6 +586,10 @@
 	width: auto;
 	max-width: min(100%, 760px);
 }
+.ptq-image-error {
+	flex-direction: column;
+	text-align: center;
+}
 .ptq-image-error,
 .ptq-image-loading,
 .ptq-loading {
@@ -856,6 +860,10 @@
 	background: transparent;
 	border: 0;
 	color: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	min-height: 44px;
+	text-decoration: underline;
 }
 .ptq-modal-backdrop {
 	display: grid;

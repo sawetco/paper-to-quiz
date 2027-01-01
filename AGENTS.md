@@ -74,16 +74,23 @@ the upstream WordPress packages adopt patched ranges. Do not use
 Until upstream publishes fixes, `postinstall` applies version-checked depth
 guards to braces 3.0.3 and width/precision bounds to sprintf-js 1.0.3.
 `npm run security:audit` verifies these guards and rejects every other advisory;
-it prints raw npm counts because registry audit still flags the original versions.
+it prints raw npm counts even when npm reports an already mitigated version.
 The security regression runs hostile inputs in a bounded subprocess. Do not skip
 install scripts. These development helpers stay outside the plugin ZIP.
-Only SVGO 3.3.5 uses the css-what 8.1.0 override through css-select 5.
-The supported Node 24 and 26 lines can require this ESM parser. Check selector
-inlining and the build when updating it. Remove the override once upstream
-resolves the parser advisories without it.
+Only SVGO 3.3.5 uses the css-what 8.1.0 and domutils 4.1.2 overrides
+through css-select 5. Jest's jsdom and its types use parse5 8.1.1 for
+their 7.x requests. Keep postcss-selector-parser at 7.1.8 or a reviewed
+patched version. Remove each override when upstream adopts a safe range.
+Check the CommonJS consumers with Node 24.18+ and 26 using
+`build-tools/security-patches.test.js` and verify the production build.
 The ZIP builder uses npm-packlist 3's synchronous file walker. Its version-checked
-postinstall adapter preserves both walkers with glob 14 and keeps archive paths
+postinstall adapter preserves both walkers with glob 15 and keeps archive paths
 slash-separated on Windows. Recheck the packaged file list when changing either.
+The development overrides use glob 15.0.21 for the ignore fixes unavailable on
+14.x, minimatch 11.0.33 for modern consumers, and ws 7.5.16/8.23.4 on their
+respective major lines. Keep js-yaml 3.15.3 under wp-env and the 4.x fixes
+in the lockfile. Exercise both npm-packlist walkers and retain the independent
+minimatch 3 source checks when revisiting these overrides.
 wp-env 12.2.0 retains the byte-identical 12.0.0 git helpers and uses the
 simple-git 4 named export upstream. Its two git-source
 helpers are pinned by source fingerprints and the exact package version in the
@@ -350,6 +357,13 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   default 20), and search (up to 80 characters). Search sees only public labels;
   returned ranks remain global. Responses are private/no-store; the independent
   ranking read limit is 120 requests per assessment/IP/minute.
+  Count eligible participants and search matches together. On supported MySQL
+  and MariaDB versions, compute RANK() before filtering the masked names.
+  Only use the entry ID to order tied rows for pagination. Keep the correlated
+  rank calculation for older servers and the native SQLite translator.
+  Keep the typed search text, but ignore surrounding whitespace when deciding
+  whether to request a new page or reset pagination.
+  A result document reuses the assessment type from its visibility check.
 - Preserve schema 1.1.0 in rollback fixes; never downgrade nullable guest rows
   to the old mandatory-user ranking schema.
 - The student client sends participant fields only when starting an attempt.
@@ -361,9 +375,14 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   same frozen snapshot and submission ID when retrying. Browser storage is best
   effort. An IndexedDB failure must allow online submission and display a warning
   if the running attempt cannot be recovered from local storage.
-- After a failed opening request, reconnecting repeats the startup and restore
-  sequence once. Keep Start unavailable while checking the browser draft or
-  result receipt.
+- After a temporary bootstrap, draft or receipt lookup failure, reconnecting
+  or selecting Retry repeats the startup and restore sequence once. Keep Start
+  unavailable until the lookup finishes. A failed database read returns 503,
+  never an invalid-token response. Do not write back an unchanged draft on
+  restore. Reread an unfrozen draft after an in-progress attempt lookup so
+  answers saved by another tab during the request survive navigation. A missing
+  draft or a changed attempt, revision or submission ID requires a fresh lookup.
+  Retrying a protected question image only refetches that image.
 - Exam clients request deferred submission through the existing submit route.
   HTTP 202 confirms the validated snapshot and server receipt time are durable.
   The per-site worker grades bounded batches, retains failed snapshots for
@@ -513,4 +532,13 @@ The October 30 minimatch/glob backports are applied by postinstall and verified 
 
 The release planner derives distributable paths from the package files allowlist, including build settings, translations and shipped documentation. Keep the path regression aligned with distribution rules; internal workflow-only edits do not require a new plugin version.
 
-Maintenance may waive Release freshness only with exact-head published-baseline and distribution-path evidence; it must retain pending/failed publication attention and all required source-check gates. Run `node --test .github/automation/maintenance-*.check.cjs` for coordinator changes.
+Run privileged maintenance from trusted main on same-repository workflow
+completion, the daily schedule or manual dispatch. Never use pull_request_target
+or PR artifacts to run this coordinator. Late labels and draft transitions are
+picked up on the next trusted pass. Recheck open status, draft status, both
+repositories, refs and SHAs, and the required label immediately before
+updating a PR branch or merging it.
+Maintenance may waive Release freshness only with exact-head published-baseline
+and distribution-path evidence. Retain pending/failed publication attention and
+all required source-check gates. Run
+`node --test .github/automation/maintenance-*.check.cjs` for coordinator changes.

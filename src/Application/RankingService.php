@@ -103,6 +103,16 @@ final class RankingService {
 		return array('rank' => $rank, 'total' => $total, 'percentile' => $total ? round((($total - $rank + 1) / $total) * 100, 2) : 100);
 	}
 
+	/** The SQLite translator advertises a MySQL version but has its own SQL grammar. */
+	private function supports_window_ranks(): bool {
+		if ('mysql' !== $this->db->engine()) {
+			return false;
+		}
+		$wpdb = $this->db->wpdb();
+		$minimum = false === stripos($wpdb->db_server_info(), 'MariaDB') ? '8.0.2' : '10.2.0';
+		return version_compare($wpdb->db_version(), $minimum, '>=');
+	}
+
 	/** Unfiltered pages need at most one look-up for a tie across the page boundary. */
 	public function listing(int $revision_id, int $page, int $per_page, string $search): array {
 		$page = max(1, min(1000000, $page));
@@ -110,22 +120,37 @@ final class RankingService {
 		$wpdb = $this->db->wpdb();
 		$where = ' WHERE e.revision_id = %d AND ' . $this->eligible();
 		$args = array($revision_id);
-		$total = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . $this->source() . $where, $args));
 		$search = self::search_name($search);
 		$offset = ($page - 1) * $per_page;
-		$matched = $total;
-		$position = '';
-		if ($search !== '') {
-			$where .= ' AND e.public_search LIKE %s';
-			$args[] = '%' . $wpdb->esc_like($search) . '%';
-			$matched = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . $this->source() . $where, $args));
-			$position = ',(SELECT COUNT(*) + 1 FROM ' . $this->source('e2', 't2') . ' WHERE e2.revision_id = e.revision_id AND '
-				. $this->eligible('t2') . ' AND ' . $this->ahead_of('e2', 'e') . ') ranking_position';
+		$fields = 'e.public_label,e.score,e.duration_seconds,e.submitted_at';
+		$from = ' FROM ' . $this->source() . $where;
+		$select = 'SELECT ' . $fields . $from;
+		if ($search === '') {
+			$total = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*)' . $from, $revision_id));
+			$matched = $total;
+		} else {
+			$pattern = '%' . $wpdb->esc_like($search) . '%';
+			$counts = $wpdb->get_row($wpdb->prepare(
+				'SELECT COUNT(*) total,COUNT(CASE WHEN e.public_search LIKE %s THEN 1 END) matched' . $from,
+				$pattern, $revision_id
+			), ARRAY_A);
+			$total = (int) ($counts['total'] ?? 0);
+			$matched = (int) ($counts['matched'] ?? 0);
+			$args[] = $pattern;
+			if ($this->supports_window_ranks()) {
+				// Rank all eligible participants before filtering. The ID only stabilizes pagination.
+				$select = 'SELECT ' . $fields . ',e.ranking_position FROM (
+					SELECT ' . $fields . ',e.id,e.public_search,
+					RANK() OVER (ORDER BY e.score DESC,e.duration_seconds ASC,e.submitted_at ASC) ranking_position'
+					. $from . ') e WHERE e.public_search LIKE %s';
+			} else {
+				$select = 'SELECT ' . $fields . ',(SELECT COUNT(*) + 1 FROM ' . $this->source('e2', 't2')
+					. ' WHERE e2.revision_id = e.revision_id AND ' . $this->eligible('t2') . ' AND '
+					. $this->ahead_of('e2', 'e') . ') ranking_position' . $from . ' AND e.public_search LIKE %s';
+			}
 		}
 		$rows = $offset >= $matched ? array() : ($wpdb->get_results($wpdb->prepare(
-			'SELECT e.public_label,e.score,e.duration_seconds,e.submitted_at' . $position . '
-			FROM ' . $this->source() . $where . '
-			ORDER BY e.score DESC,e.duration_seconds ASC,e.submitted_at ASC,e.id ASC LIMIT %d OFFSET %d',
+			$select . ' ORDER BY e.score DESC,e.duration_seconds ASC,e.submitted_at ASC,e.id ASC LIMIT %d OFFSET %d',
 			array_merge($args, array($per_page, $offset))
 		), ARRAY_A) ?: array());
 		if ($rows && $search === '') {
