@@ -172,6 +172,8 @@ function BusyLabel( { children }: { children: string } ) {
 	);
 }
 
+class DraftChangedError extends Error {}
+
 function isDefinitiveFailure( caught: unknown ) {
 	return (
 		caught instanceof StudentApiError &&
@@ -287,8 +289,8 @@ export function StudentApp( {
 	}, [ active, attempt?.status, persistDraft ] );
 
 	const loadState = useCallback(
-		async ( draft: AttemptDraft, signal: AbortSignal ) => {
-			const publicId = draft.publicId;
+		async ( saved: AttemptDraft, signal: AbortSignal ) => {
+			const publicId = saved.publicId;
 			const state = await studentApi< Attempt >(
 				restRoot,
 				`/attempts/${ publicId }`,
@@ -298,6 +300,29 @@ export function StudentApp( {
 			);
 			if ( signal.aborted ) {
 				return;
+			}
+			let draft = saved;
+			if ( state.status === 'in_progress' && ! saved.finishRequested ) {
+				// Another tab can save an answer while the server checks the attempt.
+				const latest = await readDraft( assessmentId ).catch( () => {
+					if ( ! signal.aborted ) {
+						setStorageUnavailable( true );
+					}
+					return saved;
+				} );
+				if ( signal.aborted ) {
+					return;
+				}
+				if (
+					! latest ||
+					latest.publicId !== publicId ||
+					latest.revisionId !== saved.revisionId ||
+					latest.submissionId !== saved.submissionId
+				) {
+					// Restart the lookup before resuming a replacement attempt or receipt.
+					throw new DraftChangedError();
+				}
+				draft = latest;
 			}
 			setAttempt( state );
 			setToken( '' );
@@ -425,7 +450,9 @@ export function StudentApp( {
 			} catch ( caught ) {
 				if ( ! signal.aborted ) {
 					setError(
-						assessmentType && caught instanceof TypeError
+						assessmentType &&
+							( caught instanceof TypeError ||
+								caught instanceof DraftChangedError )
 							? sprintf(
 									/* translators: %s: Assessment type. */
 									__(

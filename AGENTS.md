@@ -379,8 +379,10 @@ wp eval-file wp-content/plugins/paper-to-quiz/tests/data-regression.php
   or selecting Retry repeats the startup and restore sequence once. Keep Start
   unavailable until the lookup finishes. A failed database read returns 503,
   never an invalid-token response. Do not write back an unchanged draft on
-  restore: a different tab may already have saved newer answers. Retrying a
-  protected question image only refetches that image.
+  restore. Reread an unfrozen draft after an in-progress attempt lookup so
+  answers saved by another tab during the request survive navigation. A missing
+  draft or a changed attempt, revision or submission ID requires a fresh lookup.
+  Retrying a protected question image only refetches that image.
 - Exam clients request deferred submission through the existing submit route.
   HTTP 202 confirms the validated snapshot and server receipt time are durable.
   The per-site worker grades bounded batches, retains failed snapshots for

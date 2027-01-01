@@ -689,6 +689,86 @@ describe( 'StudentApp offline recovery lifecycle', () => {
 		view.unmount();
 	} );
 
+	it( 'resumes the answer saved during the lookup and keeps it on navigation', async () => {
+		const before = createDraft( {
+			answers: { [ QUESTION_ONE ]: { option: 'B', flagged: false } },
+		} );
+		const latest = createDraft( {
+			answers: { [ QUESTION_ONE ]: { option: 'C', flagged: true } },
+			updatedAt: 2,
+		} );
+		readDraftMock
+			.mockResolvedValueOnce( before )
+			.mockResolvedValue( latest );
+		const view = renderStudentApp();
+		fireEvent.click( await screen.findByText( 'Return to test' ) );
+		const answers = screen.getByRole( 'group', {
+			name: 'Answer for question 1',
+		} );
+		expect( within( answers ).getByText( 'C' ) ).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+		expect( writeDraftMock ).not.toHaveBeenCalled();
+		fireEvent.click( screen.getByRole( 'button', { name: /Next/ } ) );
+		await waitFor( () =>
+			expect( writeDraftMock ).toHaveBeenCalledWith( {
+				...latest,
+				active: 1,
+			} )
+		);
+		view.unmount();
+	} );
+
+	it.each( [
+		null,
+		createDraft( { publicId: 'replacement' } ),
+		createDraft( { revisionId: REVISION_ID + 1 } ),
+		createDraft( { submissionId: 'other', finishRequested: true } ),
+	] )(
+		'does not revive a removed or replaced draft (%#)',
+		async ( other ) => {
+			readDraftMock
+				.mockResolvedValueOnce( createDraft() )
+				.mockResolvedValue( other );
+			const view = renderStudentApp();
+			await screen.findByRole( 'button', { name: 'Try again' } );
+			expect(
+				screen.queryByText( 'Start test' )
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByText( 'Return to test' )
+			).not.toBeInTheDocument();
+			expect( writeDraftMock ).not.toHaveBeenCalled();
+			expect( submitCalls() ).toHaveLength( 0 );
+			view.unmount();
+		}
+	);
+
+	it( 'keeps the loaded answer and warns when the second local read fails', async () => {
+		readDraftMock
+			.mockResolvedValueOnce(
+				createDraft( {
+					answers: {
+						[ QUESTION_ONE ]: { option: 'B', flagged: false },
+					},
+				} )
+			)
+			.mockRejectedValueOnce( new Error( 'IndexedDB unavailable' ) );
+		const view = renderStudentApp();
+		fireEvent.click( await screen.findByText( 'Return to test' ) );
+		expect(
+			screen.getByText( /could not save your answers locally/ )
+		).toBeVisible();
+		const answers = screen.getByLabelText( 'Answer for question 1' );
+		expect( within( answers ).getByText( 'B' ) ).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+		expect( writeDraftMock ).not.toHaveBeenCalled();
+		view.unmount();
+	} );
+
 	it( 'keeps the receipt and offers a manual retry while a result lookup is unavailable', async () => {
 		readReceiptMock.mockResolvedValue( {
 			assessmentId: ASSESSMENT_ID,
