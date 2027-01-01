@@ -76,7 +76,7 @@
 		"react-konva": "^18.2.16"
 	},
 	"devDependencies": {
-		"@babel/core": "^7.29.20",
+		"@babel/core": "^7.29.21",
 		"@playwright/test": "^1.66.1",
 		"@testing-library/jest-dom": "^7.0.1",
 		"@testing-library/react": "^16.3.3",
@@ -90,7 +90,7 @@
 		"@wordpress/jest-preset-default": "^14.2.0",
 		"@wordpress/scripts": "^37.1.0",
 		"babel-jest": "^30.5.2",
-		"eslint-plugin-jest": "^29.18.2",
+		"eslint-plugin-jest": "^29.18.15",
 		"fake-indexeddb": "^6.2.9",
 		"jest": "^30.5.2",
 		"jest-environment-jsdom": "^30.5.2",
